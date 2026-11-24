@@ -14,6 +14,22 @@
 # limitations under the License.
 #
 
+net.ihe.gazelle.maestro.interpreter.technical.condition.NotPassedDTO
+net.ihe.gazelle.maestro.interpreter.technical.condition.InputDefinedDTO
+
+net.ihe.gazelle.maestro.interpreter.technical.structure.IfDTO
+net.ihe.gazelle.maestro.interpreter.technical.structure.RepeatDTO
+
+net.ihe.gazelle.maestro.interpreter.technical.step.AssertContainsDTO
+net.ihe.gazelle.maestro.interpreter.technical.step.TransactionDTO
+net.ihe.gazelle.maestro.interpreter.technical.step.ValidateDTO
+net.ihe.gazelle.maestro.interpreter.technical.step.ITBDTO
+net.ihe.gazelle.maestro.interpreter.technical.step.UserInteractionDTO
+net.ihe.gazelle.maestro.interpreter.technical.step.GradingDTO
+
+net.ihe.gazelle.maestro.interpreter.technical.StartTestInterpreter
+
+
 net.ihe.gazelle.maestro.api.technical.dto.property.StringPropertyDTO
 net.ihe.gazelle.maestro.api.technical.dto.property.BooleanPropertyDTO
 net.ihe.gazelle.maestro.api.technical.dto.property.IntegerPropertyDTO

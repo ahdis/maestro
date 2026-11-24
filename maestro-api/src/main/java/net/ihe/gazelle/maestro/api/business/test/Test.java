@@ -298,6 +298,16 @@ public class Test implements Serializable {
                 .noneMatch(inputNames::contains);
     }
 
+    public boolean automatedGradingMethodShallNotHaveGradingStep() {
+        return !GradingMethod.AUTOMATED.equals(gradingMethod)
+                || steps.stream().noneMatch(step -> "GRADING".equals(step.getType()));
+    }
+
+    public boolean manualGradingMethodShallHaveGradingStep() {
+        return GradingMethod.AUTOMATED.equals(gradingMethod)
+                || steps.stream().anyMatch(step -> "GRADING".equals(step.getType()));
+    }
+
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof Test test)) {

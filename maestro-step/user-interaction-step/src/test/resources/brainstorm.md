@@ -1,5 +1,27 @@
 # Tasks
 
+## To discuss
+TestValidator doit avoir des règles qui dépendent du type de step, mais on ne connais pas les type de step dans maestro-api
+pareil dans TestRunner on n'est pas sensé connaitre les type de step dans le test mais le résultat global du rapport dépend du résultat de la step de type grading
+-> Comment on détecte le résultat pour cette step en particulier depuis TetsRunner ?
+Le timeout partout
+La persistence des observer pour reprendre l'exécution en cas de crash
+Step transaction avec des attribut à la racine de la step => modèle divergent avec maestro
+Step conditionnelle : simple booléen ou if/then/else ?
+Un test peut être considéré comme une suite d'instructions ->
+    Pattern interpreter ? https://github.com/Code-with-us-fr/composite-presentation/blob/master/interpreter
+    Mlang ?
+
+New test model in JSON / YAML / MLang
+- JSON
+  - Jackson subtypes deserialization
+  - Business model mapping of a static test definition -> maybe not needed in maestro
+  - When test run is triggered convert business test definition to runtime test model with all object implements Expression interface for interpreter pattern
+  - Use jakarta messaging to send message to UI when steps/test starts and finish
+
+
+## TODO
+
 - Timeout handling improvement
   - step without timeout -> full test session timeout -> if no test session timeout is provided -> 3min
   - Timeout defined in steps is priority
@@ -9,6 +31,13 @@
 - Fix REST controller to align with websocket controller
 - reconnect message to restore websocket connection between test exec and maestro
 - Add Optional steps -> an optional step cannot have outputmappings in test model validation
+
+Step transaction : https://lyre.kereval.com/squash/requirement-workspace/requirement/26604/content?anchor=information
+Question : Quelle différence entre une step transaction et un step user interaction avec un texte html qui détaille les actions à effectuer ?
+
+Optional step : https://lyre.kereval.com/squash/requirement-workspace/requirement/25806/content?anchor=information
+Question : qu'est ce qu'on appelle un prédicat dans un script de test ? quelle syntaxe ? pourquoi une variable ne suffit pas ?
+Cela revient à implémenter un if/then/else
 
 
 - Add userId and dateTime in Property OK

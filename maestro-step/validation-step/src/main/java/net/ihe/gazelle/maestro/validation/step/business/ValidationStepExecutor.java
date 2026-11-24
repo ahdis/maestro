@@ -113,8 +113,12 @@ public class ValidationStepExecutor implements StepExecutor {
          requestBuilder.addInput(
                getInputInRequest(ValidationStepDefinition.CONTENT_TO_VALIDATE, stepRun)
          );
-         propertyBindings.add(toPropertyBinding(stepRun, stepRun.getProperty(ValidationStepDefinition.CONTENT_TO_VALIDATE),
-               ValidationStepDefinition.CONTENT_TO_VALIDATE, VALIDATION_INPUT));
+         propertyBindings.add(toPropertyBinding(
+                 stepRun,
+                 stepRun.getProperty(ValidationStepDefinition.CONTENT_TO_VALIDATE),
+                 ValidationStepDefinition.CONTENT_TO_VALIDATE,
+                 VALIDATION_INPUT
+         ));
       } else {
          for (SupportedInput supportedInput : supportedInputs) {
             if (supportedInput.isRequired()) {

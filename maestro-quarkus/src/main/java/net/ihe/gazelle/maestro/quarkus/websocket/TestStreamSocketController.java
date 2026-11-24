@@ -71,7 +71,7 @@ public class TestStreamSocketController {
      */
     public static final String INTERFACE_VERSION = "1.0";
 
-    private static final Logger LOG = LoggerFactory.getLogger(TestStreamSocketController.class.getName());
+    private static final Logger LOG = LoggerFactory.getLogger(TestStreamSocketController.class);
 
     private final TextSerDes serDes = new JacksonSerDes();
     private final GazelleIdentity identity;
