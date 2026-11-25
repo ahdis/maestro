@@ -2,26 +2,42 @@
   "type": "START_INTERPRETER",
   "inputs": [
     {
-      "name": "mCSD Request file",
+      "name": "Conditional input",
       "type": "STRING",
       "value": "valid"
     }
   ],
   "test": {
+    "name": "Ici c'est Gazelle",
     "steps": [
+      {
+        "ITB": {
+          "testCase": "SingleDocument",
+          "systemID": "488F410BX0A71X44C3X82F7XBB0B969FD3E3",
+          "actorID": "753D8A15X5139X447FX9189X061FBF257204",
+          "executionMode": "ASYNC",
+          "additionalProperties": [
+            {
+              "name": "endpointAddress",
+              "type": "STRING",
+              "value": "${fhir_base_url}"
+            }
+          ]
+        }
+      },
       {
         "if": {
           "condition": {
-            "inputDefined": "mCSD Request file"
+            "inputDefined": "Conditional input"
           },
           "then": {
-            "validate": {
-              "name": "CheckingMCSDRequest",
+            "VALIDATION": {
+              "name": "ValidateIfInputDefined",
               "acceptUnsolicitedEvidence": true,
-              "description": "The purpose of this step is to validate a Practitioner role.",
-              "validationService": "Matchbox",
-              "validationProfile": "http://fhir.ch/ig/ch-epr-fhir/StructureDefinition/CH.mCSD.PractitionerRole",
-              "contentToValidate": "${mCSD Request file}"
+              "description": "This step just validate the input String is not 'ERROE'.",
+              "validationService": "Self",
+              "validationProfile": "maestro",
+              "contentToValidate": "${Conditional input}"
             }
           }
         }
@@ -30,46 +46,46 @@
         "repeat": {
           "steps": [
             {
-              "userInteraction": {
-                "name": "InputForPractitionerRole",
-                "description": "This step will repeat until the given file is valid.",
+              "USER_INTERACTION": {
+                "name": "Basic string input",
+                "description": "This step will repeat until the given string is valid.",
                 "interactionTitle": "Test Interaction",
-                "message": "Please provide the MCSD Practitioner Role as JSON file.",
+                "message": "Please provide the string to validate.",
                 "interactionInputs": [
                   {
-                    "id": "PractitionerRole",
+                    "id": "ERRORString",
                     "type": "TEXT",
-                    "label": "MCSD Practitioner Role",
+                    "label": "Error String",
                     "required": true,
-                    "description": "The practitioner role to be validated."
+                    "description": "The string to be validated."
                   }
                 ],
                 "outputMappings": {
-                  "PractitionerRole": "PractitionerRole"
+                  "ERRORString": "ERRORString"
                 }
               }
             },
             {
-              "validate": {
-                "name": "CheckingPractitionerRole",
+              "VALIDATION": {
+                "name": "ValidatingERRORString",
                 "acceptUnsolicitedEvidence": true,
-                "description": "In this step, the mCSD request file is being checked for validation against the specified profile. For this step we will use the test input provided by the user.</p></br>The validation can take some time depending on the file size and the number of simultaneous validations being performed.",
-                "validationService": "Matchbox",
-                "validationProfile": "http://fhir.ch/ig/ch-epr-fhir/StructureDefinition/CH.mCSD.PractitionerRole",
-                "contentToValidate": "${PractitionerRole}",
+                "description": "This step just validate that the previous input string is not 'ERROR'.",
+                "validationService": "Self",
+                "validationProfile": "maestro",
+                "contentToValidate": "${ERRORString}",
                 "outputMappings": {
-                  "CheckingPractitionerRole": "CheckingPractitionerRole"
+                  "ValidatingERRORString": "ValidatingERRORString"
                 }
               }
             }
           ],
           "while": {
-            "notPassed": "${CheckingPractitionerRole}"
+            "notPassed": "${ValidatingERRORString}"
           }
         }
       },
       {
-        "userInteraction": {
+        "USER_INTERACTION": {
           "name": "First user interaction inputs test",
           "description": "This step is juste a <b>basic</b> user interaction test to check user interactions.",
           "interactionTitle": "Test Interaction",
@@ -97,7 +113,7 @@
         }
       },
       {
-        "assertContains": {
+        "ASSERT_CONTAINS": {
           "name": "Assert user gave KEREVAL",
           "description": "Assert that the user provided the expected input KEREVAL.",
           "expected": "KEREVAL",
@@ -105,7 +121,7 @@
         }
       },
       {
-        "transaction": {
+        "TRANSACTION": {
           "name": "40 - LAB-28",
           "description": "The Analyzer Manager sends a LAB-28 AWOS Broadcast, related to the specimen, to the Analyzer.",
           "acceptUnsolicitedEvidence": true,
@@ -119,7 +135,7 @@
         }
       },
       {
-        "grading": {
+        "GRADING": {
           "name": "Grading Step",
           "description": "The purpose of this step is to provide the final grading for this test.",
           "criteria": [

@@ -58,12 +58,12 @@ public class IfDTO extends InstructionDTO<If> {
     }
 
     @SuppressWarnings("java:S1452")
-    @JsonProperty("otherwise")
+    @JsonProperty("else")
     public InstructionDTO<?> getOtherwise() {
         return (InstructionDTO<?>) SubTypingDTO.fromBusinessObject(instruction.getOtherwise());
     }
 
-    @JsonProperty("otherwise")
+    @JsonProperty("else")
     public void setOtherwise(InstructionDTO<?> otherwise) {
         instruction.setOtherwise(otherwise.getBusinessObject());
     }

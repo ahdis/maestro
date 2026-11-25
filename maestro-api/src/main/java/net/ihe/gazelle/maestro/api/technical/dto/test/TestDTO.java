@@ -21,7 +21,6 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import net.ihe.gazelle.maestro.api.business.test.GradingMethod;
-import net.ihe.gazelle.maestro.api.business.test.Step;
 import net.ihe.gazelle.maestro.api.business.test.SupportedInput;
 import net.ihe.gazelle.maestro.api.business.test.Test;
 import net.ihe.gazelle.modelmarshaller.technical.dto.DTO;
@@ -138,7 +137,8 @@ public class TestDTO implements DTO<Test> {
     @JsonProperty("steps")
     public List<StepDTO> getSteps() {
         return test.getSteps().stream()
-                .map(StepDTO::new)
+                .map(SubTypingDTO::fromBusinessObject)
+                .map(StepDTO.class::cast)
                 .toList();
     }
 
@@ -146,8 +146,7 @@ public class TestDTO implements DTO<Test> {
         test.setSteps(
                 steps != null ?
                         steps.stream()
-                                .map(DTO::getBusinessObject)
-                                .map(Step.class::cast)
+                                .map(StepDTO::getBusinessObject)
                                 .toList() :
                         null
         );

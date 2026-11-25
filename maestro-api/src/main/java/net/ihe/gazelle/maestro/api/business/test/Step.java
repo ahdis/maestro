@@ -212,6 +212,15 @@ public class Step implements Serializable {
     }
 
     /**
+     * Adds a property to the current step's properties.
+     *
+     * @param property the property to be added
+     */
+    public synchronized void addProperty(Property property) {
+        properties.put(property.getName(), property);
+    }
+
+    /**
      * Checks if a property with the given name exists in the current step's properties.
      *
      * @param name the name of the property to check for existence

@@ -11,6 +11,12 @@ Step conditionnelle : simple booléen ou if/then/else ?
 Un test peut être considéré comme une suite d'instructions ->
     Pattern interpreter ? https://github.com/Code-with-us-fr/composite-presentation/blob/master/interpreter
     Mlang ?
+Pour la bdd, on redémarre à la step courante
+
+ajouter les stepRunReport dans StepRunReport pour supporter les lopp et les if, le output d'un if c'est le résultat de la condition
+mettre dans le context la stack d'appel des boucle et des conditions, ajouter la Stack dans les message startTestRun et stepRunFinished
+repeat runner, ifElseRunner, fragmentrunner ? qui écoutent stepRunFinished et réagissent en fonction du dernier élément de la Stack
+add controlelr event for repeatrunner ifElserunner fragmentrunner
 
 New test model in JSON / YAML / MLang
 - JSON

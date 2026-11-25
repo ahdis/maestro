@@ -23,6 +23,7 @@ import net.ihe.gazelle.maestro.api.technical.dto.property.IntegerPropertyDTO;
 import net.ihe.gazelle.maestro.api.technical.dto.property.PropertyDTO;
 import net.ihe.gazelle.maestro.api.technical.dto.property.StringPropertyDTO;
 import net.ihe.gazelle.maestro.api.technical.dto.test.StepDTO;
+import net.ihe.gazelle.modelmarshaller.technical.dto.SubTypingDTO;
 import net.ihe.gazelle.modelmarshaller.technical.jackson.JacksonSerDes;
 import net.ihe.gazelle.modelmarshaller.technical.serialization.TextSerDes;
 import org.junit.jupiter.api.Test;
@@ -51,7 +52,7 @@ class StepDTOTest {
                 ));
         step.addOutputMapping("result", "extractedValue");
 
-        StepDTO dto = new StepDTO(step);
+        StepDTO dto = (StepDTO) SubTypingDTO.fromBusinessObject(step);
 
         assertEquals("test-step", dto.getName());
         assertEquals("extraction-step", dto.getType());

@@ -16,10 +16,7 @@
 
 package net.ihe.gazelle.maestro.api.technical.dto.test;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import com.fasterxml.jackson.annotation.*;
 import net.ihe.gazelle.maestro.api.business.property.Property;
 import net.ihe.gazelle.maestro.api.business.test.Step;
 import net.ihe.gazelle.maestro.api.technical.dto.property.PropertyDTO;
@@ -39,25 +36,20 @@ import java.util.Map;
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonPropertyOrder({
         "name",
-        "type",
         "timeout",
-        "properties",
         "acceptUnsolicitedEvidence",
         "outputMappings",
 })
-public class StepDTO implements DTO<Step> {
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.WRAPPER_OBJECT)
+public abstract class StepDTO implements SubTypingDTO<Step> {
 
     @JsonIgnore
     public static final String MAPPING_DELIMITER = ":";
 
     @JsonIgnore
-    private final Step step;
+    protected Step step;
 
-    public StepDTO() {
-        this(new Step());
-    }
-
-    public StepDTO(Step step) {
+    protected StepDTO(Step step) {
         this.step = step;
     }
 
@@ -73,21 +65,6 @@ public class StepDTO implements DTO<Step> {
 
     public void setName(String name) {
         step.setName(name);
-    }
-
-    @Schema(
-            name = "type",
-            description = "The type of the test step.",
-            enumeration = {"SIMULATION", "VALIDATION", "USER_INTERACTION", "ITB", "ASSERT_CONTAINS", "ASSERT_EQUALS", "GRADING"},
-            required = true
-    )
-    @JsonProperty("type")
-    public String getType() {
-        return step.getType();
-    }
-
-    public void setType(String type) {
-        step.setType(type);
     }
 
     @Schema(
@@ -141,6 +118,22 @@ public class StepDTO implements DTO<Step> {
         step.setAcceptUnsolicitedEvidence(acceptUnsolicitedEvidence);
     }
 
+    @SuppressWarnings("rawtypes")
+    @JsonProperty("additionalProperties")
+    public List<PropertyDTO> getAdditionalProperties() {
+        return step.getAdditionalProperties().stream()
+                .map(SubTypingDTO::fromBusinessObject)
+                .map(PropertyDTO.class::cast)
+                .toList();
+    }
+
+    @SuppressWarnings("rawtypes")
+    public void setAdditionalProperties(List<PropertyDTO> additionalProperties) {
+        additionalProperties.stream()
+                .map(PropertyDTO::getBusinessObject)
+                .forEach(p -> step.addProperty(p));
+    }
+
     @Schema(
             name = "outputMappings",
             description = "A list of mapping for the outputs of the test step."
@@ -166,6 +159,17 @@ public class StepDTO implements DTO<Step> {
         return step;
     }
 
+    @Override
+    public SubTypingDTO<Step> initWithBusinessObject(Step step) {
+        this.step = step;
+        return this;
+    }
+
+    @Override
+    public Class<Step> getBusinessObjectClass() {
+        return Step.class;
+    }
+
     private static Map.Entry<String, String> parseMapping(String outputMapping) {
         String[] mapping = outputMapping.split(MAPPING_DELIMITER);
         if (mapping.length == 2) {
@@ -178,6 +182,5 @@ public class StepDTO implements DTO<Step> {
     private static String formatMapping(Map.Entry<String, String> outputMapping) {
         return outputMapping.getKey() + MAPPING_DELIMITER + outputMapping.getValue();
     }
-
 }
 
