@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package net.ihe.gazelle.maestro.api.technical.dto.test;
+package net.ihe.gazelle.maestro.api.technical.dto.step;
 
 import com.fasterxml.jackson.annotation.*;
 import net.ihe.gazelle.maestro.api.business.property.Property;
@@ -91,17 +91,19 @@ public abstract class StepDTO implements SubTypingDTO<Step> {
     public List<PropertyDTO> getProperties() {
         return step.getProperties().stream()
                 .map(SubTypingDTO::fromBusinessObject)
-                .map(PropertyDTO.class::cast).toList();
+                .map(PropertyDTO.class::cast)
+                .toList();
     }
 
     @SuppressWarnings({"java:S3740", "rawtypes"})
     public void setProperties(List<PropertyDTO> propertyDTOs) {
         step.setProperties(
-                propertyDTOs != null ?
-                        propertyDTOs.stream()
+                propertyDTOs != null
+                        ? propertyDTOs.stream()
                                 .map(DTO::getBusinessObject)
-                                .map(Property.class::cast).toList() :
-                        null
+                                .map(Property.class::cast)
+                                .toList()
+                        : null
         );
     }
 
@@ -116,22 +118,6 @@ public abstract class StepDTO implements SubTypingDTO<Step> {
 
     public void setAcceptUnsolicitedEvidence(boolean acceptUnsolicitedEvidence) {
         step.setAcceptUnsolicitedEvidence(acceptUnsolicitedEvidence);
-    }
-
-    @SuppressWarnings("rawtypes")
-    @JsonProperty("additionalProperties")
-    public List<PropertyDTO> getAdditionalProperties() {
-        return step.getAdditionalProperties().stream()
-                .map(SubTypingDTO::fromBusinessObject)
-                .map(PropertyDTO.class::cast)
-                .toList();
-    }
-
-    @SuppressWarnings("rawtypes")
-    public void setAdditionalProperties(List<PropertyDTO> additionalProperties) {
-        additionalProperties.stream()
-                .map(PropertyDTO::getBusinessObject)
-                .forEach(p -> step.addProperty(p));
     }
 
     @Schema(
@@ -151,6 +137,11 @@ public abstract class StepDTO implements SubTypingDTO<Step> {
                     .map(StepDTO::parseMapping)
                     .forEach(e -> step.addOutputMapping(e.getKey(), e.getValue()));
         }
+    }
+
+    @Override
+    public boolean isEligibleDTO(Step object) {
+        return step.getType().equals(object.getType());
     }
 
     @Override

@@ -14,12 +14,11 @@
  * limitations under the License.
  */
 
-package net.ihe.gazelle.maestro.userinteraction.step.technical;
+package net.ihe.gazelle.maestro.api.technical.dto.step;
 
 import net.ihe.gazelle.maestro.api.business.test.Step;
 import net.ihe.gazelle.maestro.api.business.test.SupportedTextInput;
 import net.ihe.gazelle.maestro.api.technical.dto.test.SupportedTextInputDTO;
-import net.ihe.gazelle.maestro.userinteraction.step.business.UserInteractionStepDefinition;
 import net.ihe.gazelle.modelmarshaller.technical.jackson.JacksonSerDes;
 import net.ihe.gazelle.modelmarshaller.technical.serialization.TextSerDes;
 import org.junit.jupiter.api.Test;
@@ -35,7 +34,7 @@ public class UserInteractionStepDTOTest {
     @Test
     void shouldSerializeAndDeserializeUserInteractionStep() {
         UserInteractionStepDTO original = new UserInteractionStepDTO(new Step()
-                .setType(UserInteractionStepDefinition.TYPE));
+                .setType(UserInteractionStepDTO.TYPE));
         original.setInteractionTitle("interaction title");
         original.setMessage("interaction message");
         original.setInteractionInputs(List.of(new SupportedTextInputDTO(new SupportedTextInput()

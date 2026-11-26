@@ -14,47 +14,47 @@
  * limitations under the License.
  */
 
-package net.ihe.gazelle.maestro.simulation.step.technical.dto;
+package net.ihe.gazelle.maestro.api.technical.dto.step;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import net.ihe.gazelle.maestro.api.business.property.StringProperty;
 import net.ihe.gazelle.maestro.api.business.test.Step;
-import net.ihe.gazelle.maestro.api.technical.dto.test.StepDTO;
-import net.ihe.gazelle.maestro.simulation.step.business.SimulationStepDefinition;
 
-@JsonTypeName(SimulationStepDefinition.TYPE)
+@JsonTypeName(SimulationStepDTO.TYPE)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 public class SimulationStepDTO extends StepDTO {
 
+    public static final String TYPE = "SIMULATION";
+
     public SimulationStepDTO() {
-        super(new Step());
+        super(new Step().setType(TYPE));
     }
 
     public SimulationStepDTO(Step step) {
         super(step);
     }
 
-    @JsonProperty(SimulationStepDefinition.SIMULATION_SERVICE)
+    @JsonProperty("simulationService")
     public String getSimulationService() {
-        return step.getPropertyValue(SimulationStepDefinition.SIMULATION_SERVICE);
+        return step.getPropertyValue("simulationService");
     }
 
     public void setSimulationService(String validationService) {
         step.addProperty(
-                new StringProperty(SimulationStepDefinition.SIMULATION_SERVICE, validationService)
+                new StringProperty("simulationService", validationService)
         );
     }
 
-    @JsonProperty(SimulationStepDefinition.SEQUENCE_ID)
+    @JsonProperty("sequenceId")
     public String getSequenceId() {
-        return step.getPropertyValue(SimulationStepDefinition.SEQUENCE_ID);
+        return step.getPropertyValue("sequenceId");
     }
 
     public void setSequenceId(String validationProfile) {
         step.addProperty(
-                new StringProperty(SimulationStepDefinition.SEQUENCE_ID, validationProfile)
+                new StringProperty("sequenceId", validationProfile)
         );
     }
 }

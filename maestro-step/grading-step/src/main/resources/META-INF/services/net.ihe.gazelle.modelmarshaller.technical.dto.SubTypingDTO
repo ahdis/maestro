@@ -14,4 +14,4 @@
 # limitations under the License.
 #
 
-net.ihe.gazelle.maestro.grading.step.technical.GradingStepDTO
+net.ihe.gazelle.maestro.api.technical.dto.step.GradingStepDTO

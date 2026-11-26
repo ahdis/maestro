@@ -14,4 +14,4 @@
 # limitations under the License.
 #
 
-net.ihe.gazelle.maestro.itb.step.technical.ITBStepDTO
+net.ihe.gazelle.maestro.api.technical.dto.step.ITBStepDTO

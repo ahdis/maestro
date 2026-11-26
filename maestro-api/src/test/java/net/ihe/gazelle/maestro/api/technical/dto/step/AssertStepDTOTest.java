@@ -14,11 +14,9 @@
  * limitations under the License.
  */
 
-package net.ihe.gazelle.maestro.assertion.step.technical;
+package net.ihe.gazelle.maestro.api.technical.dto.step;
 
 import net.ihe.gazelle.maestro.api.business.test.Step;
-import net.ihe.gazelle.maestro.assertion.step.business.contains.AssertContainsStepDefinition;
-import net.ihe.gazelle.maestro.assertion.step.business.equals.AssertEqualsStepDefinition;
 import net.ihe.gazelle.modelmarshaller.technical.jackson.JacksonSerDes;
 import net.ihe.gazelle.modelmarshaller.technical.serialization.TextSerDes;
 import org.junit.jupiter.api.Test;
@@ -32,7 +30,7 @@ public class AssertStepDTOTest {
     @Test
     void shouldSerializeAndDeserializeAssertContainsStep() {
         AssertContainsStepDTO original = new AssertContainsStepDTO(new Step()
-                .setType(AssertContainsStepDefinition.TYPE));
+                .setType(AssertContainsStepDTO.TYPE));
         original.setExpected("expected value");
         original.setActual("actual value");
         Step step = original.getBusinessObject();
@@ -49,7 +47,7 @@ public class AssertStepDTOTest {
     @Test
     void shouldSerializeAndDeserializeAssertEqualsStep() {
         AssertEqualsStepDTO original = new AssertEqualsStepDTO(new Step()
-                .setType(AssertEqualsStepDefinition.TYPE));
+                .setType(AssertEqualsStepDTO.TYPE));
         original.setExpected("expected value");
         original.setActual("actual value");
         Step step = original.getBusinessObject();

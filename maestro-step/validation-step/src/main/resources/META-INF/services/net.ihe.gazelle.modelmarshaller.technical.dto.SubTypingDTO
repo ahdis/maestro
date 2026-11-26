@@ -14,4 +14,4 @@
 # limitations under the License.
 #
 
-net.ihe.gazelle.maestro.validation.step.technical.dto.ValidationStepDTO
+net.ihe.gazelle.maestro.api.technical.dto.step.ValidationStepDTO

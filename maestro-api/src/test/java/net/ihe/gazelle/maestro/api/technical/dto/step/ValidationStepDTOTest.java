@@ -14,32 +14,35 @@
  * limitations under the License.
  */
 
-package net.ihe.gazelle.maestro.grading.step.technical;
+package net.ihe.gazelle.maestro.api.technical.dto.step;
 
 import net.ihe.gazelle.maestro.api.business.test.Step;
-import net.ihe.gazelle.maestro.grading.step.business.GradingStepDefinition;
 import net.ihe.gazelle.modelmarshaller.technical.jackson.JacksonSerDes;
 import net.ihe.gazelle.modelmarshaller.technical.serialization.TextSerDes;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class GradingStepDTOTest {
+public class ValidationStepDTOTest {
 
     private static final TextSerDes SER_DES = new JacksonSerDes();
 
     @Test
-    void shouldSerializeAndDeserializeGradingStep() {
-        GradingStepDTO original = new GradingStepDTO(new Step()
-                .setType(GradingStepDefinition.TYPE));
-        original.setCriteria("grading criteria");
+    void shouldSerializeAndDeserializeValidationStep() {
+        ValidationStepDTO original = new ValidationStepDTO(new Step()
+                .setType(ValidationStepDTO.TYPE));
+        original.setValidationService("validation-service");
+        original.setValidationProfile("validation-profile");
+        original.setContentToValidate("content to validate");
         Step step = original.getBusinessObject();
 
         String serialized = SER_DES.serializeAsString(original);
-        GradingStepDTO deserialized = SER_DES.deserialize(serialized, GradingStepDTO.class);
+        ValidationStepDTO deserialized = SER_DES.deserialize(serialized, ValidationStepDTO.class);
         Step deserializedStep = deserialized.getBusinessObject();
 
-        assertEquals("grading criteria", deserialized.getCriteria());
+        assertEquals("validation-service", deserialized.getValidationService());
+        assertEquals("validation-profile", deserialized.getValidationProfile());
+        assertEquals("content to validate", deserialized.getContentToValidate());
         assertEquals(step.getProperties().size(), deserializedStep.getProperties().size());
     }
 }

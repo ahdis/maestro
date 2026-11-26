@@ -14,10 +14,9 @@
  * limitations under the License.
  */
 
-package net.ihe.gazelle.maestro.simulation.step.technical.dto;
+package net.ihe.gazelle.maestro.api.technical.dto.step;
 
 import net.ihe.gazelle.maestro.api.business.test.Step;
-import net.ihe.gazelle.maestro.simulation.step.business.SimulationStepDefinition;
 import net.ihe.gazelle.modelmarshaller.technical.jackson.JacksonSerDes;
 import net.ihe.gazelle.modelmarshaller.technical.serialization.TextSerDes;
 import org.junit.jupiter.api.Test;
@@ -31,7 +30,7 @@ public class SimulationStepDTOTest {
     @Test
     void shouldSerializeAndDeserializeSimulationStep() {
         SimulationStepDTO original = new SimulationStepDTO(new Step()
-                .setType(SimulationStepDefinition.TYPE));
+                .setType(SimulationStepDTO.TYPE));
         original.setSimulationService("simulation-service");
         original.setSequenceId("sequence-id");
 

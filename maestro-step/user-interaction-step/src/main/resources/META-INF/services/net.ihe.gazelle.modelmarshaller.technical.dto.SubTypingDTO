@@ -14,4 +14,4 @@
 # limitations under the License.
 #
 
-net.ihe.gazelle.maestro.userinteraction.step.technical.UserInteractionStepDTO
+net.ihe.gazelle.maestro.api.technical.dto.step.UserInteractionStepDTO

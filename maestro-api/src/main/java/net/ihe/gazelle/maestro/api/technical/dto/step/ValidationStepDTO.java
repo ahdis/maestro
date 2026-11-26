@@ -14,58 +14,70 @@
  * limitations under the License.
  */
 
-package net.ihe.gazelle.maestro.validation.step.technical.dto;
+package net.ihe.gazelle.maestro.api.technical.dto.step;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import net.ihe.gazelle.maestro.api.business.property.StringProperty;
 import net.ihe.gazelle.maestro.api.business.test.Step;
-import net.ihe.gazelle.maestro.api.technical.dto.test.StepDTO;
-import net.ihe.gazelle.maestro.validation.step.business.ValidationStepDefinition;
+import net.ihe.gazelle.maestro.api.technical.dto.property.PropertyDTO;
+import net.ihe.gazelle.modelmarshaller.technical.dto.SubTypingDTO;
 
-@JsonTypeName(ValidationStepDefinition.TYPE)
+import java.util.List;
+
+@JsonTypeName(ValidationStepDTO.TYPE)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 public class ValidationStepDTO extends StepDTO {
 
+    public static final String TYPE = "VALIDATION";
+
     public ValidationStepDTO() {
-        super(new Step());
+        super(new Step().setType(TYPE));
     }
 
     public ValidationStepDTO(Step step) {
         super(step);
     }
 
-    @JsonProperty(ValidationStepDefinition.VALIDATION_SERVICE)
+    @JsonProperty("validationService")
     public String getValidationService() {
-        return step.getPropertyValue(ValidationStepDefinition.VALIDATION_SERVICE);
+        return step.getPropertyValue("validationService");
     }
 
     public void setValidationService(String validationService) {
         step.addProperty(
-                new StringProperty(ValidationStepDefinition.VALIDATION_SERVICE, validationService)
+                new StringProperty("validationService", validationService)
         );
     }
 
-    @JsonProperty(ValidationStepDefinition.VALIDATION_PROFILE)
+    @JsonProperty("validationProfile")
     public String getValidationProfile() {
-        return step.getPropertyValue(ValidationStepDefinition.VALIDATION_PROFILE);
+        return step.getPropertyValue("validationProfile");
     }
 
     public void setValidationProfile(String validationProfile) {
         step.addProperty(
-                new StringProperty(ValidationStepDefinition.VALIDATION_PROFILE, validationProfile)
+                new StringProperty("validationProfile", validationProfile)
         );
     }
 
-    @JsonProperty(ValidationStepDefinition.CONTENT_TO_VALIDATE)
+    @JsonProperty("contentToValidate")
     public String getContentToValidate() {
-        return step.getPropertyValue(ValidationStepDefinition.CONTENT_TO_VALIDATE);
+        return step.getPropertyValue("contentToValidate");
     }
 
     public void setContentToValidate(String contentToValidate) {
         step.addProperty(
-                new StringProperty(ValidationStepDefinition.CONTENT_TO_VALIDATE, contentToValidate)
+                new StringProperty("contentToValidate", contentToValidate)
         );
+    }
+
+    @Override
+    public List<PropertyDTO> getProperties() {
+        return step.getProperties().stream()
+                .map(SubTypingDTO::fromBusinessObject)
+                .map(PropertyDTO.class::cast)
+                .toList();
     }
 }

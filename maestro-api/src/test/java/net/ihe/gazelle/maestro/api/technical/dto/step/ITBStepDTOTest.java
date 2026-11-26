@@ -14,10 +14,9 @@
  * limitations under the License.
  */
 
-package net.ihe.gazelle.maestro.itb.step.technical;
+package net.ihe.gazelle.maestro.api.technical.dto.step;
 
 import net.ihe.gazelle.maestro.api.business.test.Step;
-import net.ihe.gazelle.maestro.itb.step.business.ItbStepDefinition;
 import net.ihe.gazelle.modelmarshaller.technical.jackson.JacksonSerDes;
 import net.ihe.gazelle.modelmarshaller.technical.serialization.TextSerDes;
 import org.junit.jupiter.api.Test;
@@ -31,7 +30,7 @@ public class ITBStepDTOTest {
     @Test
     void shouldSerializeAndDeserializeITBStep() {
         ITBStepDTO original = new ITBStepDTO(new Step()
-                .setType(ItbStepDefinition.TYPE));
+                .setType(ITBStepDTO.TYPE));
         original.setTestCase("test-case");
         original.setActorId("actor-id");
         original.setExecutionMode("execution-mode");

@@ -14,47 +14,47 @@
  * limitations under the License.
  */
 
-package net.ihe.gazelle.maestro.assertion.step.technical;
+package net.ihe.gazelle.maestro.api.technical.dto.step;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import net.ihe.gazelle.maestro.api.business.property.StringProperty;
 import net.ihe.gazelle.maestro.api.business.test.Step;
-import net.ihe.gazelle.maestro.api.technical.dto.test.StepDTO;
-import net.ihe.gazelle.maestro.assertion.step.business.equals.AssertEqualsStepDefinition;
 
-@JsonTypeName(AssertEqualsStepDefinition.TYPE)
+@JsonTypeName(AssertContainsStepDTO.TYPE)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
-public class AssertEqualsStepDTO extends StepDTO {
+public class AssertContainsStepDTO extends StepDTO {
 
-    public AssertEqualsStepDTO() {
-        super(new Step());
+    public static final String TYPE = "ASSERT_CONTAINS";
+
+    public AssertContainsStepDTO() {
+        super(new Step().setType(TYPE));
     }
 
-    public AssertEqualsStepDTO(Step step) {
+    public AssertContainsStepDTO(Step step) {
         super(step);
     }
 
-    @JsonProperty(AssertEqualsStepDefinition.EXPECTED)
+    @JsonProperty("expected")
     public String getExpected() {
-        return step.getPropertyValue(AssertEqualsStepDefinition.EXPECTED);
+        return step.getPropertyValue("expected");
     }
 
     public void setExpected(String expected) {
         step.addProperty(
-                new StringProperty(AssertEqualsStepDefinition.EXPECTED, expected)
+                new StringProperty("expected", expected)
         );
     }
 
-    @JsonProperty(AssertEqualsStepDefinition.ACTUAL)
+    @JsonProperty("actual")
     public String getActual() {
-        return step.getPropertyValue(AssertEqualsStepDefinition.ACTUAL);
+        return step.getPropertyValue("actual");
     }
 
     public void setActual(String actual) {
         step.addProperty(
-                new StringProperty(AssertEqualsStepDefinition.ACTUAL, actual)
+                new StringProperty("actual", actual)
         );
     }
 }

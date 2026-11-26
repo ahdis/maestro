@@ -14,36 +14,36 @@
  * limitations under the License.
  */
 
-package net.ihe.gazelle.maestro.grading.step.technical;
+package net.ihe.gazelle.maestro.api.technical.dto.step;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import net.ihe.gazelle.maestro.api.business.property.StringProperty;
 import net.ihe.gazelle.maestro.api.business.test.Step;
-import net.ihe.gazelle.maestro.api.technical.dto.test.StepDTO;
-import net.ihe.gazelle.maestro.grading.step.business.GradingStepDefinition;
 
-@JsonTypeName(GradingStepDefinition.TYPE)
+@JsonTypeName(GradingStepDTO.TYPE)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 public class GradingStepDTO extends StepDTO {
 
+    public static final String TYPE = "GRADING";
+
     public GradingStepDTO() {
-        super(new Step());
+        super(new Step().setType(TYPE));
     }
 
     public GradingStepDTO(Step step) {
         super(step);
     }
 
-    @JsonProperty(GradingStepDefinition.CRITERIA)
+    @JsonProperty("criteria")
     public String getCriteria() {
-        return step.getPropertyValue(GradingStepDefinition.CRITERIA);
+        return step.getPropertyValue("criteria");
     }
 
     public void setCriteria(String criteria) {
         step.addProperty(
-                new StringProperty(GradingStepDefinition.CRITERIA, criteria)
+                new StringProperty("criteria", criteria)
         );
     }
 }
