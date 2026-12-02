@@ -26,7 +26,7 @@
     <artifactId>maestro-quarkus</artifactId>
 
     <properties>
-        <quarkus.container-image.name>app/maestro</quarkus.container-image.name>
+        <quarkus.container-image.name>maestro</quarkus.container-image.name>
         <quarkus.container-image.tag>${project.version}</quarkus.container-image.tag>
 
         <!-- Test properties -->
