@@ -6,7 +6,7 @@
     <parent>
         <groupId>net.ihe.gazelle</groupId>
         <artifactId>maestro</artifactId>
-        <version>2.0.0-NG2</version>
+        <version>2.0.1-SNAPSHOT</version>
     </parent>
 
     <artifactId>maestro-client</artifactId>
