@@ -59,7 +59,7 @@ import static org.awaitility.Awaitility.await;
 class ItbStepControllerIT {
 
     private static final String ITB_SESSION_ID = "SYNC-SESSION-IT";
-    private static final String ITB_REPORT = "<ItbReport><n1/><n2/><n3/><n4/><n5/><n6/><n7/><status>SUCCESS</status></ItbReport>";
+    private static final String ITB_REPORT = "<TestCaseOverviewReport xmlns=\"http://www.gitb.com/tr/v1/\" id=\"test-case\"><sessionId>SESSION</sessionId><startTime>2025-01-05T10:00:00.000+01:00</startTime><endTime>2025-01-05T10:05:00.000+01:00</endTime><result>SUCCESS</result></TestCaseOverviewReport>";
     private static final byte[] PDF_CONTENT = "pdf-content".getBytes(StandardCharsets.UTF_8);
 
     @ConfigProperty(name = "gzl.it.port")

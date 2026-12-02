@@ -79,7 +79,7 @@ class ItbHttpClientIT extends ItbWireMockITSupport {
 
     @Test
     void startTestAndWait_shouldSendSyncFieldsAndReturnReporting() {
-        String report = "<ItbReport><n1/><n2/><n3/><n4/><n5/><n6/><n7/><status>SUCCESS</status></ItbReport>";
+        String report = "<TestCaseOverviewReport xmlns=\"http://www.gitb.com/tr/v1/\" id=\"test-case\"><sessionId>SESSION</sessionId><startTime>2025-01-05T10:00:00.000+01:00</startTime><endTime>2025-01-05T10:05:00.000+01:00</endTime><result>SUCCESS</result></TestCaseOverviewReport>";
         stubStartSyncSuccess("SYNC-SESSION-1");
         stubStatusReportAndLogs("SYNC-SESSION-1", report, "sync-log-line");
 
