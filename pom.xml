@@ -67,11 +67,11 @@
         <!--git-->
         <git.project.url>https://${git.user.name}:${git.user.token}@gitlab.inria.fr/gazelle/private/kereval/maestro.git</git.project.url>
 
-        <framework.version>5.1.0-NG2-SNAPSHOT</framework.version>
+        <framework.version>5.1.0</framework.version>
         <validation-api.version>2.3.0</validation-api.version>
         <simulation-api.version>0.3.0</simulation-api.version>
         <service-registry.version>2.1.0</service-registry.version>
-        <permission-manager.version>1.0.1-SNAPSHOT</permission-manager.version>
+        <permission-manager.version>1.0.1</permission-manager.version>
         <lang.version>3.0.0</lang.version>
         <datahouse.version>4.5.0</datahouse.version>
         <validation-service-clients.version>1.0.1</validation-service-clients.version>
