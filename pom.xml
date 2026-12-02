@@ -24,7 +24,7 @@
     </parent>
 
     <artifactId>maestro</artifactId>
-    <version>2.0.0-SNAPSHOT</version>
+    <version>2.0.0-NG3-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <organization>
@@ -54,6 +54,7 @@
         <module>maestro-step</module>
         <module>maestro-recording</module>
         <module>maestro-quarkus</module>
+        <module>maestro-step/transaction-step</module>
     </modules>
 
     <scm>
@@ -67,7 +68,7 @@
         <!--git-->
         <git.project.url>https://${git.user.name}:${git.user.token}@gitlab.inria.fr/gazelle/private/kereval/maestro.git</git.project.url>
 
-        <framework.version>5.1.0-NG2-SNAPSHOT</framework.version>
+        <framework.version>5.1.0</framework.version>
         <validation-api.version>2.3.0</validation-api.version>
         <simulation-api.version>0.3.0</simulation-api.version>
         <service-registry.version>2.1.0</service-registry.version>
