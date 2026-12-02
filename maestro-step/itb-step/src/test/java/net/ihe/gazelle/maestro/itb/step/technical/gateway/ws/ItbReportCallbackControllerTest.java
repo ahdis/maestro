@@ -76,8 +76,8 @@ class ItbReportCallbackControllerTest {
         }
     }
 
-    private static final String VALID_REPORT = "<ItbReport><n1/><n2/><n3/><n4/><n5/><n6/><n7/><status>SUCCESS</status></ItbReport>";
-    private static final String INVALID_REPORT = "<ItbReport><n1/><n2/><n3/><n4/><n5/><n6/><n7/><status></status></ItbReport>";
+    private static final String VALID_REPORT = "<TestCaseOverviewReport xmlns=\"http://www.gitb.com/tr/v1/\" id=\"test-case\"><sessionId>SESSION</sessionId><startTime>2025-01-05T10:00:00.000+01:00</startTime><endTime>2025-01-05T10:05:00.000+01:00</endTime><result>SUCCESS</result></TestCaseOverviewReport>";
+    private static final String INVALID_REPORT = "<TestCaseOverviewReport xmlns=\"http://www.gitb.com/tr/v1/\" id=\"test-case\"><sessionId>SESSION</sessionId><startTime>2025-01-05T10:00:00.000+01:00</startTime><endTime>2025-01-05T10:05:00.000+01:00</endTime><result></result></TestCaseOverviewReport>";
 
     private static ItbReporting getItpReport(String sessionId, String report) {
         ItbTestSession session = new ItbTestSession();
