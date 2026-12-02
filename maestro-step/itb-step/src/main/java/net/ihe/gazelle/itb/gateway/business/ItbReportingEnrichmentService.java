@@ -140,7 +140,7 @@ public class ItbReportingEnrichmentService {
       if (status == null) {
          throw new CatchItbReportServiceException("Status is missing in the ITB report.");
       }
-      if (status == null || status.isEmpty()) {
+      if (status.isEmpty()) {
          throw new CatchItbReportServiceException("Status is null or empty in the ITB report.");
       }
       if (status.equalsIgnoreCase("SUCCESS")) {
