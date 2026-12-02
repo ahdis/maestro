@@ -55,7 +55,7 @@ class RunItbTestServiceIT extends ItbWireMockITSupport {
 
     @Test
     void runTests_syncMode_shouldReturnCompletedFutureWithoutSessionRegistration() {
-        String report = "<ItbReport><n1/><n2/><n3/><n4/><n5/><n6/><n7/><status>SUCCESS</status></ItbReport>";
+        String report = "<TestCaseOverviewReport xmlns=\"http://www.gitb.com/tr/v1/\" id=\"test-case\"><sessionId>SESSION</sessionId><startTime>2025-01-05T10:00:00.000+01:00</startTime><endTime>2025-01-05T10:05:00.000+01:00</endTime><result>SUCCESS</result></TestCaseOverviewReport>";
         byte[] expectedPdf = "sync-pdf".getBytes(StandardCharsets.UTF_8);
         stubStartSyncSuccess("SYNC-RUN-SESSION");
         stubStatusReportAndLogs("SYNC-RUN-SESSION", report, "sync-log-line");

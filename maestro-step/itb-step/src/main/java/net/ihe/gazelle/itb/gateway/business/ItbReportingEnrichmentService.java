@@ -127,11 +127,20 @@ public class ItbReportingEnrichmentService {
    }
 
    private static ItbResult getResult(NodeList element) {
-      if (element == null || element.getLength() < 8 || element.item(7) == null) {
+      // Look the <result> element up by name: its position depends on the optional elements
+      // (a report of a live ITB has <sessionId> before it).
+      String status = null;
+      for (int i = 0; element != null && i < element.getLength(); i++) {
+         String name = element.item(i).getLocalName() != null ? element.item(i).getLocalName() : element.item(i).getNodeName();
+         if (name != null && (name.equals("result") || name.endsWith(":result"))) {
+            status = element.item(i).getTextContent();
+            break;
+         }
+      }
+      if (status == null) {
          throw new CatchItbReportServiceException("Status is missing in the ITB report.");
       }
-      String status = element.item(7).getTextContent();
-      if (status == null || status.isEmpty()) {
+      if (status.isEmpty()) {
          throw new CatchItbReportServiceException("Status is null or empty in the ITB report.");
       }
       if (status.equalsIgnoreCase("SUCCESS")) {
