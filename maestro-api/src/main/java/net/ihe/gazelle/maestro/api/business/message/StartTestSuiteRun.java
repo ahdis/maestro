@@ -17,9 +17,12 @@
 package net.ihe.gazelle.maestro.api.business.message;
 
 import net.ihe.gazelle.lang.Command;
+import net.ihe.gazelle.maestro.api.business.test.Test;
 import net.ihe.gazelle.maestro.api.business.testrun.TestSuiteRun;
 
 import java.io.Serial;
+import java.time.Duration;
+import java.time.Instant;
 
 /**
  * A message to launch test set execution
@@ -27,75 +30,157 @@ import java.io.Serial;
 @Command
 public class StartTestSuiteRun implements Message {
 
-   @Serial
-   private static final long serialVersionUID = 1L;
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-   /**
-    * The session id of the execution
-    */
-   private String sessionId;
+    /**
+     * The session id of the execution
+     */
+    private String sessionId;
 
-   /**
-    * The test suite run to be executed
-    */
-   private TestSuiteRun testSuiteRun;
+    /**
+     * The test suite run to be executed
+     */
+    private TestSuiteRun testSuiteRun;
 
-   /**
-    * Default constructor
-    */
-   public StartTestSuiteRun() {
-      this(null, null);
-   }
+    /**
+     * The test session id of the execution
+     */
+    private String testSessionId;
 
-   /**
-    * Initializes a new instance of the StartTestSuiteRun class with the specified session ID and test suite run details.
-    *
-    * @param sessionId the unique identifier for the session during which the test suite run will be executed
-    * @param testSuiteRun the details of the test suite run to be executed
-    */
-   public StartTestSuiteRun(String sessionId, TestSuiteRun testSuiteRun) {
-      this.sessionId = sessionId;
-      this.testSuiteRun = testSuiteRun;
-   }
+    /**
+     * Whether to persist the test suite run execution or not
+     */
+    private boolean persist;
 
-   /**
-    * Retrieves the session ID associated with the test suite execution.
-    *
-    * @return the session ID as a string, or null if no session ID is set.
-    */
-   public String getSessionId() {
-      return sessionId;
-   }
+    /**
+     * The expiration timestamp for the test suite run execution
+     */
+    private Instant expirationTimestamp = Instant.now().plusMillis(Test.TEST_DEFAULT_TIMEOUT_MILLIS);
 
-   /**
-    * Sets the session ID associated with the test suite execution.
-    *
-    * @param sessionId the unique identifier for the session during which the test suite run will be executed
-    * @return the current instance of {@code StartTestSuiteRun} for method chaining
-    */
-   public StartTestSuiteRun setSessionId(String sessionId) {
-      this.sessionId = sessionId;
-      return this;
-   }
+    /**
+     * Default constructor
+     */
+    public StartTestSuiteRun() {
+        this(null, null);
+    }
 
-   /**
-    * Retrieves the details of the test suite run to be executed.
-    *
-    * @return the {@code TestSuiteRun} object representing the details of the test suite run.
-    */
-   public TestSuiteRun getTestSuiteRun() {
-      return testSuiteRun;
-   }
+    /**
+     * Initializes a new instance of the StartTestSuiteRun class with the specified session ID and test suite run details.
+     *
+     * @param sessionId    the unique identifier for the session during which the test suite run will be executed
+     * @param testSuiteRun the details of the test suite run to be executed
+     */
+    public StartTestSuiteRun(String sessionId, TestSuiteRun testSuiteRun) {
+        this.sessionId = sessionId;
+        this.testSuiteRun = testSuiteRun;
+    }
 
-   /**
-    * Sets the test suite run details to be executed.
-    *
-    * @param testSuiteRun the {@code TestSuiteRun} object representing the details of the test suite run
-    * @return the current instance of {@code StartTestSuiteRun} for method chaining
-    */
-   public StartTestSuiteRun setTestSuiteRun(TestSuiteRun testSuiteRun) {
-      this.testSuiteRun = testSuiteRun;
-      return this;
-   }
+    /**
+     * Retrieves the session ID associated with the test suite execution.
+     *
+     * @return the session ID as a string, or null if no session ID is set.
+     */
+    public String getSessionId() {
+        return sessionId;
+    }
 
+    /**
+     * Sets the session ID associated with the test suite execution.
+     *
+     * @param sessionId the unique identifier for the session during which the test suite run will be executed
+     * @return the current instance of {@code StartTestSuiteRun} for method chaining
+     */
+    public StartTestSuiteRun setSessionId(String sessionId) {
+        this.sessionId = sessionId;
+        return this;
+    }
+
+    /**
+     * Retrieves the details of the test suite run to be executed.
+     *
+     * @return the {@code TestSuiteRun} object representing the details of the test suite run.
+     */
+    public TestSuiteRun getTestSuiteRun() {
+        return testSuiteRun;
+    }
+
+    /**
+     * Sets the test suite run details to be executed.
+     *
+     * @param testSuiteRun the {@code TestSuiteRun} object representing the details of the test suite run
+     * @return the current instance of {@code StartTestSuiteRun} for method chaining
+     */
+    public StartTestSuiteRun setTestSuiteRun(TestSuiteRun testSuiteRun) {
+        this.testSuiteRun = testSuiteRun;
+        return this;
+    }
+
+    /**
+     * Retrieves the test session ID associated with the execution.
+     *
+     * @return the test session ID as a string, or null if no test session ID is set.
+     */
+    public String getTestSessionId() {
+        return testSessionId;
+    }
+
+    /**
+     * Sets the test session ID associated with the execution.
+     *
+     * @param testSessionId the test session ID to be set.
+     * @return the current instance of {@code StartTestRun} for method chaining.
+     */
+    public StartTestSuiteRun setTestSessionId(String testSessionId) {
+        this.testSessionId = testSessionId;
+        return this;
+    }
+
+    /**
+     * Indicates whether persistence is enabled for the current test suite run instance.
+     *
+     * @return {@code true} if persistence is enabled; {@code false} otherwise.
+     */
+    public boolean isPersist() {
+        return persist;
+    }
+
+    /**
+     * Sets whether persistence is enabled for the current test suite run instance.
+     *
+     * @param persist a boolean indicating whether persistence should be enabled (true) or disabled (false).
+     * @return the current instance of {@code StartTestSuiteRun} for method chaining.
+     */
+    public StartTestSuiteRun setPersist(boolean persist) {
+        this.persist = persist;
+        return this;
+    }
+
+    /**
+     * Retrieves the expiration timestamp associated with the test suite run execution.
+     *
+     * @return the expiration timestamp as an {@code Instant}, or null if no expiration timestamp is set.
+     */
+    public Instant getExpirationTimestamp() {
+        return expirationTimestamp != null ? expirationTimestamp : getTimeout(null);
+    }
+
+    /**
+     * Sets the timeout value, in seconds, for the test suite run execution.
+     *
+     * @param duration the timeout duration to be set.
+     * @return the current instance of {@code StartTestRun} for method chaining.
+     */
+    public StartTestSuiteRun setExpirationTimestamp(Duration duration) {
+        this.expirationTimestamp = getTimeout(duration);
+        return this;
+    }
+
+    private Instant getTimeout(Duration duration) {
+        if (duration != null) {
+            return Instant.now().plus(duration);
+        } else {
+            return Instant.now().plusMillis(Test.TEST_DEFAULT_TIMEOUT_MILLIS);
+        }
+    }
 }

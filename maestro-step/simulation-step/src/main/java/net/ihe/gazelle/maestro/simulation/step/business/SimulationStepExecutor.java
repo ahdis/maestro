@@ -40,9 +40,9 @@ import net.ihe.gazelle.simulation.business.setup.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
-import java.util.ArrayList;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
@@ -178,12 +178,14 @@ public class SimulationStepExecutor implements StepExecutor {
       };
    }
 
-   private SimulationReport waitSimulationReport(SimulationRequest simulationRequest,
-                                                 CompletableFuture<SimulationReport> futureReport) {
+   private SimulationReport waitSimulationReport(
+           SimulationRequest simulationRequest,
+           CompletableFuture<SimulationReport> futureReport
+   ) {
       long timeout = simulationRequest.getTimeoutSeconds() + 3L;
       try {
          return futureReport.get(timeout, TimeUnit.SECONDS);
-      } catch (TimeoutException e) {
+      } catch (TimeoutException _) {
          LOG.error("Simulation timed out after {} seconds", timeout);
          throw new TimeoutRuntimeException("Simulation timed out after " + timeout + " seconds");
       } catch (InterruptedException e) {

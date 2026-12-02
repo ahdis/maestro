@@ -25,9 +25,7 @@ import net.ihe.gazelle.security.business.acl.AccessControlList;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.NoSuchElementException;
+import java.util.*;
 
 /**
  * A TestSuiteRun is a structure containing several TestRun that will be executed iteratively. {@link TestRun} testSetId
@@ -40,8 +38,6 @@ public class TestSuiteRun implements Serializable {
 
    @Serial
    private static final long serialVersionUID = -4027777114820632058L;
-
-   private static final int TIMEOUT_MARGIN_OFFSET = 3000;
 
    /**
     * Timeout margin added to the computed test suite timeout.
@@ -75,25 +71,6 @@ public class TestSuiteRun implements Serializable {
       this.tests = new ArrayList<>();
       this.inputs = new ArrayList<>();
       this.systemsUnderTest = new ArrayList<>();
-   }
-
-   /**
-    * Computes the total timeout for this test suite run.
-    *
-    * @return the computed timeout including a safety margin
-    */
-   public long computeTestSuiteTimeout() {
-      return testSuite.getTestReferences().stream()
-            .map(testReference -> getTestById(testReference.getTestId()))
-            .mapToLong(Test::computeTestRunTimeout)
-            .sum() + TIMEOUT_MARGIN_OFFSET;
-   }
-
-   private Test getTestById(String testId) {
-      return tests.stream()
-            .filter(test -> testId.equals(test.getId()))
-            .findFirst()
-            .orElseThrow(() -> new NoSuchElementException("No test with id " + testId + " found."));
    }
 
    /**
@@ -242,4 +219,21 @@ public class TestSuiteRun implements Serializable {
       }
       return true;
    }
+
+   /** Checks each referenced test against suite inputs and that reference's additional inputs. */
+   public boolean areOutputAliasesDisjointFromInputs() {
+      if (!areAllReferencedTestsAttached()) {
+         return true;
+      }
+      for (TestReference reference : testSuite.getTestReferences()) {
+         Set<String> names = new HashSet<>();
+         inputs.stream().filter(Objects::nonNull).map(Property::getName).forEach(names::add);
+         reference.getProperties().stream().filter(Objects::nonNull).map(Property::getName).forEach(names::add);
+         if (!getTest(reference.getTestId()).areOutputAliasesDisjointFrom(names)) {
+            return false;
+         }
+      }
+      return true;
+   }
+
 }
