@@ -40,12 +40,16 @@ class StepDTOTest {
     private static final TextSerDes SER_DES = new JacksonSerDes();
     private static final Path STEP_JSON = Path.of("src/test/resources/test/step.json");
 
+    @SuppressWarnings("rawtypes")
     @Test
     void shouldExposeBusinessProperties() {
         Step step = new Step()
                 .setName("test-step")
                 .setType("VALIDATION")
                 .setProperties(List.of(
+                        new StringProperty("validationService", "testService"),
+                        new StringProperty("validationProfile", "testProfile"),
+                        new StringProperty("contentToValidate", "content"),
                         new StringProperty("xpath", "//root/element"),
                         new IntegerProperty("timeout", 30)
                 ));
@@ -80,28 +84,24 @@ class StepDTOTest {
         assertEquals("result:extractedValue", outputMappings.getFirst());
     }
 
-    /*@Test
+    @Test
     void shouldUpdateBusinessObjectFromPropertyDtos() {
-        StepDTO dto = new StepDTO();
-
-        dto.setName("conversion-step");
-        dto.setType("base64-encoder");
-
-        StringPropertyDTO stringPropertyDTO = new StringPropertyDTO(new StringProperty("encoding", "UTF-8"));
-        IntegerPropertyDTO integerPropertyDTO = new IntegerPropertyDTO(new IntegerProperty("bufferSize", 1024));
-        dto.setProperties(List.of(stringPropertyDTO, integerPropertyDTO));
+        AssertEqualsStepDTO dto = new AssertEqualsStepDTO();
+        dto.setName("assert-step");
+        dto.setExpected("value");
+        dto.setActual("value");
 
         dto.setOutputMappings(List.of("encoded:outputValue", "size:outputSize"));
 
         Step businessObject = dto.getBusinessObject();
-        assertEquals("conversion-step", businessObject.getName());
-        assertEquals("base64-encoder", businessObject.getType());
+        assertEquals("assert-step", businessObject.getName());
+        assertEquals(AssertEqualsStepDTO.TYPE, businessObject.getType());
         assertEquals(2, businessObject.getProperties().size());
 
         assertTrue(businessObject.getProperties().stream().anyMatch(property ->
-                "encoding".equals(property.getName()) && "UTF-8".equals(property.getValue())));
+                "expected".equals(property.getName()) && "value".equals(property.getValue())));
         assertTrue(businessObject.getProperties().stream().anyMatch(property ->
-                "bufferSize".equals(property.getName()) && (Integer) property.getValue() == 1024));
+                "actual".equals(property.getName()) && "value".equals(property.getValue())));
 
         Map<String, String> outputMappings = businessObject.getOutputMappings();
         assertEquals(2, outputMappings.size());
@@ -111,9 +111,8 @@ class StepDTOTest {
 
     @Test
     void shouldHandleNullProperties() {
-        StepDTO dto = new StepDTO();
+        AssertEqualsStepDTO dto = new AssertEqualsStepDTO();
         dto.setName("minimal-step");
-        dto.setType("simple-step");
         dto.setProperties(null);
 
         Step businessObject = dto.getBusinessObject();
@@ -123,9 +122,8 @@ class StepDTOTest {
 
     @Test
     void shouldHandleNullOutputMappings() {
-        StepDTO dto = new StepDTO();
+        AssertEqualsStepDTO dto = new AssertEqualsStepDTO();
         dto.setName("no-mapping-step");
-        dto.setType("simple-step");
         dto.setOutputMappings(null);
 
         Step businessObject = dto.getBusinessObject();
@@ -135,9 +133,8 @@ class StepDTOTest {
 
     @Test
     void shouldHandleEmptyOutputMappings() {
-        StepDTO dto = new StepDTO();
+        AssertEqualsStepDTO dto = new AssertEqualsStepDTO();
         dto.setName("empty-mapping-step");
-        dto.setType("simple-step");
         dto.setOutputMappings(List.of());
 
         Step businessObject = dto.getBusinessObject();
@@ -147,7 +144,7 @@ class StepDTOTest {
 
     @Test
     void shouldThrowExceptionForInvalidOutputMapping() {
-        StepDTO dto = new StepDTO();
+        AssertEqualsStepDTO dto = new AssertEqualsStepDTO();
         List<String> invalidMapping = List.of("invalidMapping");
         List<String> tooManyDelimiters = List.of("key:value:extra");
 
@@ -162,9 +159,8 @@ class StepDTOTest {
 
     @Test
     void shouldHandleMultipleOutputMappings() {
-        StepDTO dto = new StepDTO();
+        AssertEqualsStepDTO dto = new AssertEqualsStepDTO();
         dto.setName("multi-mapping-step");
-        dto.setType("complex-step");
         dto.setOutputMappings(List.of(
                 "output1:variable1",
                 "output2:variable2",
@@ -185,39 +181,32 @@ class StepDTOTest {
     void shouldSerializeToJson() {
         Step source = new Step()
                 .setName("serialize-step")
-                .setType("assertion-step")
+                .setType(AssertEqualsStepDTO.TYPE)
                 .setProperties(List.of(
-                        new StringProperty("expression", "response.status == 200")
+                        new StringProperty("expected", "response.status == 200")
                                 .setDateTime(Instant.now())
                                 .setUserId("user"),
-                        new IntegerProperty("retries", 3)
+                        new StringProperty("actual", "response.status == 200"),
+                        new StringProperty("additionalProperty", "test")
                 ));
         source.addOutputMapping("assertionResult", "testResult");
 
-        String json = assertDoesNotThrow(() -> SER_DES.serializeAsString(new StepDTO(source)));
+        String json = assertDoesNotThrow(() -> SER_DES.serializeAsString(new AssertEqualsStepDTO(source)));
         Map<String, Object> payload = assertDoesNotThrow(() -> SER_DES.deserialize(json, Map.class));
+        Map<String, Object> assertEqual = (Map<String, Object>) payload.get(AssertEqualsStepDTO.TYPE);
 
-        assertEquals("serialize-step", payload.get("name"));
-        assertEquals("assertion-step", payload.get("type"));
+        String expected = (String) assertEqual.get("expected");
+        assertEquals("response.status == 200", expected);
 
-        List<Map<String, Object>> properties = (List<Map<String, Object>>) payload.get("properties");
-        assertEquals(2, properties.size());
+        String actual = (String) assertEqual.get("actual");
+        assertEquals("response.status == 200", actual);
 
-        Map<String, Object> expressionProperty = properties.stream()
-                .filter(p -> "expression".equals(p.get("name")))
-                .findFirst()
-                .orElseThrow();
-        assertEquals("STRING", expressionProperty.get("type"));
-        assertEquals("response.status == 200", expressionProperty.get("value"));
+        assertEquals("serialize-step", assertEqual.get("name"));
 
-        Map<String, Object> retriesProperty = properties.stream()
-                .filter(p -> "retries".equals(p.get("name")))
-                .findFirst()
-                .orElseThrow();
-        assertEquals("INTEGER", retriesProperty.get("type"));
-        assertEquals(3, retriesProperty.get("value"));
+        List<Map<String, Object>> properties = (List<Map<String, Object>>) assertEqual.get("properties");
+        assertEquals(1, properties.size());
 
-        List<String> outputMappings = (List<String>) payload.get("outputMappings");
+        List<String> outputMappings = (List<String>) assertEqual.get("outputMappings");
         assertEquals(1, outputMappings.size());
         assertEquals("assertionResult:testResult", outputMappings.getFirst());
     }
@@ -225,11 +214,11 @@ class StepDTOTest {
     @Test
     void shouldDeserializeFromFixtureJson() {
         String json = assertDoesNotThrow(() -> Files.readString(STEP_JSON));
-        StepDTO dto = assertDoesNotThrow(() -> SER_DES.deserialize(json, StepDTO.class));
+        ValidationStepDTO dto = assertDoesNotThrow(() -> SER_DES.deserialize(json, ValidationStepDTO.class));
 
         Step restored = dto.getBusinessObject();
         assertEquals("validate-response", restored.getName());
-        assertEquals("validation-step", restored.getType());
+        assertEquals(ValidationStepDTO.TYPE, restored.getType());
         assertEquals(2, restored.getProperties().size());
 
         assertTrue(restored.getProperties().stream().anyMatch(property ->
@@ -245,12 +234,12 @@ class StepDTOTest {
 
     @Test
     void shouldCreateEmptyStep() {
-        StepDTO dto = new StepDTO();
+        AssertEqualsStepDTO dto = new AssertEqualsStepDTO();
 
         Step businessObject = dto.getBusinessObject();
         assertNotNull(businessObject);
         assertNull(businessObject.getName());
-        assertNull(businessObject.getType());
+        assertNotNull(businessObject.getType());
         assertNotNull(businessObject.getProperties());
         assertTrue(businessObject.getProperties().isEmpty());
         assertNotNull(businessObject.getOutputMappings());
@@ -261,12 +250,11 @@ class StepDTOTest {
     void shouldCreateStepWithBusinessObject() {
         Step step = new Step()
                 .setName("existing-step")
-                .setType("existing-type");
+                .setType(AssertEqualsStepDTO.TYPE);
 
-        StepDTO dto = new StepDTO(step);
+        AssertEqualsStepDTO dto = new AssertEqualsStepDTO(step);
 
         assertEquals("existing-step", dto.getName());
-        assertEquals("existing-type", dto.getType());
         assertSame(step, dto.getBusinessObject());
     }
 
@@ -274,15 +262,15 @@ class StepDTOTest {
     void shouldRoundTripSerializationDeserialization() {
         Step original = new Step()
                 .setName("roundtrip-step")
-                .setType("roundtrip-type")
+                .setType(AssertEqualsStepDTO.TYPE)
                 .setProperties(List.of(
-                        new StringProperty("param1", "value1"),
-                        new IntegerProperty("param2", 42)
+                        new StringProperty("expected", "value1"),
+                        new StringProperty("actual", "test")
                 ));
         original.addOutputMapping("out1", "var1");
         original.addOutputMapping("out2", "var2");
 
-        StepDTO originalDto = new StepDTO(original);
+        AssertEqualsStepDTO originalDto = new AssertEqualsStepDTO(original);
         String json = assertDoesNotThrow(() -> SER_DES.serializeAsString(originalDto));
         StepDTO deserializedDto = assertDoesNotThrow(() -> SER_DES.deserialize(json, StepDTO.class));
 
@@ -298,5 +286,5 @@ class StepDTOTest {
 
         original.getOutputMappings().forEach((key, value) ->
             assertEquals(value, restored.getOutputMappings().get(key)));
-    }*/
+    }
 }

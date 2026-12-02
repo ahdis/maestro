@@ -16,6 +16,7 @@
 
 package net.ihe.gazelle.maestro.api.technical.dto.step;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeName;
@@ -33,41 +34,65 @@ import java.util.List;
 public class UserInteractionStepDTO extends StepDTO {
 
     public static final String TYPE = "USER_INTERACTION";
+    private static final String INTERACTION_TITLE = "interactionTitle";
+    private static final String MESSAGE = "message";
+    private static final String INTERACTION_INPUTS = "interactionInputs";
 
     public UserInteractionStepDTO() {
         super(new Step().setType(TYPE));
+    }
+
+    @SuppressWarnings("rawtypes")
+    @JsonCreator
+    public UserInteractionStepDTO(
+            @JsonProperty(value = INTERACTION_TITLE, required = true)
+            String interactionTitle,
+            @JsonProperty(value = MESSAGE, required = true)
+            String message,
+            @JsonProperty(INTERACTION_INPUTS)
+            List<SupportedInputDTO> interactionInputs
+    ) {
+        this();
+        setInteractionTitle(interactionTitle);
+        setMessage(message);
+        setInteractionInputs(interactionInputs);
     }
 
     public UserInteractionStepDTO(Step step) {
         super(step);
     }
 
-    @JsonProperty("interactionTitle")
+    @Override
+    public List<String> additionalPropertiesToIgnore() {
+        return List.of(INTERACTION_TITLE, MESSAGE, INTERACTION_INPUTS);
+    }
+
+    @JsonProperty(INTERACTION_TITLE)
     public String getInteractionTitle() {
-        return step.getPropertyValue("interactionTitle");
+        return step.getPropertyValue(INTERACTION_TITLE);
     }
 
     public void setInteractionTitle(String interactionTitle) {
         step.addProperty(
-                new StringProperty("interactionTitle", interactionTitle)
+                new StringProperty(INTERACTION_TITLE, interactionTitle)
         );
     }
 
-    @JsonProperty("message")
+    @JsonProperty(MESSAGE)
     public String getMessage() {
-        return step.getPropertyValue("message");
+        return step.getPropertyValue(MESSAGE);
     }
 
     public void setMessage(String message) {
         step.addProperty(
-                new StringProperty("message", message)
+                new StringProperty(MESSAGE, message)
         );
     }
 
     @SuppressWarnings("rawtypes, unchecked")
-    @JsonProperty("interactionInputs")
+    @JsonProperty(INTERACTION_INPUTS)
     public List<SupportedInputDTO> getInteractionInputs() {
-        return ((List<SupportedInput>) step.getPropertyValue("interactionInputs"))
+        return ((List<SupportedInput>) step.getPropertyValue(INTERACTION_INPUTS))
                 .stream()
                 .map(SubTypingDTO::fromBusinessObject)
                 .map(SupportedInputDTO.class::cast)
@@ -78,7 +103,7 @@ public class UserInteractionStepDTO extends StepDTO {
     public void setInteractionInputs(List<SupportedInputDTO> interactionInputs) {
         step.addProperty(
                 new SupportedInputsProperty(
-                        "interactionInputs",
+                        INTERACTION_INPUTS,
                         interactionInputs.stream()
                                 .map(SupportedInputDTO::getBusinessObject)
                                 .toList()

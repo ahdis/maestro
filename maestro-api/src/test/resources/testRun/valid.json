@@ -9,128 +9,64 @@
       "gradingMethod": "AUTOMATED",
       "steps": [
         {
-          "type": "MOCK",
-          "name": "test",
-          "properties": [
-            {
-              "name": "stringProperty",
-              "value": "string",
-              "type": "STRING"
-            },
-            {
-              "name": "integerProperty",
-              "value": "3",
-              "type": "INTEGER"
-            },
-            {
-              "name": "booleanProperty",
-              "value": "true",
-              "type": "BOOLEAN"
-            },
-            {
-              "name": "doubleProperty",
-              "value": "0.5",
-              "type": "FLOAT"
-            },
-            {
-              "name": "byteArrayProperty",
-              "value": "ihfeorhqifrghqpervgh",
-              "type": "BYTE_ARRAY"
-            },
-            {
-              "name": "dateProperty",
-              "value": "2024-11-08T11:19:36.385+00:00",
-              "type": "DATE"
-            },
-            {
-              "name": "linkProperty",
-              "value": "http://com.example",
-              "type": "LINK"
-            },
-            {
-              "name": "stringListProperty",
-              "value": [
-                "value1",
-                "value2"
-              ],
-              "type": "STRING_LIST"
-            },
-            {
-              "name": "supportedInputProperty",
-              "value": [
-                {
-                  "id": "boolean_input",
-                  "type": "BOOLEAN",
-                  "label": "Boolean input",
-                  "required": true,
-                  "description": "Test the boolean input for user interaction",
-                  "defaultValue": "false"
-                },
-                {
-                  "id": "drop_down_input",
-                  "type": "TEXT",
-                  "label": "Drop down input",
-                  "required": true,
-                  "description": "Test the drop down input for user interaction",
-                  "defaultValue": "value1",
-                  "possibleValues": [
-                    "value1", "value2"
-                  ]
-                },
-                {
-                  "id": "any_file_input",
-                  "type": "FILE",
-                  "label": "Any file input",
-                  "required": true,
-                  "description": "Test the file input for user interaction"
-                },
-                {
-                  "id": "text_input",
-                  "type": "TEXT",
-                  "label": "Text input",
-                  "required": true,
-                  "description": "Test the text input for user interaction"
-                }
-              ],
-              "type": "SUPPORTED_INPUTS"
-            }
-          ]
+          "MOCK": {
+            "stringProperty": "string",
+            "integerProperty": 3,
+            "booleanProperty": true,
+            "floatProperty": 0.5,
+            "byteArrayProperty": "ihfeorhqifrghqpervgh",
+            "dateProperty": "2024-11-08T11:19:36.385+00:00",
+            "linkProperty": "http://com.example",
+            "stringListProperty": [
+              "value1",
+              "value2"
+            ],
+            "supportedInputProperty": [
+              {
+                "id": "boolean_input",
+                "type": "BOOLEAN",
+                "label": "Boolean input",
+                "required": true,
+                "description": "Test the boolean input for user interaction",
+                "defaultValue": "false"
+              },
+              {
+                "id": "drop_down_input",
+                "type": "TEXT",
+                "label": "Drop down input",
+                "required": true,
+                "description": "Test the drop down input for user interaction",
+                "defaultValue": "value1",
+                "possibleValues": [
+                  "value1", "value2"
+                ]
+              },
+              {
+                "id": "any_file_input",
+                "type": "FILE",
+                "label": "Any file input",
+                "required": true,
+                "description": "Test the file input for user interaction"
+              },
+              {
+                "id": "text_input",
+                "type": "TEXT",
+                "label": "Text input",
+                "required": true,
+                "description": "Test the text input for user interaction"
+              }
+            ]
+          }
         },
         {
-          "type": "MOCK",
-          "name": "testRefs",
-          "properties": [
-            {
-              "name": "stringProperty",
-              "value": "${stringInput}",
-              "type": "STRING"
-            },
-            {
-              "name": "integerProperty",
-              "value": "${integerInput}",
-              "type": "INTEGER"
-            },
-            {
-              "name": "booleanProperty",
-              "value": "${booleanInput}",
-              "type": "BOOLEAN"
-            },
-            {
-              "name": "doubleProperty",
-              "value": "${doubleInput}",
-              "type": "FLOAT"
-            },
-            {
-              "name": "byteArrayProperty",
-              "value": "${byteArrayInput}",
-              "type": "BYTE_ARRAY"
-            },
-            {
-              "name": "dateProperty",
-              "value": "${dateInput}",
-              "type": "DATE"
-            }
-          ]
+          "MOCK": {
+            "stringProperty": "${stringInput}",
+            "integerProperty": "${integerInput}",
+            "booleanProperty": "${booleanInput}",
+            "floatProperty": "${doubleInput}",
+            "byteArrayProperty": "${byteArrayInput}",
+            "dateProperty": "${dateInput}"
+          }
         }
       ]
     },
@@ -147,17 +83,17 @@
       },
       {
         "name": "integerInput",
-        "value": "3",
+        "value": 3,
         "type": "INTEGER"
       },
       {
         "name": "booleanInput",
-        "value": "true",
+        "value": true,
         "type": "BOOLEAN"
       },
       {
         "name": "doubleInput",
-        "value": "0.5",
+        "value": 0.5,
         "type": "FLOAT"
       },
       {

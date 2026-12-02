@@ -23,6 +23,7 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 import net.ihe.gazelle.maestro.api.business.property.DateProperty;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
+import java.io.Serializable;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -37,43 +38,43 @@ import java.time.format.DateTimeFormatter;
 public class DatePropertyDTO extends PropertyDTO<DateProperty> {
 
     @JsonIgnore
-   public static final String TYPE = "DATE";
+    public static final String TYPE = "DATE";
 
-   public DatePropertyDTO() {
-      super(new DateProperty());
-   }
+    public DatePropertyDTO() {
+        super(new DateProperty());
+    }
 
-   public DatePropertyDTO(DateProperty property) {
-      super(property);
-   }
+    public DatePropertyDTO(DateProperty property) {
+        super(property);
+    }
 
-   @Override
-   public String getType() {
-      return TYPE;
-   }
+    @Override
+    public String getType() {
+        return TYPE;
+    }
 
     @Schema(
             name = "value",
             description = "The date typed value of the property.",
             examples = "2025-01-01T16:30:00.387+01:00"
     )
-   @JsonProperty(VALUE)
-   public String getValue() {
-      return ZonedDateTime.ofInstant(property.getValue(), ZoneId.systemDefault())
-            .format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
-   }
+    @JsonProperty(VALUE)
+    public String getValue() {
+        return ZonedDateTime.ofInstant(property.getValue(), ZoneId.systemDefault())
+                .format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
+    }
 
-   public void setValue(String value) {
-      if (isReference(value)) {
-         property.setValue(value);
-      } else {
-         property.setValue(Instant.from(ZonedDateTime.parse(value, DateTimeFormatter.ISO_OFFSET_DATE_TIME)));
-      }
-   }
+    public void setValue(Serializable value) {
+        super.setResolvedValue(Instant.class, this::parseDate, value);
+    }
 
-   @Override
-   @JsonIgnore
-   public Class<DateProperty> getBusinessObjectClass() {
-      return DateProperty.class;
-   }
+    @Override
+    @JsonIgnore
+    public Class<DateProperty> getBusinessObjectClass() {
+        return DateProperty.class;
+    }
+
+    private Instant parseDate(String value) {
+        return Instant.from(ZonedDateTime.parse(value, DateTimeFormatter.ISO_OFFSET_DATE_TIME));
+    }
 }

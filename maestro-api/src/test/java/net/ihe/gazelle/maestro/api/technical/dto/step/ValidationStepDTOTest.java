@@ -29,20 +29,20 @@ public class ValidationStepDTOTest {
 
     @Test
     void shouldSerializeAndDeserializeValidationStep() {
-        ValidationStepDTO original = new ValidationStepDTO(new Step()
-                .setType(ValidationStepDTO.TYPE));
-        original.setValidationService("validation-service");
-        original.setValidationProfile("validation-profile");
-        original.setContentToValidate("content to validate");
+        ValidationStepDTO original = new ValidationStepDTO(
+                "validation-service",
+                "validation-profile",
+                "content to validate"
+        );
         Step step = original.getBusinessObject();
 
         String serialized = SER_DES.serializeAsString(original);
         ValidationStepDTO deserialized = SER_DES.deserialize(serialized, ValidationStepDTO.class);
         Step deserializedStep = deserialized.getBusinessObject();
 
-        assertEquals("validation-service", deserialized.getValidationService());
-        assertEquals("validation-profile", deserialized.getValidationProfile());
-        assertEquals("content to validate", deserialized.getContentToValidate());
+        assertEquals("validation-service", deserializedStep.getPropertyValue(ValidationStepDTO.VALIDATION_SERVICE));
+        assertEquals("validation-profile", deserializedStep.getPropertyValue(ValidationStepDTO.VALIDATION_PROFILE));
+        assertEquals("content to validate", deserializedStep.getPropertyValue(ValidationStepDTO.CONTENT_TO_VALIDATE));
         assertEquals(step.getProperties().size(), deserializedStep.getProperties().size());
     }
 }

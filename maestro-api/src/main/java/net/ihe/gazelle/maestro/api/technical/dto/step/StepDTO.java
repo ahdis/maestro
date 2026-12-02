@@ -25,9 +25,11 @@ import net.ihe.gazelle.modelmarshaller.technical.dto.SubTypingDTO;
 import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
+import java.io.Serializable;
 import java.util.AbstractMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 @Schema(
         name = "Step",
@@ -37,6 +39,7 @@ import java.util.Map;
 @JsonPropertyOrder({
         "name",
         "timeout",
+        "properties",
         "acceptUnsolicitedEvidence",
         "outputMappings",
 })
@@ -90,6 +93,7 @@ public abstract class StepDTO implements SubTypingDTO<Step> {
     @SuppressWarnings({"java:S3740", "rawtypes"})
     public List<PropertyDTO> getProperties() {
         return step.getProperties().stream()
+                .filter(property -> !additionalPropertiesToIgnore().contains(property.getName()))
                 .map(SubTypingDTO::fromBusinessObject)
                 .map(PropertyDTO.class::cast)
                 .toList();
@@ -100,9 +104,10 @@ public abstract class StepDTO implements SubTypingDTO<Step> {
         step.setProperties(
                 propertyDTOs != null
                         ? propertyDTOs.stream()
-                                .map(DTO::getBusinessObject)
-                                .map(Property.class::cast)
-                                .toList()
+                        .filter(propertyDTO -> !additionalPropertiesToIgnore().contains(propertyDTO.getName()))
+                        .map(DTO::getBusinessObject)
+                        .map(Property.class::cast)
+                        .toList()
                         : null
         );
     }
@@ -138,6 +143,8 @@ public abstract class StepDTO implements SubTypingDTO<Step> {
                     .forEach(e -> step.addOutputMapping(e.getKey(), e.getValue()));
         }
     }
+
+    public abstract List<String> additionalPropertiesToIgnore();
 
     @Override
     public boolean isEligibleDTO(Step object) {

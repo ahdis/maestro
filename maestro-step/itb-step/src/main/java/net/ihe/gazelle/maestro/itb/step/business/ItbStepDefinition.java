@@ -47,10 +47,12 @@ public class ItbStepDefinition implements StepDefinition {
     * Represents the identifier of the actor in the Integration Test Bed (ITB) step.
     */
    public static final String ACTOR_ID = "actorID";
+
    /**
     * Execution mode for ITB step: ASYNC (default) or SYNC.
     */
    public static final String EXECUTION_MODE = "executionMode";
+
    /**
     * ITB payload mapping mode: FLAT (default) or USER_INPUT_MAP.
     */

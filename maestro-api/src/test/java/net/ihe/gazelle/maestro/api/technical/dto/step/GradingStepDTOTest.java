@@ -21,6 +21,8 @@ import net.ihe.gazelle.modelmarshaller.technical.jackson.JacksonSerDes;
 import net.ihe.gazelle.modelmarshaller.technical.serialization.TextSerDes;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class GradingStepDTOTest {
@@ -31,14 +33,14 @@ public class GradingStepDTOTest {
     void shouldSerializeAndDeserializeGradingStep() {
         GradingStepDTO original = new GradingStepDTO(new Step()
                 .setType(GradingStepDTO.TYPE));
-        original.setCriteria("grading criteria");
+        original.setCriteria(List.of("grading criteria"));
         Step step = original.getBusinessObject();
 
         String serialized = SER_DES.serializeAsString(original);
         GradingStepDTO deserialized = SER_DES.deserialize(serialized, GradingStepDTO.class);
         Step deserializedStep = deserialized.getBusinessObject();
 
-        assertEquals("grading criteria", deserialized.getCriteria());
+        assertEquals(List.of("grading criteria"), deserialized.getCriteria());
         assertEquals(step.getProperties().size(), deserializedStep.getProperties().size());
     }
 }

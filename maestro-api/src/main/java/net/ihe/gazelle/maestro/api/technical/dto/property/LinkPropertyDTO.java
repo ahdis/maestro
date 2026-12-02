@@ -55,11 +55,11 @@ public class LinkPropertyDTO extends PropertyDTO<LinkProperty> {
             examples = "http://my.url.com"
     )
     @JsonProperty(VALUE)
-    public Serializable getValue() {
+    public String getValue() {
         return property.getValue();
     }
 
-    public void setValue(String value) {
+    public void setValue(Serializable value) {
         property.setValue(value);
     }
 

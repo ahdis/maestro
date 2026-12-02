@@ -34,39 +34,39 @@ import java.io.Serializable;
 public class FloatPropertyDTO extends PropertyDTO<FloatProperty> {
 
     @JsonIgnore
-   public static final String TYPE = "FLOAT";
+    public static final String TYPE = "FLOAT";
 
-   public FloatPropertyDTO() {
-      super(new FloatProperty());
-   }
+    public FloatPropertyDTO() {
+        super(new FloatProperty());
+    }
 
-   public FloatPropertyDTO(FloatProperty property) {
-      super(property);
-   }
+    public FloatPropertyDTO(FloatProperty property) {
+        super(property);
+    }
 
-   @Override
-   public String getType() {
-      return TYPE;
-   }
+    @Override
+    public String getType() {
+        return TYPE;
+    }
 
     @Schema(
             name = "value",
             description = "The float typed value of the property.",
             examples = "3.14"
     )
-   @JsonProperty(VALUE)
-   public Double getValue() {
-      return property.getValue();
-   }
+    @JsonProperty(VALUE)
+    public Double getValue() {
+        return property.getValue();
+    }
 
-   public void setValue(Serializable value) {
-      super.setResolvedValue(Double.class, Double::valueOf, value);
-   }
+    public void setValue(Serializable value) {
+        super.setResolvedValue(Double.class, Double::valueOf, value);
+    }
 
-   @Override
-   @JsonIgnore
-   public Class<FloatProperty> getBusinessObjectClass() {
-      return FloatProperty.class;
-   }
+    @Override
+    @JsonIgnore
+    public Class<FloatProperty> getBusinessObjectClass() {
+        return FloatProperty.class;
+    }
 
 }

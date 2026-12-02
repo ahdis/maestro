@@ -16,67 +16,97 @@
 
 package net.ihe.gazelle.maestro.api.technical.dto.step;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import net.ihe.gazelle.maestro.api.business.property.StringProperty;
 import net.ihe.gazelle.maestro.api.business.test.Step;
 
+import java.util.List;
+
 @JsonTypeName(ITBStepDTO.TYPE)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 public class ITBStepDTO extends StepDTO {
 
     public static final String TYPE = "ITB";
+    private static final String TEST_CASE = "testCase";
+    private static final String ACTOR_ID = "actorID";
+    private static final String EXECUTION_MODE = "executionMode";
+    private static final String ITB_PAYLOAD_MODE = "itbPayloadMode";
 
     public ITBStepDTO() {
         super(new Step().setType(TYPE));
+    }
+
+    @JsonCreator
+    public ITBStepDTO(
+            @JsonProperty(value = TEST_CASE, required = true)
+            String testCase,
+            @JsonProperty(value = ACTOR_ID, required = true)
+            String actorId,
+            @JsonProperty(EXECUTION_MODE)
+            String executionMode,
+            @JsonProperty(ITB_PAYLOAD_MODE)
+            String itbPayloadMode
+    ) {
+        this();
+        setTestCase(testCase);
+        setActorId(actorId);
+        setExecutionMode(executionMode);
+        setItbPayloadMode(itbPayloadMode);
     }
 
     public ITBStepDTO(Step step) {
         super(step);
     }
 
-    @JsonProperty("testCase")
+    @Override
+    public List<String> additionalPropertiesToIgnore() {
+        return List.of(TEST_CASE, ACTOR_ID, EXECUTION_MODE, ITB_PAYLOAD_MODE);
+    }
+
+    @JsonProperty(TEST_CASE)
     public String getTestCase() {
-        return step.getPropertyValue("testCase");
+        return step.getPropertyValue(TEST_CASE);
     }
 
     public void setTestCase(String testCase) {
         step.addProperty(
-                new StringProperty("testCase", testCase)
+                new StringProperty(TEST_CASE, testCase)
         );
     }
 
-    @JsonProperty("actorID")
+    @JsonProperty(ACTOR_ID)
     public String getActorId() {
-        return step.getPropertyValue("actorID");
+        return step.getPropertyValue(ACTOR_ID);
     }
 
     public void setActorId(String actorId) {
         step.addProperty(
-                new StringProperty("actorID", actorId)
+                new StringProperty(ACTOR_ID, actorId)
         );
     }
 
-    @JsonProperty("executionMode")
+    @JsonProperty(EXECUTION_MODE)
     public String getExecutionMode() {
-        return step.getPropertyValue("executionMode");
+        return step.getPropertyValue(EXECUTION_MODE);
     }
 
     public void setExecutionMode(String executionMode) {
         step.addProperty(
-                new StringProperty("executionMode", executionMode)
+                new StringProperty(EXECUTION_MODE, executionMode)
         );
     }
 
-    @JsonProperty("itbPayloadMode")
+    @JsonProperty(ITB_PAYLOAD_MODE)
     public String getItbPayloadMode() {
-        return step.getPropertyValue("itbPayloadMode");
+        return step.getPropertyValue(ITB_PAYLOAD_MODE);
     }
 
     public void setItbPayloadMode(String itbPayloadMode) {
         step.addProperty(
-                new StringProperty("itbPayloadMode", itbPayloadMode)
+                new StringProperty(ITB_PAYLOAD_MODE, itbPayloadMode)
         );
     }
 }

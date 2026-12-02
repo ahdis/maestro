@@ -16,45 +16,67 @@
 
 package net.ihe.gazelle.maestro.api.technical.dto.step;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import net.ihe.gazelle.maestro.api.business.property.StringProperty;
 import net.ihe.gazelle.maestro.api.business.test.Step;
 
+import java.util.List;
+
 @JsonTypeName(AssertEqualsStepDTO.TYPE)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 public class AssertEqualsStepDTO extends StepDTO {
 
     public static final String TYPE = "ASSERT_EQUALS";
+    private static final String EXPECTED = "expected";
+    private static final String ACTUAL = "actual";
 
     public AssertEqualsStepDTO() {
         super(new Step().setType(TYPE));
+    }
+
+    @JsonCreator
+    public AssertEqualsStepDTO(
+            @JsonProperty(value = EXPECTED, required = true)
+            String expected,
+            @JsonProperty(value = ACTUAL, required = true)
+            String actual
+    ) {
+        this();
+        setExpected(expected);
+        setActual(actual);
     }
 
     public AssertEqualsStepDTO(Step step) {
         super(step);
     }
 
-    @JsonProperty("expected")
+    @Override
+    public List<String> additionalPropertiesToIgnore() {
+        return List.of(EXPECTED, ACTUAL);
+    }
+
+    @JsonProperty(EXPECTED)
     public String getExpected() {
-        return step.getPropertyValue("expected");
+        return step.getPropertyValue(EXPECTED);
     }
 
     public void setExpected(String expected) {
         step.addProperty(
-                new StringProperty("expected", expected)
+                new StringProperty(EXPECTED, expected)
         );
     }
 
-    @JsonProperty("actual")
+    @JsonProperty(ACTUAL)
     public String getActual() {
-        return step.getPropertyValue("actual");
+        return step.getPropertyValue(ACTUAL);
     }
 
     public void setActual(String actual) {
         step.addProperty(
-                new StringProperty("actual", actual)
+                new StringProperty(ACTUAL, actual)
         );
     }
 }

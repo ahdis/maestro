@@ -60,11 +60,11 @@ public class ByteArrayPropertyDTO extends PropertyDTO<ByteArrayProperty> {
     )
     @JsonProperty(VALUE)
     @Override
-    public Serializable getValue() {
-        return property.getValue();
+    public String getValue() {
+        return Base64.getEncoder().encodeToString(property.getValue());
     }
 
-    public void setValue(String value) {
+    public void setValue(Serializable value) {
         super.setResolvedValue(byte[].class, this::decodeBase64, value);
     }
 
