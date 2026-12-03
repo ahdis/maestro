@@ -30,7 +30,7 @@ class GradingHandlerTest {
     void test_display_message() {
         GradingHandlerImpl handler = new GradingHandlerImpl(new RecordingMaestroObserver());
         assertTrue(handler.isAvailable());
-        assertDoesNotThrow(() ->handler.displayMessage(List.of("Check A", "Check B"), 100));
+        assertDoesNotThrow(() ->handler.askGrading(List.of("Check A", "Check B"), 100));
     }
 
 }

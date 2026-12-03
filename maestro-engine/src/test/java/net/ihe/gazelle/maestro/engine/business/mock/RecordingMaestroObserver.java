@@ -49,6 +49,11 @@ public class RecordingMaestroObserver implements MaestroObserver {
     }
 
     @Override
+    public CompletableFuture<TransactionCompleted> askTransaction(AskTransaction transaction) {
+        return CompletableFuture.completedFuture(new TransactionCompleted("observer"));
+    }
+
+    @Override
     public void onStepRunFinished(StepRunFinished stepRunFinished) {
         stepRunFinishedEvents.add(stepRunFinished);
     }

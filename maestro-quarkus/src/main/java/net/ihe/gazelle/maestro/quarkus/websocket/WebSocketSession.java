@@ -47,6 +47,7 @@ public class WebSocketSession implements MaestroObserver, RecordedOutputsObserve
     private final boolean liveOutputsEnabled;
     private final Set<String> evidenceSessions = ConcurrentHashMap.newKeySet();
     private CompletableFuture<UserInteractionCompleted> interactionFuture;
+    private CompletableFuture<TransactionCompleted> transactionFuture;
     private CompletableFuture<GradingCompleted> gradingFuture;
 
     /**
@@ -101,6 +102,17 @@ public class WebSocketSession implements MaestroObserver, RecordedOutputsObserve
     }
 
     /**
+     * Completes a pending transaction asynchronously by completing the associated future.
+     *
+     * @param transactionCompleted the result of the transaction
+     */
+    public void completeTransaction(TransactionCompleted transactionCompleted) {
+        if (transactionFuture != null && !transactionFuture.isDone()) {
+            transactionFuture.complete(transactionCompleted);
+        }
+    }
+
+    /**
      * Completes the grading process by resolving the associated future with the specified grading result.
      *
      * @param gradingCompleted an instance of {@code GradingCompleted} that contains the details
@@ -129,13 +141,21 @@ public class WebSocketSession implements MaestroObserver, RecordedOutputsObserve
     }
 
     @Override
-    public CompletableFuture<UserInteractionCompleted> interactWithUser(
-            InteractWithUser interactWithUser) {
+    public CompletableFuture<UserInteractionCompleted> interactWithUser(InteractWithUser interactWithUser) {
         String message = serDes.serializeAsString(new InteractWithUserDTO(interactWithUser));
         LOG.debug("Interact with user: {}", message);
         this.session.getAsyncRemote().sendText(message);
         this.interactionFuture = new CompletableFuture<>();
         return interactionFuture;
+    }
+
+    @Override
+    public CompletableFuture<TransactionCompleted> askTransaction(AskTransaction askTransaction) {
+        String message = serDes.serializeAsString(new AskTransactionDTO(askTransaction));
+        LOG.debug("Transation: {}", message);
+        this.session.getAsyncRemote().sendText(message);
+        this.transactionFuture = new CompletableFuture<>();
+        return transactionFuture;
     }
 
     @Override

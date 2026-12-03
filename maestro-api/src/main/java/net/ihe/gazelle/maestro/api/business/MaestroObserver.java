@@ -45,63 +45,71 @@ public interface MaestroObserver {
         // Override when recorded evidence notifications are supported.
     }
 
-   /**
-    * Called when a test run starts.
-    *
-    * @param testRunStarted information about the started test run
-    */
-   default void onTestRunStarted(TestRunStarted testRunStarted) {
-      // Override only if needed
-   }
+    /**
+     * Called when a test run starts.
+     *
+     * @param testRunStarted information about the started test run
+     */
+    default void onTestRunStarted(TestRunStarted testRunStarted) {
+        // Override only if needed
+    }
 
-   /**
-    * Called when a step run starts.
-    *
-    * @param stepRunStarted information about the started step run
-    */
-   default void onStepRunStarted(StepRunStarted stepRunStarted) {
-      // Override only if needed
-   }
+    /**
+     * Called when a step run starts.
+     *
+     * @param stepRunStarted information about the started step run
+     */
+    default void onStepRunStarted(StepRunStarted stepRunStarted) {
+        // Override only if needed
+    }
 
-   /**
-    * Interacts with the user during test execution.
-    *
-    * @param interactWithUser the user interaction request
-    * @return a CompletableFuture that completes when the interaction is finished
-    */
-   CompletableFuture<UserInteractionCompleted> interactWithUser(InteractWithUser interactWithUser);
+    /**
+     * Interacts with the user during test execution.
+     *
+     * @param interactWithUser the user interaction request
+     * @return a CompletableFuture that completes when the interaction is finished
+     */
+    CompletableFuture<UserInteractionCompleted> interactWithUser(InteractWithUser interactWithUser);
 
-   /**
-    * Called when a step run finishes.
-    *
-    * @param stepRunFinished information about the finished step run
-    */
-   default void onStepRunFinished(StepRunFinished stepRunFinished) {
-      // Override only if needed
-   }
+    /**
+     * Requests confirmation that a transaction has been completed during test execution.
+     *
+     * @param askTransaction the transaction completion request
+     * @return a {@code CompletableFuture} that completes with the transaction completion details
+     */
+    CompletableFuture<TransactionCompleted> askTransaction(AskTransaction askTransaction);
 
-   /**
-    * Called when a test run finishes.
-    *
-    * @param testRunFinished information about the finished test run
-    */
-   default void onTestRunFinished(TestRunFinished testRunFinished) {
-      // Override only if needed
-   }
+    /**
+     * Called when a step run finishes.
+     *
+     * @param stepRunFinished information about the finished step run
+     */
+    default void onStepRunFinished(StepRunFinished stepRunFinished) {
+        // Override only if needed
+    }
 
-   /**
-    * Called when the entire execution finishes.
-    *
-    * @param executionFinished information about the finished execution
-    */
-   void onExecutionFinished(ExecutionFinished executionFinished);
+    /**
+     * Called when a test run finishes.
+     *
+     * @param testRunFinished information about the finished test run
+     */
+    default void onTestRunFinished(TestRunFinished testRunFinished) {
+        // Override only if needed
+    }
+
+    /**
+     * Called when the entire execution finishes.
+     *
+     * @param executionFinished information about the finished execution
+     */
+    void onExecutionFinished(ExecutionFinished executionFinished);
 
     /**
      * Ask for manual grading during test execution.
      *
      * @param askGrading the grading request containing details such as description, criterion, and timeout
      * @return a {@code CompletableFuture} that will complete with an instance of {@code GradingCompleted}
-     *         when the grading result is available
+     * when the grading result is available
      */
-   CompletableFuture<GradingCompleted> askGrading(AskGrading askGrading);
+    CompletableFuture<GradingCompleted> askGrading(AskGrading askGrading);
 }

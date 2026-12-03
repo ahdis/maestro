@@ -36,6 +36,8 @@ net.ihe.gazelle.maestro.api.technical.dto.message.TestRunStartedDTO
 net.ihe.gazelle.maestro.api.technical.dto.message.StepRunStartedDTO
 net.ihe.gazelle.maestro.api.technical.dto.message.InteractWithUserDTO
 net.ihe.gazelle.maestro.api.technical.dto.message.UserInteractionCompletedDTO
+net.ihe.gazelle.maestro.api.technical.dto.message.AskTransactionDTO
+net.ihe.gazelle.maestro.api.technical.dto.message.TransactionCompletedDTO
 net.ihe.gazelle.maestro.api.technical.dto.message.StepRunFinishedDTO
 net.ihe.gazelle.maestro.api.technical.dto.message.TestRunFinishedDTO
 net.ihe.gazelle.maestro.api.technical.dto.message.ExecutionFinishedDTO

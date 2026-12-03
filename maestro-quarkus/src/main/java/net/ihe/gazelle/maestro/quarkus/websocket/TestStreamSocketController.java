@@ -167,6 +167,8 @@ public class TestStreamSocketController {
                 }
                 case UserInteractionCompletedDTO userInteractionCompleted ->
                         maestroCaller.completeInteraction(userInteractionCompleted.getBusinessObject());
+                case TransactionCompletedDTO transactionCompleted ->
+                        maestroCaller.completeTransaction(transactionCompleted.getBusinessObject());
                 case PutEvidenceDTO putEvidence -> {
                     PutEvidence evidence = putEvidence.getBusinessObject();
 

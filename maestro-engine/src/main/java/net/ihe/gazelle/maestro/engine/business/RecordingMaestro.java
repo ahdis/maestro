@@ -122,6 +122,11 @@ public class RecordingMaestro implements Maestro {
         }
 
         @Override
+        public CompletableFuture<TransactionCompleted> askTransaction(AskTransaction transaction) {
+            return delegate.askTransaction(transaction);
+        }
+
+        @Override
         public void onStepRunFinished(StepRunFinished stepRunFinished) {
             delegate.onStepRunFinished(stepRunFinished);
             recording.submitStep(

@@ -31,7 +31,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 /**
- * Implementation of {@link GradingHandler} that delegates user interaction
+ * Implementation of {@link GradingHandler} that delegates grading
  * events to a {@link MaestroObserver}.
  */
 public class GradingHandlerImpl implements GradingHandler {
@@ -48,7 +48,7 @@ public class GradingHandlerImpl implements GradingHandler {
     }
 
     @Override
-    public GradingCompleted displayMessage(List<String> criteria, long timeout) {
+    public GradingCompleted askGrading(List<String> criteria, long timeout) {
         CompletableFuture<GradingCompleted> future = observer.askGrading(
                 new AskGrading().setCriteria(criteria)
         );

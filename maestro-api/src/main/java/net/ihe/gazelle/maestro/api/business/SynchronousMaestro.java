@@ -123,6 +123,11 @@ public class SynchronousMaestro {
         }
 
         @Override
+        public CompletableFuture<TransactionCompleted> askTransaction(AskTransaction transaction) {
+            throw new UnsupportedOperationException("Transaction is not supported via REST API.");
+        }
+
+        @Override
         public void onExecutionFinished(ExecutionFinished executionFinished) {
             LocalizedTestReport localizedTestReport = new LocalizedTestReport(executionFinished.getReport(), executionFinished.getReportLocation());
             future.complete(localizedTestReport);

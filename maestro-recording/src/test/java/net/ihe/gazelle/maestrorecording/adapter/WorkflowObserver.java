@@ -25,6 +25,7 @@ import java.util.concurrent.CompletableFuture;
 final class WorkflowObserver implements MaestroObserver, RecordedOutputsObserver {
     final CompletableFuture<InteractWithUser> interaction = new CompletableFuture<>();
     final CompletableFuture<UserInteractionCompleted> answer = new CompletableFuture<>();
+    final CompletableFuture<TransactionCompleted> transaction = new CompletableFuture<>();
     final CompletableFuture<StepRunFinished> recorded = new CompletableFuture<>();
     final CompletableFuture<ExecutionFinished> finished = new CompletableFuture<>();
 
@@ -32,6 +33,12 @@ final class WorkflowObserver implements MaestroObserver, RecordedOutputsObserver
     public CompletableFuture<UserInteractionCompleted> interactWithUser(InteractWithUser request) {
         interaction.complete(request);
         return answer;
+    }
+
+    @Override
+    public CompletableFuture<TransactionCompleted> askTransaction(AskTransaction askTransaction) {
+        transaction.complete(new TransactionCompleted());
+        return transaction;
     }
 
     @Override
