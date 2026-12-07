@@ -19,6 +19,7 @@ package net.ihe.gazelle.maestro.userinteraction.step.technical.record;
 import net.ihe.gazelle.maestro.api.business.testreport.StepRunReport;
 import net.ihe.gazelle.maestro.spi.business.recording.StepOutputPlanDissector;
 import net.ihe.gazelle.maestro.spi.business.recording.StepOutputPlanDissectorFactory;
+import net.ihe.gazelle.maestro.userinteraction.step.business.UserInteractionStepDefinition;
 
 
 /**
@@ -35,7 +36,7 @@ public class UserInteractionStepOutputDissectorFactory implements StepOutputPlan
 
     @Override
     public boolean supports(StepRunReport stepRunReport) {
-        return stepRunReport != null && "USER_INTERACTION".equals(stepRunReport.getType());
+        return stepRunReport != null && UserInteractionStepDefinition.TYPE.equals(stepRunReport.getType());
     }
 
     /**

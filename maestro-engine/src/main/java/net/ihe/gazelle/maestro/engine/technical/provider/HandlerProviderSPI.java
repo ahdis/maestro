@@ -18,13 +18,8 @@ package net.ihe.gazelle.maestro.engine.technical.provider;
 
 import net.ihe.gazelle.lang.GzlCollectors;
 import net.ihe.gazelle.maestro.api.business.MaestroObserver;
-import net.ihe.gazelle.maestro.api.business.userinteract.GradingHandler;
-import net.ihe.gazelle.maestro.api.business.userinteract.TransactionHandler;
 import net.ihe.gazelle.maestro.api.business.userinteract.UserInteractionHandler;
 import net.ihe.gazelle.maestro.engine.business.context.ReadSessionStore;
-import net.ihe.gazelle.maestro.engine.technical.manual.GradingHandlerImpl;
-import net.ihe.gazelle.maestro.engine.technical.manual.TransactionHandlerImpl;
-import net.ihe.gazelle.maestro.engine.technical.manual.UserInteractionHandlerImpl;
 import net.ihe.gazelle.maestro.spi.business.Handler;
 import net.ihe.gazelle.maestro.spi.technical.*;
 import net.ihe.gazelle.servicemetadata.api.business.ConsumedInterface;

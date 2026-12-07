@@ -16,12 +16,8 @@
 
 package net.ihe.gazelle.maestro.api.business.userinteract.stub;
 
-import net.ihe.gazelle.maestro.api.business.message.GradingCompleted;
-import net.ihe.gazelle.maestro.api.business.message.GradingResult;
 import net.ihe.gazelle.maestro.api.business.message.TransactionCompleted;
 import net.ihe.gazelle.maestro.api.business.userinteract.TransactionHandler;
-
-import java.util.List;
 
 /**
  * Stub used for tests

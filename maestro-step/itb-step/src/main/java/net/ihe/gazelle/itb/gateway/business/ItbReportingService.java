@@ -18,6 +18,7 @@ package net.ihe.gazelle.itb.gateway.business;
 
 import jakarta.inject.Inject;
 import net.ihe.gazelle.itb.gateway.business.reporting.ItbReporting;
+
 import java.util.NoSuchElementException;
 
 /**

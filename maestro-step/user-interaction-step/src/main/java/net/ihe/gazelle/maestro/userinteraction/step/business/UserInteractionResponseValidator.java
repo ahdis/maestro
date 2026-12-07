@@ -21,10 +21,7 @@ import net.ihe.gazelle.framework.modelvalidator.business.ValidatorBuilder;
 import net.ihe.gazelle.framework.modelvalidator.business.ValidatorBuilderFactory;
 import net.ihe.gazelle.framework.modelvalidator.business.utils.AbstractValidator;
 import net.ihe.gazelle.maestro.api.business.message.UserInteractionCompleted;
-import net.ihe.gazelle.maestro.api.business.property.BooleanProperty;
-import net.ihe.gazelle.maestro.api.business.property.ByteArrayProperty;
-import net.ihe.gazelle.maestro.api.business.property.Property;
-import net.ihe.gazelle.maestro.api.business.property.StringProperty;
+import net.ihe.gazelle.maestro.api.business.property.*;
 import net.ihe.gazelle.maestro.api.business.test.*;
 import net.ihe.gazelle.maestro.api.business.testreport.validator.PropertyInReportValidator;
 
@@ -72,6 +69,7 @@ final class UserInteractionResponseValidator extends AbstractValidator<UserInter
                 case SupportedBooleanInput bool -> new SupportedBooleanInputValidator(factory).assertValid(bool);
                 case SupportedFileInput file -> new SupportedFileInputValidator(factory).assertValid(file);
                 case SupportedValueSetInput selection -> new SupportedValueSetInputValidator(factory).assertValid(selection);
+                case SupportedLinkInput link -> new SupportedLinkInputValidator(factory).assertValid(link);
                 default -> throw new IllegalArgumentException("Unsupported interaction field type: " + field.getClass().getSimpleName());
             }
             if (configured.putIfAbsent(field.getId(), field) != null) {
@@ -138,6 +136,9 @@ final class UserInteractionResponseValidator extends AbstractValidator<UserInter
         }
         if (field instanceof SupportedFileInput) {
             return ByteArrayProperty.class;
+        }
+        if (field instanceof SupportedLinkInput) {
+            return LinkProperty.class;
         }
         throw new IllegalArgumentException("Unsupported interaction field type: " + field.getClass().getSimpleName());
     }

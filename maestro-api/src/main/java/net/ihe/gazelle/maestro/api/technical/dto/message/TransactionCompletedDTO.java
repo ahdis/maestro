@@ -21,6 +21,8 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import net.ihe.gazelle.maestro.api.business.message.TransactionCompleted;
+import net.ihe.gazelle.maestro.api.technical.dto.property.PropertyDTO;
+import net.ihe.gazelle.modelmarshaller.technical.dto.SubTypingDTO;
 import net.ihe.gazelle.oidc.common.technical.dto.SecuredMessageDTO;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
@@ -28,6 +30,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 @Schema(
         name = "TransactionCompleted",
@@ -97,6 +100,28 @@ public class TransactionCompletedDTO extends MessageDTO<TransactionCompleted> im
                     Instant.from(ZonedDateTime.parse(dateTime, DateTimeFormatter.ISO_OFFSET_DATE_TIME))
             );
         }
+    }
+
+    @Schema(
+            name = "inputs",
+            description = "The inputs provided by the user."
+    )
+    @SuppressWarnings("rawtypes")
+    @JsonProperty(value = "inputs")
+    public List<PropertyDTO> getInputs() {
+        return message.getInputs().stream()
+                .map(SubTypingDTO::fromBusinessObject)
+                .map(PropertyDTO.class::cast)
+                .toList();
+    }
+
+    @SuppressWarnings("rawtypes")
+    public void setInputs(List<PropertyDTO> inputs) {
+        message.addInputs(
+                inputs.stream()
+                        .map(PropertyDTO::getBusinessObject)
+                        .toList()
+        );
     }
 
     @Override

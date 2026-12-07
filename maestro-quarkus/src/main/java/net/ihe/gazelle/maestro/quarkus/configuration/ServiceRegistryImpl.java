@@ -23,7 +23,10 @@ import net.ihe.gazelle.maestro.api.business.userinteract.TransactionHandler;
 import net.ihe.gazelle.maestro.api.business.userinteract.UserInteractionHandler;
 import net.ihe.gazelle.maestro.engine.technical.provider.ServiceRegistry;
 import net.ihe.gazelle.maestro.spi.business.Handler;
-import net.ihe.gazelle.servicemetadata.api.business.*;
+import net.ihe.gazelle.servicemetadata.api.business.ProvidedInterfaceBuilder;
+import net.ihe.gazelle.servicemetadata.api.business.Service;
+import net.ihe.gazelle.servicemetadata.api.business.ServiceBuilder;
+import net.ihe.gazelle.servicemetadata.api.business.WebSocketBindingBuilder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,6 +38,8 @@ import java.util.NoSuchElementException;
  */
 @ApplicationScoped
 public class ServiceRegistryImpl implements ServiceRegistry {
+
+    private static final String INTERNAL_SERVICE_ENDPOINT = "ws://localhost:8080/maestro";
 
     private final ServiceRegistryDAO serviceRegistryDAO;
 
@@ -86,7 +91,7 @@ public class ServiceRegistryImpl implements ServiceRegistry {
                         .setInterfaceName(UserInteractionHandler.INTERFACE_NAME)
                         .addBinding(
                                 new WebSocketBindingBuilder()
-                                        .setWebSocketUrl("ws://localhost:8080/maestro")
+                                        .setWebSocketUrl(INTERNAL_SERVICE_ENDPOINT)
                         )
                 )
                 .build()
@@ -104,7 +109,7 @@ public class ServiceRegistryImpl implements ServiceRegistry {
                         .setInterfaceName(TransactionHandler.INTERFACE_NAME)
                         .addBinding(
                                 new WebSocketBindingBuilder()
-                                        .setWebSocketUrl("ws://localhost:8080/maestro")
+                                        .setWebSocketUrl(INTERNAL_SERVICE_ENDPOINT)
                         )
                 )
                 .build()
@@ -122,7 +127,7 @@ public class ServiceRegistryImpl implements ServiceRegistry {
                         .setInterfaceName(GradingHandler.INTERFACE_NAME)
                         .addBinding(
                                 new WebSocketBindingBuilder()
-                                        .setWebSocketUrl("ws://localhost:8080/maestro")
+                                        .setWebSocketUrl(INTERNAL_SERVICE_ENDPOINT)
                         )
                 )
                 .build()

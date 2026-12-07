@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class TransactionHandlerTest {
+class TransactionHandlerTest {
 
     @Test
     void test_display_message() {
