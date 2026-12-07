@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package net.ihe.gazelle.maestro.engine.technical.userinteract;
+package net.ihe.gazelle.maestro.engine.technical.manual;
 
 import net.ihe.gazelle.lang.ExecutionRuntimeException;
 import net.ihe.gazelle.lang.InterruptedRuntimeException;

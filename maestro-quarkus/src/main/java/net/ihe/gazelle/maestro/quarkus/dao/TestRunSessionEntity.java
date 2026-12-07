@@ -16,7 +16,10 @@
 
 package net.ihe.gazelle.maestro.quarkus.dao;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import net.ihe.gazelle.maestro.engine.business.context.TestRunSession;
 import net.ihe.gazelle.maestro.quarkus.dto.TestRunSessionDTO;
 import net.ihe.gazelle.modelmarshaller.technical.jackson.JacksonSerDes;

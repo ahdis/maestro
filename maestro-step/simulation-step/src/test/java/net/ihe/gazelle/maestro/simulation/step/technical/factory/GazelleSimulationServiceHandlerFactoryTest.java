@@ -58,7 +58,7 @@ class GazelleSimulationServiceHandlerFactoryTest {
         providedInterface.addBinding(binding);
         providedInterface.setInterfaceVersion("1.0.0");
         providedInterface.setInterfaceName("test");
-        Handler handler = factory.createHandler(new HandlerContext("simulator"), providedInterface, new ConfigProviderStub());
+        Handler handler = factory.createHandler(new HandlerContext("simulator"), providedInterface, new ConfigProviderStub(), null);
         assertNotNull(handler);
         assertInstanceOf(GazelleSimulationServiceHandler.class, handler);
     }
@@ -72,7 +72,7 @@ class GazelleSimulationServiceHandlerFactoryTest {
         HandlerContext handlerContext = new HandlerContext("simulator");
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
-                () -> factory.createHandler(handlerContext, providedInterface, configProvider)
+                () -> factory.createHandler(handlerContext, providedInterface, configProvider, null)
         );
         assertEquals("Service test has no bindings", exception.getMessage());
     }

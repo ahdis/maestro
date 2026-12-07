@@ -17,8 +17,8 @@
 package net.ihe.gazelle.maestro.transaction.step.business;
 
 import net.ihe.gazelle.maestro.api.business.message.TransactionCompleted;
-import net.ihe.gazelle.maestro.api.business.message.UserInteractionCompleted;
 import net.ihe.gazelle.maestro.api.business.property.Property;
+import net.ihe.gazelle.maestro.api.business.test.SupportedInput;
 import net.ihe.gazelle.maestro.api.business.testreport.StepResult;
 import net.ihe.gazelle.maestro.api.business.testreport.StepRunReport;
 import net.ihe.gazelle.maestro.api.business.testreport.StepRunReportBuilder;
@@ -43,6 +43,12 @@ public class TransactionStepExecutor implements StepExecutor {
     @Override
     public StepRunReport execute(StepRun stepRun) {
         TransactionCompleted transactionCompleted = transactionHandler.askTransaction(stepRun.getTimeout());
+        List<SupportedInput> supportedInputs = List.of();
+        if (stepRun.hasProperty(TransactionStepDefinition.TRANSACTION_INPUTS)) {
+            supportedInputs = stepRun.getPropertyValue(TransactionStepDefinition.TRANSACTION_INPUTS);
+        }
+        TransactionResponseValidator responseValidator = new TransactionResponseValidator(supportedInputs);
+        responseValidator.validate(transactionCompleted).orThrow(IllegalArgumentException::new);
         List<Property> inputs = transactionCompleted.getInputs();
         return buildStepRunReport(stepRun, inputs);
     }

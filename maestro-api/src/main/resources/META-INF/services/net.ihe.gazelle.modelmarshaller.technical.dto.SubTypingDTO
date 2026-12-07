@@ -29,6 +29,7 @@ net.ihe.gazelle.maestro.api.technical.dto.test.SupportedTextInputDTO
 net.ihe.gazelle.maestro.api.technical.dto.test.SupportedFileInputDTO
 net.ihe.gazelle.maestro.api.technical.dto.test.SupportedBooleanInputDTO
 net.ihe.gazelle.maestro.api.technical.dto.test.SupportedValueSetInputDTO
+net.ihe.gazelle.maestro.api.technical.dto.test.SupportedLinkInputDTO
 
 net.ihe.gazelle.maestro.api.technical.dto.message.StartTestSuiteRunDTO
 net.ihe.gazelle.maestro.api.technical.dto.message.StartTestRunDTO

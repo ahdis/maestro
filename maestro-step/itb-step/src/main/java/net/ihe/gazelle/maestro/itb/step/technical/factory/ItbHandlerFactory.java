@@ -16,6 +16,7 @@
 
 package net.ihe.gazelle.maestro.itb.step.technical.factory;
 
+import net.ihe.gazelle.maestro.api.business.MaestroObserver;
 import net.ihe.gazelle.maestro.itb.step.business.ItbHandler;
 import net.ihe.gazelle.maestro.itb.step.technical.handler.ItbHandlerImpl;
 import net.ihe.gazelle.maestro.spi.business.Handler;
@@ -47,7 +48,7 @@ public class ItbHandlerFactory implements HandlerFactory {
     }
 
     @Override
-    public Handler createHandler(HandlerContext handlerContext, ProvidedInterface providedInterface, ConfigProvider configProvider) throws IllegalArgumentException {
+    public Handler createHandler(HandlerContext handlerContext, ProvidedInterface providedInterface, ConfigProvider configProvider, MaestroObserver observer) throws IllegalArgumentException {
        String baseItbUrl = ((HttpRestBinding) providedInterface.getBindings().getFirst()).getServiceUrl();
        String itbApiKey = configProvider.getConfig("itb.api.key");
        return new ItbHandlerImpl(baseItbUrl, itbApiKey);

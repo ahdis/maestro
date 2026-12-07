@@ -76,7 +76,7 @@ class ItbStepControllerIT {
         WireMockSingleton.stop();
         try {
             MockDatahouseServer.stop();
-        } catch (IOException e) {
+        } catch (IOException _) {
             // no-op in teardown
         }
     }

@@ -176,7 +176,7 @@ class TestSuiteRunDTOTest {
     @Test
     @SuppressWarnings("unchecked")
     void shouldSerializeToJson() {
-        SupportedTextInput supportedInput = new SupportedTextInput()
+        SupportedTextInput supportedInput = (SupportedTextInput) new SupportedTextInput()
                 .setId("input-serialize")
                 .setLabel("Serialize input")
                 .setRequired(true);

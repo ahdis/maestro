@@ -16,6 +16,7 @@
 
 package net.ihe.gazelle.maestro.validation.step.technical.factory;
 
+import net.ihe.gazelle.maestro.api.business.MaestroObserver;
 import net.ihe.gazelle.maestro.spi.business.Handler;
 import net.ihe.gazelle.maestro.spi.technical.ConfigProvider;
 import net.ihe.gazelle.maestro.spi.technical.HandlerContext;
@@ -61,7 +62,7 @@ public class ValidationServiceHandlerFactory implements HandlerFactory {
     }
 
     @Override
-   public Handler createHandler(HandlerContext handlerContext, ProvidedInterface providedInterface, ConfigProvider configProvider) throws IllegalArgumentException {
+   public Handler createHandler(HandlerContext handlerContext, ProvidedInterface providedInterface, ConfigProvider configProvider, MaestroObserver observer) throws IllegalArgumentException {
      if (providedInterface == null || providedInterface.getBindings() == null || providedInterface.getBindings().isEmpty()) {
           throw new IllegalArgumentException("Service " + (providedInterface != null ? providedInterface.getInterfaceName() : "Validation Service") + " has no bindings");
      }

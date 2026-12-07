@@ -70,7 +70,7 @@ class SupportedInputValidatorTest {
    @Test
    void testPossibleTextValueNotNullIfPresent() {
       SupportedTextInput textInput = (SupportedTextInput) new SupportedTextInput()
-            .setPossibleValues(Arrays.asList(new String[]{"value1", null}))
+            .setPossibleValues(Arrays.asList("value1", null))
             .setId("text1")
             .setLabel("A text input")
             .setRequired(false);

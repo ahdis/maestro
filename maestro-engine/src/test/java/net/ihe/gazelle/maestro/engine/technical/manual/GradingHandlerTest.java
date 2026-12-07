@@ -1,5 +1,5 @@
 /*
- * Copyright 2025-2026 IHE International.
+ * Copyright 2026 IHE International.
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,20 +14,23 @@
  * limitations under the License.
  */
 
-package net.ihe.gazelle.maestro.engine.technical.userinteract;
+package net.ihe.gazelle.maestro.engine.technical.manual;
 
 import net.ihe.gazelle.maestro.engine.business.mock.RecordingMaestroObserver;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class UserInteractionHandlerTest {
+class GradingHandlerTest {
 
     @Test
     void test_display_message() {
-        UserInteractionHandlerImpl handler = new UserInteractionHandlerImpl(new RecordingMaestroObserver());
+        GradingHandlerImpl handler = new GradingHandlerImpl(new RecordingMaestroObserver());
         assertTrue(handler.isAvailable());
-        assertDoesNotThrow(() -> handler.displayMessage("title", "message", 10));
+        assertDoesNotThrow(() -> handler.askGrading(List.of("Check A", "Check B"), 100));
     }
+
 }

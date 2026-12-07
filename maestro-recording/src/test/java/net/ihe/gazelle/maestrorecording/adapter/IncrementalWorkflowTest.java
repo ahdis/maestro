@@ -33,7 +33,7 @@ import net.ihe.gazelle.maestro.engine.business.*;
 import net.ihe.gazelle.maestro.engine.business.context.TestRunSession;
 import net.ihe.gazelle.maestro.engine.business.context.TestSuiteSession;
 import net.ihe.gazelle.maestro.engine.technical.dao.SessionStoreCache;
-import net.ihe.gazelle.maestro.engine.technical.userinteract.UserInteractionHandlerImpl;
+import net.ihe.gazelle.maestro.engine.technical.manual.UserInteractionHandlerImpl;
 import net.ihe.gazelle.maestro.userinteraction.step.business.UserInteractionStepExecutor;
 import net.ihe.gazelle.maestro.validation.step.business.ValidationStepDefinition;
 import net.ihe.gazelle.maestro.validation.step.technical.record.ValidationStepOutputDissector;

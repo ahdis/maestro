@@ -18,11 +18,8 @@ package net.ihe.gazelle.maestro.engine.technical.provider;
 
 import net.ihe.gazelle.lang.GzlCollectors;
 import net.ihe.gazelle.maestro.api.business.MaestroObserver;
-import net.ihe.gazelle.maestro.api.business.grading.GradingHandler;
 import net.ihe.gazelle.maestro.api.business.userinteract.UserInteractionHandler;
 import net.ihe.gazelle.maestro.engine.business.context.ReadSessionStore;
-import net.ihe.gazelle.maestro.engine.technical.userinteract.GradingHandlerImpl;
-import net.ihe.gazelle.maestro.engine.technical.userinteract.UserInteractionHandlerImpl;
 import net.ihe.gazelle.maestro.spi.business.Handler;
 import net.ihe.gazelle.maestro.spi.technical.*;
 import net.ihe.gazelle.servicemetadata.api.business.ConsumedInterface;
@@ -67,18 +64,12 @@ public class HandlerProviderSPI implements HandlerProvider {
     @Override
     public Handler getHandler(HandlerContext handlerContext, Class<? extends Handler> requestedHandlerType) {
         MaestroObserver observer = getObserver(handlerContext.sessionId());
-        if (requestedHandlerType.equals(UserInteractionHandler.class)) {
-            return new UserInteractionHandlerImpl(observer);
-        }
-        if (requestedHandlerType.equals(GradingHandler.class)) {
-            return new GradingHandlerImpl(observer);
-        }
         ServiceLoader<HandlerFactory> serviceLoader = ServiceLoader.load(HandlerFactory.class);
         Service service = serviceRegistry.getService(handlerContext.serviceName());
         for (HandlerFactory handlerFactory : serviceLoader) {
             ProvidedInterface providedInterface = getMatchingInterface(service, handlerFactory.getConsumedInterfaces());
             if (providedInterface != null && requestedHandlerType.isAssignableFrom(handlerFactory.getHandlerType())) {
-                return handlerFactory.createHandler(handlerContext, providedInterface, configProvider);
+                return handlerFactory.createHandler(handlerContext, providedInterface, configProvider, observer);
             }
         }
         throw new HandlerNotFoundException("Unable to find a handler implementation for type: " + requestedHandlerType.getCanonicalName());

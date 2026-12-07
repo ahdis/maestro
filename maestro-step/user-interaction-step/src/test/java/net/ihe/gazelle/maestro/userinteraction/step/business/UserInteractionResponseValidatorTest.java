@@ -17,6 +17,7 @@
 package net.ihe.gazelle.maestro.userinteraction.step.business;
 
 import net.ihe.gazelle.framework.modelvalidator.business.DefaultValidatorBuilderFactory;
+import net.ihe.gazelle.framework.modelvalidator.business.ObjectResult;
 import net.ihe.gazelle.framework.modelvalidator.business.Validator;
 import net.ihe.gazelle.maestro.api.business.message.UserInteractionCompleted;
 import net.ihe.gazelle.maestro.api.business.property.BooleanProperty;
@@ -43,8 +44,8 @@ class UserInteractionResponseValidatorTest {
     void implementsFrameworkContractAndCollectsIndependentFailures() {
         Validator<UserInteractionCompleted> validator = new UserInteractionResponseValidator(
                 List.of(new SupportedTextInput().setId("patientId").setLabel("Patient").setRequired(true)));
-        var response = new UserInteractionCompleted().addInput(new StringProperty("unknown", "value"));
-        var result = assertDoesNotThrow(() -> validator.validate(response));
+        UserInteractionCompleted response = new UserInteractionCompleted().addInput(new StringProperty("unknown", "value"));
+        ObjectResult result = assertDoesNotThrow(() -> validator.validate(response));
         assertFalse(result.isValid());
         assertTrue(result.getAllInvalidRules().size() >= 2);
         assertThrows(IllegalArgumentException.class, () -> result.orThrow(IllegalArgumentException::new));
@@ -52,21 +53,21 @@ class UserInteractionResponseValidatorTest {
 
     @Test
     void acceptsFalseAndUnansweredOptionalFieldsWithProvidedFactory() {
-        var validator = new UserInteractionResponseValidator(List.of(
+        UserInteractionResponseValidator validator = new UserInteractionResponseValidator(List.of(
                 new SupportedBooleanInput().setId("consent").setLabel("Consent").setRequired(true),
                 new SupportedTextInput().setId("optional").setLabel("Optional")),
                 DefaultValidatorBuilderFactory.INSTANCE);
-        var response = new UserInteractionCompleted().addInput(new BooleanProperty("consent", false))
+        UserInteractionCompleted response = new UserInteractionCompleted().addInput(new BooleanProperty("consent", false))
                 .addInput(new StringProperty("optional", null));
         assertTrue(validator.validate(response).isValid());
     }
 
     @Test
     void malformedNamesAndNullEntriesProduceResultsInsteadOfThrowing() {
-        var validator = new UserInteractionResponseValidator(List.of());
-        var unnamed = new UserInteractionCompleted().addInput(new StringProperty(null, "value"));
+        UserInteractionResponseValidator validator = new UserInteractionResponseValidator(List.of());
+        UserInteractionCompleted unnamed = new UserInteractionCompleted().addInput(new StringProperty(null, "value"));
         assertFalse(assertDoesNotThrow(() -> validator.validate(unnamed)).isValid());
-        var nullEntry = new UserInteractionCompleted().addInput(null);
+        UserInteractionCompleted nullEntry = new UserInteractionCompleted().addInput(null);
         assertFalse(assertDoesNotThrow(() -> validator.validate(nullEntry)).isValid());
     }
 }

@@ -16,6 +16,7 @@
 
 package net.ihe.gazelle.maestro.simulation.step.technical.factory;
 
+import net.ihe.gazelle.maestro.api.business.MaestroObserver;
 import net.ihe.gazelle.maestro.simulation.step.technical.handler.GazelleSimulationServiceHandler;
 import net.ihe.gazelle.maestro.spi.business.Handler;
 import net.ihe.gazelle.maestro.spi.technical.ConfigProvider;
@@ -51,7 +52,7 @@ public class GazelleSimulationServiceHandlerFactory implements HandlerFactory {
     }
 
     @Override
-    public Handler createHandler(HandlerContext handlerContext, ProvidedInterface providedInterface, ConfigProvider configProvider) throws IllegalArgumentException {
+    public Handler createHandler(HandlerContext handlerContext, ProvidedInterface providedInterface, ConfigProvider configProvider, MaestroObserver observer) throws IllegalArgumentException {
         try {
             HttpRestBinding binding = (HttpRestBinding) providedInterface.getBindings().getFirst();
             return new GazelleSimulationServiceHandler(
