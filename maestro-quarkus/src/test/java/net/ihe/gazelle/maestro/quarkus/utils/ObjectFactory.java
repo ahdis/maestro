@@ -24,7 +24,7 @@ import net.ihe.gazelle.maestro.api.business.testreport.*;
 import net.ihe.gazelle.maestro.api.business.testrun.TestRun;
 import net.ihe.gazelle.maestro.api.business.testrun.TestSuiteRun;
 import net.ihe.gazelle.maestro.engine.business.stub.Instrumented4TestStepDefinition;
-import net.ihe.gazelle.maestro.grading.step.business.GradingStepDefinition;
+import net.ihe.gazelle.maestro.api.business.grading.GradingStepDefinition;
 import net.ihe.gazelle.maestro.spi.business.StepRun;
 import net.ihe.gazelle.security.business.acl.AccessControlList;
 

@@ -14,11 +14,10 @@
  * limitations under the License.
  */
 
-package net.ihe.gazelle.maestro.api.business.userinteract.stub;
+package net.ihe.gazelle.maestro.api.business.grading;
 
 import net.ihe.gazelle.maestro.api.business.message.GradingCompleted;
 import net.ihe.gazelle.maestro.api.business.message.GradingResult;
-import net.ihe.gazelle.maestro.api.business.userinteract.GradingHandler;
 
 import java.util.List;
 

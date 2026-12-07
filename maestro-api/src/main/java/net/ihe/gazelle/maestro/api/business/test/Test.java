@@ -16,6 +16,9 @@
 
 package net.ihe.gazelle.maestro.api.business.test;
 
+import net.ihe.gazelle.maestro.api.business.grading.GradingStepDefinition;
+import net.ihe.gazelle.maestro.api.business.property.Property;
+
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.Duration;
@@ -247,6 +250,45 @@ public class Test implements Serializable {
                 names.add(step.getName());
             } else {
                 return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Determines whether this test satisfies the rule that automated tests must not contain a grading step.
+     *
+     * @return true if the grading method is not automated, or if no step has the grading step type; false otherwise
+     */
+    public boolean automatedTestShallNotHaveGradingStep() {
+        return !GradingMethod.AUTOMATED.equals(gradingMethod)
+                || steps.stream().noneMatch(step -> GradingStepDefinition.TYPE.equals(step.getType()));
+
+    }
+
+    /**
+     * Determines whether this test satisfies the rule that a monitored test must have
+     * a grading step as its final step. Automated tests are considered compliant with
+     * this rule.
+     *
+     * @return true if the grading method is automated, or if the last step is a grading step; false otherwise
+     */
+    public boolean monitoredTestShallHaveGradingStepAsLast() {
+        return GradingMethod.AUTOMATED.equals(gradingMethod)
+                || GradingStepDefinition.TYPE.equals(steps.getLast().getType());
+    }
+
+    /**
+     * Determines whether every reference property in the configured steps points to an existing supported input.
+     *
+     * @return true if each reference property has a reference name matching a supported input identifier, false otherwise
+     */
+    public boolean referencePropertiesShallPointExistingInput() {
+        for (Step step : steps) {
+            for (Property property : step.getProperties()) {
+                if (property.isReference() && supportedInputs.stream().noneMatch(s -> s.getId().equals(property.getReferenceName()))) {
+                    return false;
+                }
             }
         }
         return true;

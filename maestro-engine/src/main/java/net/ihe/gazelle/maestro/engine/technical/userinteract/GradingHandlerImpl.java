@@ -22,7 +22,7 @@ import net.ihe.gazelle.lang.TimeoutRuntimeException;
 import net.ihe.gazelle.maestro.api.business.MaestroObserver;
 import net.ihe.gazelle.maestro.api.business.message.AskGrading;
 import net.ihe.gazelle.maestro.api.business.message.GradingCompleted;
-import net.ihe.gazelle.maestro.api.business.userinteract.GradingHandler;
+import net.ihe.gazelle.maestro.api.business.grading.GradingHandler;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;

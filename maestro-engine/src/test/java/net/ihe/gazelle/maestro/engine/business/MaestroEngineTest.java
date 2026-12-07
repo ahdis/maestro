@@ -271,6 +271,7 @@ class MaestroEngineTest {
         Test test = new Test()
                 .setId("context-test")
                 .setName("Context propagation")
+                .setSupportedInputs(List.of(new SupportedTextInput().setId("ProducerPayload")))
                 .setSteps(List.of(producer, consumer));
 
         TestSuiteRun suiteRun = buildSuiteRun("suite-context", test);
@@ -313,28 +314,43 @@ class MaestroEngineTest {
         // No step-finished observer callback is delivered, even before execution completion.
         broker.suppressStepObserverNotifications();
         RecordingMaestroObserver observer = new RecordingMaestroObserver();
-        Step producer = step("Interaction").setOutputMappings(Map.of("patientId", "selectedPatientId"))
-                .setProperties(List.of(new StringProperty("interactionTitle", "Patient"),
+        Step producer = step("Interaction")
+                .setOutputMappings(Map.of("patientId", "selectedPatientId"))
+                .setProperties(List.of(
+                        new StringProperty("interactionTitle", "Patient"),
                         new StringProperty("message", "Enter patient ID"),
                         new SupportedInputsProperty("interactionInputs",
                                 List.of(new SupportedTextInput()
-                                        .setId("patientId").setLabel("Patient ID").setRequired(true)))));
-        Step consumer = step("Consumer").setProperties(List.of(new StringProperty("patientId", "${selectedPatientId}")));
+                                        .setId("patientId")
+                                        .setLabel("Patient ID")
+                                        .setRequired(true)
+                                ))
+                ));
+        Step consumer = step("Consumer")
+                .setProperties(
+                        List.of(new StringProperty("patientId", "${selectedPatientId}")));
         UserInteractionStepExecutor executor = new UserInteractionStepExecutor(
                 new UserInteractionHandlerStub() {
                     @Override
                     public UserInteractionCompleted displayMessage(String title, String message, long timeout,
                             List<SupportedInput> fields) {
-                        return new UserInteractionCompleted().addInput(new StringProperty("patientId", "PATIENT-123"));
+                        return new UserInteractionCompleted()
+                                .addInput(new StringProperty("patientId", "PATIENT-123"));
                     }
                 });
         AtomicReference<String> observedValue = new AtomicReference<>();
-        stepExecutorProvider.withExecutor("Interaction", executor).withExecutor("Consumer", stepRun -> {
-            observedValue.set(stepRun.getPropertyValue("patientId"));
-            return passedReport("Consumer");
-        });
-        Test test = new Test().setId("interaction-output").setName("Interaction outputs")
-                .setGradingMethod(GradingMethod.AUTOMATED).setSteps(List.of(producer, consumer));
+        stepExecutorProvider
+                .withExecutor("Interaction", executor)
+                .withExecutor("Consumer", stepRun -> {
+                    observedValue.set(stepRun.getPropertyValue("patientId"));
+                    return passedReport("Consumer");
+                });
+        Test test = new Test()
+                .setId("interaction-output")
+                .setName("Interaction outputs")
+                .setSupportedInputs(List.of(new SupportedTextInput().setId("selectedPatientId")))
+                .setGradingMethod(GradingMethod.AUTOMATED)
+                .setSteps(List.of(producer, consumer));
         if (suite) {
             StartTestSuiteRun startTestSuiteRun = new StartTestSuiteRun()
                     .setTestSessionId(TEST_SESSION_ID)
@@ -449,6 +465,7 @@ class MaestroEngineTest {
         Test test = new Test()
                 .setId("mismatch-test")
                 .setName("Mismatch Test")
+                .setSupportedInputs(List.of(new SupportedTextInput().setId("ProducerPayload")))
                 .setGradingMethod(GradingMethod.AUTOMATED)
                 .setSteps(List.of(producer, consumer));
 

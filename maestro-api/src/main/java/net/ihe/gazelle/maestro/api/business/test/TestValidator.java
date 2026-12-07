@@ -68,6 +68,12 @@ public class TestValidator extends AbstractValidator<Test> {
                 .addRule(Test::areStepsUnique, "Steps must be unique")
                 .addRule(Test::areOutputAliasesUnique,
                         "Output aliases must be unique and must not reuse a supported input ID")
+                .addRule(Test::automatedTestShallNotHaveGradingStep,
+                        "Automated tests must not have a grading step")
+                .addRule(Test::monitoredTestShallHaveGradingStepAsLast,
+                        "Monitored tests must have a grading step as their last step")
+                .addRule(Test::referencePropertiesShallPointExistingInput,
+                        "Every reference property in the configured steps must point to an existing supported input")
                 .addMember("steps", Test::getSteps, stepValidator::getAssembledValidatorBuilder)
                 .addMember("supportedInputs", Test::getSupportedInputs,
                         SupportedInputValidators.getAssembledSuppliers(supportedInputValidators)
