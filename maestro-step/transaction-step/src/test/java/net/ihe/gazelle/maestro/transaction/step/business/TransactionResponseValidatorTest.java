@@ -20,7 +20,6 @@ import net.ihe.gazelle.framework.modelvalidator.business.DefaultValidatorBuilder
 import net.ihe.gazelle.framework.modelvalidator.business.ObjectResult;
 import net.ihe.gazelle.framework.modelvalidator.business.Validator;
 import net.ihe.gazelle.maestro.api.business.message.TransactionCompleted;
-import net.ihe.gazelle.maestro.api.business.message.UserInteractionCompleted;
 import net.ihe.gazelle.maestro.api.business.property.BooleanProperty;
 import net.ihe.gazelle.maestro.api.business.property.StringProperty;
 import net.ihe.gazelle.maestro.api.business.test.SupportedBooleanInput;
