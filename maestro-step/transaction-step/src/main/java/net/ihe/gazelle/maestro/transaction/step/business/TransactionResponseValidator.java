@@ -81,8 +81,10 @@ final class TransactionResponseValidator extends AbstractValidator<TransactionCo
 
     private boolean areAnswersKnownAndUnique(TransactionCompleted response) {
         Set<String> received = new HashSet<>();
-        return response.getInputs().stream().allMatch(input -> input != null && input.isNameDefined()
-                && fields.containsKey(input.getName()) && received.add(input.getName()));
+        return response.getInputs().stream().allMatch(
+                input -> input != null && input.isNameDefined()
+                && fields.containsKey(input.getName()) && received.add(input.getName())
+        );
     }
 
     private boolean areAnswerTypesValid(TransactionCompleted response) {
@@ -97,19 +99,25 @@ final class TransactionResponseValidator extends AbstractValidator<TransactionCo
             Object value = input.getValue();
             return value == null || input instanceof StringProperty && value instanceof String
                     || input instanceof BooleanProperty && value instanceof Boolean
-                    || input instanceof ByteArrayProperty && value instanceof byte[];
+                    || input instanceof ByteArrayProperty && value instanceof byte[]
+                    || input instanceof LinkProperty && value instanceof String;
         });
     }
 
     private boolean areSelectionsValid(TransactionCompleted response) {
-        return response.getInputs().stream().filter(Objects::nonNull).filter(Property::isNameDefined).allMatch(input -> {
-            SupportedInput field = fields.get(input.getName());
-            if (field instanceof SupportedTextInput textField && !textField.getPossibleValues().isEmpty()
-                    && input.getValue() instanceof String text && !text.isBlank()) {
-                return textField.getPossibleValues().contains(text);
-            }
-            return true;
-        });
+        return response.getInputs().stream()
+                .filter(Objects::nonNull)
+                .filter(Property::isNameDefined)
+                .allMatch(input -> {
+                    SupportedInput field = fields.get(input.getName());
+                    if (field instanceof SupportedTextInput textField
+                            && !textField.getPossibleValues().isEmpty()
+                            && input.getValue() instanceof String text
+                            && !text.isBlank()) {
+                        return textField.getPossibleValues().contains(text);
+                    }
+                    return true;
+                });
     }
 
     private boolean areRequiredFieldsAnswered(TransactionCompleted response) {
