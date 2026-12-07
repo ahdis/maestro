@@ -14,23 +14,20 @@
  * limitations under the License.
  */
 
-package net.ihe.gazelle.maestro.engine.technical.userinteract;
+package net.ihe.gazelle.maestro.engine.technical.manual;
 
 import net.ihe.gazelle.maestro.engine.business.mock.RecordingMaestroObserver;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class GradingHandlerTest {
+public class TransactionHandlerTest {
 
     @Test
     void test_display_message() {
-        GradingHandlerImpl handler = new GradingHandlerImpl(new RecordingMaestroObserver());
+        TransactionHandlerImpl handler = new TransactionHandlerImpl(new RecordingMaestroObserver());
         assertTrue(handler.isAvailable());
-        assertDoesNotThrow(() ->handler.askGrading(List.of("Check A", "Check B"), 100));
+        assertDoesNotThrow(() -> handler.askTransaction(100));
     }
-
 }

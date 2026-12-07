@@ -54,7 +54,6 @@
         <module>maestro-step</module>
         <module>maestro-recording</module>
         <module>maestro-quarkus</module>
-        <module>maestro-step/transaction-step</module>
     </modules>
 
     <scm>
@@ -120,6 +119,11 @@
             <dependency>
                 <groupId>net.ihe.gazelle</groupId>
                 <artifactId>user-interaction-step</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>net.ihe.gazelle</groupId>
+                <artifactId>transaction-step</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

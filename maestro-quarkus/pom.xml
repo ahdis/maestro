@@ -59,6 +59,10 @@
         </dependency>
         <dependency>
             <groupId>net.ihe.gazelle</groupId>
+            <artifactId>transaction-step</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>net.ihe.gazelle</groupId>
             <artifactId>itb-step</artifactId>
         </dependency>
         <dependency>
@@ -69,6 +73,7 @@
             <groupId>net.ihe.gazelle</groupId>
             <artifactId>assertion-step</artifactId>
         </dependency>
+
         <!-- JDK21 validation service clients (SPI factories) -->
         <dependency>
             <groupId>net.ihe.gazelle</groupId>

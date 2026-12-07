@@ -25,7 +25,7 @@ class ReleasedValidationClientTest {
         provided.addBinding(binding);
         var factory = new ValidationServiceHandlerFactory(() -> List.of(new ValidationServiceApiClientFactory()));
         return (ValidationServiceHandler) factory.createHandler(new HandlerContext("local-test"), provided,
-                key -> key.endsWith("readTimeoutMs") ? String.valueOf(readTimeoutMs) : "1000");
+                key -> key.endsWith("readTimeoutMs") ? String.valueOf(readTimeoutMs) : "1000", null);
     }
 
     @Test

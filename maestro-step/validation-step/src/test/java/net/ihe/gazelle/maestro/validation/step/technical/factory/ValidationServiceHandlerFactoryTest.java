@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.notNull;
 import static org.mockito.Mockito.mock;
 
 class ValidationServiceHandlerFactoryTest {
@@ -46,7 +47,7 @@ class ValidationServiceHandlerFactoryTest {
       ValidationServiceHandlerFactory factory = new ValidationServiceHandlerFactory(providerWith(TEST_INTERFACE));
       ProvidedInterface providedInterface = httpProvidedInterface(TEST_INTERFACE, "http://localhost:8080/validation", "2.0.0");
 
-      Handler handler = factory.createHandler(handlerContext, providedInterface, null);
+      Handler handler = factory.createHandler(handlerContext, providedInterface, null, null);
 
       assertInstanceOf(ValidationServiceHandler.class, handler);
    }
@@ -58,7 +59,7 @@ class ValidationServiceHandlerFactoryTest {
       providedInterface.setInterfaceName(TEST_INTERFACE);
 
       IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-            () -> factory.createHandler(handlerContext, providedInterface, null));
+            () -> factory.createHandler(handlerContext, providedInterface, null, null));
       assertEquals("Service " + TEST_INTERFACE + " has no bindings", exception.getMessage());
    }
 
@@ -68,7 +69,7 @@ class ValidationServiceHandlerFactoryTest {
       ProvidedInterface providedInterface = httpProvidedInterface("Unknown Service", "http://localhost:8080/validation", "2.0.0");
 
       IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-            () -> factory.createHandler(handlerContext, providedInterface, null));
+            () -> factory.createHandler(handlerContext, providedInterface, null, null));
       assertEquals("No validation service factory found for interface Unknown Service", exception.getMessage());
    }
 

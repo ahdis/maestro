@@ -18,12 +18,12 @@ package net.ihe.gazelle.maestro.quarkus.configuration;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import net.ihe.gazelle.maestro.api.business.userinteract.GradingHandler;
+import net.ihe.gazelle.maestro.api.business.userinteract.TransactionHandler;
 import net.ihe.gazelle.maestro.api.business.userinteract.UserInteractionHandler;
 import net.ihe.gazelle.maestro.engine.technical.provider.ServiceRegistry;
-import net.ihe.gazelle.servicemetadata.api.business.HttpRestBindingBuilder;
-import net.ihe.gazelle.servicemetadata.api.business.ProvidedInterfaceBuilder;
-import net.ihe.gazelle.servicemetadata.api.business.Service;
-import net.ihe.gazelle.servicemetadata.api.business.ServiceBuilder;
+import net.ihe.gazelle.maestro.spi.business.Handler;
+import net.ihe.gazelle.servicemetadata.api.business.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,54 +36,96 @@ import java.util.NoSuchElementException;
 @ApplicationScoped
 public class ServiceRegistryImpl implements ServiceRegistry {
 
-   private final ServiceRegistryDAO serviceRegistryDAO;
+    private final ServiceRegistryDAO serviceRegistryDAO;
 
-   private List<Service> services;
+    private List<Service> services;
 
-   /**
-    * Creates a new {@code ServiceRegistryImpl} using the specified {@link ServiceRegistryDAO}.
-    *
-    * @param serviceRegistryDAO the DAO used to load services from the database
-    */
-   @Inject
-   public ServiceRegistryImpl(ServiceRegistryDAO serviceRegistryDAO) {
-      this.serviceRegistryDAO = serviceRegistryDAO;
-   }
+    /**
+     * Creates a new {@code ServiceRegistryImpl} using the specified {@link ServiceRegistryDAO}.
+     *
+     * @param serviceRegistryDAO the DAO used to load services from the database
+     */
+    @Inject
+    public ServiceRegistryImpl(ServiceRegistryDAO serviceRegistryDAO) {
+        this.serviceRegistryDAO = serviceRegistryDAO;
+    }
 
-   @Override
-   public List<Service> getServices() {
-      if (services == null) {
-         services = serviceRegistryDAO.getServices();
-         addInternalServices();
-      }
-      return new ArrayList<>(services);
-   }
+    @Override
+    public List<Service> getServices() {
+        if (services == null) {
+            services = serviceRegistryDAO.getServices();
+            addInternalServices();
+        }
+        return new ArrayList<>(services);
+    }
 
-   @Override
-   public Service getService(String serviceName) {
-      if (serviceName == null) {
-         throw new IllegalArgumentException("service name is required");
-      }
-      return getServices().stream().filter(service -> serviceName.equals(service.getName()))
-            .findFirst()
-            .orElseThrow(() -> new NoSuchElementException("No service with name " + serviceName));
-   }
+    @Override
+    public Service getService(String serviceName) {
+        if (serviceName == null) {
+            throw new IllegalArgumentException("service name is required");
+        }
+        return getServices().stream().filter(service -> serviceName.equals(service.getName()))
+                .findFirst()
+                .orElseThrow(() -> new NoSuchElementException("No service with name " + serviceName));
+    }
 
-   private void addInternalServices() {
-      services.add(new ServiceBuilder()
-            .setVersion("1.0.0")
-            .setInstanceId("00000")
-            .setReplicaId("001")
-            .setName(UserInteractionHandler.SERVICE_NAME)
-            .addProvidedInterfaceBuilder(new ProvidedInterfaceBuilder()
-                  .setInterfaceVersion("1.0.0")
-                  .setInterfaceName(UserInteractionHandler.INTERFACE_NAME)
-                  .addBinding(
-                        new HttpRestBindingBuilder()
-                              .setServiceUrl("http://localhost:8080/maestro")
-                  )
-            )
-            .build()
-      );
-   }
+    private void addInternalServices() {
+        addUserInteractionService();
+        addTransactionService();
+        addGradingService();
+    }
+
+    private void addUserInteractionService() {
+        services.add(new ServiceBuilder()
+                .setVersion(Handler.INTERNAL_SERVICE_VERSION)
+                .setInstanceId("00001")
+                .setReplicaId("001")
+                .setName(UserInteractionHandler.SERVICE_NAME)
+                .addProvidedInterfaceBuilder(new ProvidedInterfaceBuilder()
+                        .setInterfaceVersion(Handler.INTERNAL_SERVICE_VERSION)
+                        .setInterfaceName(UserInteractionHandler.INTERFACE_NAME)
+                        .addBinding(
+                                new WebSocketBindingBuilder()
+                                        .setWebSocketUrl("ws://localhost:8080/maestro")
+                        )
+                )
+                .build()
+        );
+    }
+
+    private void addTransactionService() {
+        services.add(new ServiceBuilder()
+                .setVersion(Handler.INTERNAL_SERVICE_VERSION)
+                .setInstanceId("00002")
+                .setReplicaId("002")
+                .setName(TransactionHandler.SERVICE_NAME)
+                .addProvidedInterfaceBuilder(new ProvidedInterfaceBuilder()
+                        .setInterfaceVersion(Handler.INTERNAL_SERVICE_VERSION)
+                        .setInterfaceName(TransactionHandler.INTERFACE_NAME)
+                        .addBinding(
+                                new WebSocketBindingBuilder()
+                                        .setWebSocketUrl("ws://localhost:8080/maestro")
+                        )
+                )
+                .build()
+        );
+    }
+
+    private void addGradingService() {
+        services.add(new ServiceBuilder()
+                .setVersion(Handler.INTERNAL_SERVICE_VERSION)
+                .setInstanceId("00003")
+                .setReplicaId("003")
+                .setName(GradingHandler.SERVICE_NAME)
+                .addProvidedInterfaceBuilder(new ProvidedInterfaceBuilder()
+                        .setInterfaceVersion(Handler.INTERNAL_SERVICE_VERSION)
+                        .setInterfaceName(GradingHandler.INTERFACE_NAME)
+                        .addBinding(
+                                new WebSocketBindingBuilder()
+                                        .setWebSocketUrl("ws://localhost:8080/maestro")
+                        )
+                )
+                .build()
+        );
+    }
 }

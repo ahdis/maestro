@@ -23,13 +23,11 @@ import net.ihe.gazelle.lang.TimeoutRuntimeException;
 import net.ihe.gazelle.maestro.api.business.message.ExecutionFinished;
 import net.ihe.gazelle.maestro.api.business.message.GradingCompleted;
 import net.ihe.gazelle.maestro.api.business.message.GradingResult;
+import net.ihe.gazelle.maestro.api.business.message.TransactionCompleted;
 import net.ihe.gazelle.maestro.api.business.testreport.CriterionResult;
 import net.ihe.gazelle.maestro.api.business.testreport.GradingCriterion;
 import net.ihe.gazelle.maestro.api.business.testreport.TestReport;
-import net.ihe.gazelle.maestro.api.technical.dto.message.AskGradingDTO;
-import net.ihe.gazelle.maestro.api.technical.dto.message.ExecutionFinishedDTO;
-import net.ihe.gazelle.maestro.api.technical.dto.message.GradingCompletedDTO;
-import net.ihe.gazelle.maestro.api.technical.dto.message.MessageDTO;
+import net.ihe.gazelle.maestro.api.technical.dto.message.*;
 import net.ihe.gazelle.modelmarshaller.technical.jackson.JacksonSerDes;
 import net.ihe.gazelle.modelmarshaller.technical.serialization.DeserializationException;
 import net.ihe.gazelle.modelmarshaller.technical.serialization.TextSerDes;
@@ -61,6 +59,15 @@ public class TestWebSocketClient {
             MessageDTO<?> message = serDes.deserialize(msg, MessageDTO.class);
             if (message instanceof ExecutionFinishedDTO executionFinishedDTO) {
                 executionFuture(session.getId()).complete(executionFinishedDTO.getBusinessObject());
+            }
+            if (message instanceof AskTransactionDTO) {
+                TransactionCompleted completed = new TransactionCompleted()
+                        .setUserId("Unit Test")
+                        .setSessionId(session.getId())
+                        .setDateTime(Instant.now());
+                String token = OIDCJWTGenerator.getValidJwt();
+                String response = serDes.serializeAsString(new TransactionCompletedDTO(completed, token));
+                session.getAsyncRemote().sendText(response);
             }
             if (message instanceof AskGradingDTO askGradingDTO) {
                 GradingCompleted gradingCompleted = new GradingCompleted()
