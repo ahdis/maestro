@@ -286,7 +286,9 @@ public class Test implements Serializable {
     public boolean referencePropertiesShallPointExistingInput() {
         for (Step step : steps) {
             for (Property property : step.getProperties()) {
-                if (property.isReference() && supportedInputs.stream().noneMatch(s -> s.getId().equals(property.getReferenceName()))) {
+                if (property.isReference() && supportedInputs.stream().noneMatch(
+                        s -> s.getId().equals(property.getReferenceName()))
+                ) {
                     return false;
                 }
             }

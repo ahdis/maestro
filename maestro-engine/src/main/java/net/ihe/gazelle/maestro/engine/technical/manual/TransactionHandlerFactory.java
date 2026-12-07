@@ -17,7 +17,7 @@
 package net.ihe.gazelle.maestro.engine.technical.manual;
 
 import net.ihe.gazelle.maestro.api.business.MaestroObserver;
-import net.ihe.gazelle.maestro.api.business.userinteract.TransactionHandler;
+import net.ihe.gazelle.maestro.api.business.manual.TransactionHandler;
 import net.ihe.gazelle.maestro.spi.business.Handler;
 import net.ihe.gazelle.maestro.spi.technical.ConfigProvider;
 import net.ihe.gazelle.maestro.spi.technical.HandlerContext;

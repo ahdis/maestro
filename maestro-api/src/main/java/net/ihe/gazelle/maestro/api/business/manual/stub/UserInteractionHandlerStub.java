@@ -14,10 +14,10 @@
  * limitations under the License.
  */
 
-package net.ihe.gazelle.maestro.api.business.userinteract.stub;
+package net.ihe.gazelle.maestro.api.business.manual.stub;
 
 import net.ihe.gazelle.maestro.api.business.message.UserInteractionCompleted;
-import net.ihe.gazelle.maestro.api.business.userinteract.UserInteractionHandler;
+import net.ihe.gazelle.maestro.api.business.manual.UserInteractionHandler;
 
 /**
  * Stub used for tests

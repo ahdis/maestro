@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package net.ihe.gazelle.maestro.api.business.userinteract;
+package net.ihe.gazelle.maestro.api.business.manual;
 
 import net.ihe.gazelle.maestro.api.business.message.TransactionCompleted;
 import net.ihe.gazelle.maestro.spi.business.Handler;

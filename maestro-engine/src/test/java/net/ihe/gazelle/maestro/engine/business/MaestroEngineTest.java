@@ -25,7 +25,7 @@ import net.ihe.gazelle.maestro.api.business.test.Test;
 import net.ihe.gazelle.maestro.api.business.testreport.*;
 import net.ihe.gazelle.maestro.api.business.testrun.TestRun;
 import net.ihe.gazelle.maestro.api.business.testrun.TestSuiteRun;
-import net.ihe.gazelle.maestro.api.business.userinteract.stub.UserInteractionHandlerStub;
+import net.ihe.gazelle.maestro.api.business.manual.stub.UserInteractionHandlerStub;
 import net.ihe.gazelle.maestro.engine.business.context.TestRunSession;
 import net.ihe.gazelle.maestro.engine.business.context.TestSuiteSession;
 import net.ihe.gazelle.maestro.engine.business.mock.InMemoryTestReportRecordingService;
@@ -271,7 +271,11 @@ class MaestroEngineTest {
         Test test = new Test()
                 .setId("context-test")
                 .setName("Context propagation")
-                .setSupportedInputs(List.of(new SupportedTextInput().setId("ProducerPayload")))
+                .setSupportedInputs(List.of(
+                        new SupportedTextInput()
+                                .setId("ProducerPayload")
+                                .setLabel("Producer payload")
+                ))
                 .setSteps(List.of(producer, consumer));
 
         TestSuiteRun suiteRun = buildSuiteRun("suite-context", test);
@@ -465,7 +469,11 @@ class MaestroEngineTest {
         Test test = new Test()
                 .setId("mismatch-test")
                 .setName("Mismatch Test")
-                .setSupportedInputs(List.of(new SupportedTextInput().setId("ProducerPayload")))
+                .setSupportedInputs(List.of(
+                        new SupportedTextInput()
+                                .setId("ProducerPayload")
+                                .setLabel("Producer payload")
+                ))
                 .setGradingMethod(GradingMethod.AUTOMATED)
                 .setSteps(List.of(producer, consumer));
 

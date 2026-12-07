@@ -18,8 +18,8 @@ package net.ihe.gazelle.maestro.simulation.step.technical.factory;
 
 import net.ihe.gazelle.maestro.api.business.property.StringProperty;
 import net.ihe.gazelle.maestro.api.business.test.Step;
-import net.ihe.gazelle.maestro.api.business.userinteract.UserInteractionHandler;
-import net.ihe.gazelle.maestro.api.business.userinteract.stub.UserInteractionHandlerStub;
+import net.ihe.gazelle.maestro.api.business.manual.UserInteractionHandler;
+import net.ihe.gazelle.maestro.api.business.manual.stub.UserInteractionHandlerStub;
 import net.ihe.gazelle.maestro.simulation.step.business.SimulationStepDefinition;
 import net.ihe.gazelle.maestro.simulation.step.business.SimulationStepExecutor;
 import net.ihe.gazelle.maestro.simulation.step.technical.handler.GazelleSimulationServiceHandler;

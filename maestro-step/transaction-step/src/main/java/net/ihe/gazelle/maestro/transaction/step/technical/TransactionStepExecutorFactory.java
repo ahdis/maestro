@@ -17,7 +17,7 @@
 package net.ihe.gazelle.maestro.transaction.step.technical;
 
 import net.ihe.gazelle.maestro.api.business.test.Step;
-import net.ihe.gazelle.maestro.api.business.userinteract.TransactionHandler;
+import net.ihe.gazelle.maestro.api.business.manual.TransactionHandler;
 import net.ihe.gazelle.maestro.spi.business.Handler;
 import net.ihe.gazelle.maestro.spi.business.StepExecutor;
 import net.ihe.gazelle.maestro.spi.technical.StepExecutorFactory;

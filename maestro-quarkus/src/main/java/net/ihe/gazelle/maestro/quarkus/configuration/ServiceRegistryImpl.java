@@ -18,9 +18,9 @@ package net.ihe.gazelle.maestro.quarkus.configuration;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import net.ihe.gazelle.maestro.api.business.userinteract.GradingHandler;
-import net.ihe.gazelle.maestro.api.business.userinteract.TransactionHandler;
-import net.ihe.gazelle.maestro.api.business.userinteract.UserInteractionHandler;
+import net.ihe.gazelle.maestro.api.business.manual.GradingHandler;
+import net.ihe.gazelle.maestro.api.business.manual.TransactionHandler;
+import net.ihe.gazelle.maestro.api.business.manual.UserInteractionHandler;
 import net.ihe.gazelle.maestro.engine.technical.provider.ServiceRegistry;
 import net.ihe.gazelle.maestro.spi.business.Handler;
 import net.ihe.gazelle.servicemetadata.api.business.ProvidedInterfaceBuilder;
