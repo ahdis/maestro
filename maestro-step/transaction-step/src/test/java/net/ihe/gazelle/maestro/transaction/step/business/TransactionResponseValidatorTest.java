@@ -21,9 +21,11 @@ import net.ihe.gazelle.framework.modelvalidator.business.ObjectResult;
 import net.ihe.gazelle.framework.modelvalidator.business.Validator;
 import net.ihe.gazelle.maestro.api.business.message.TransactionCompleted;
 import net.ihe.gazelle.maestro.api.business.property.BooleanProperty;
+import net.ihe.gazelle.maestro.api.business.property.LinkProperty;
 import net.ihe.gazelle.maestro.api.business.property.StringProperty;
 import net.ihe.gazelle.maestro.api.business.test.SupportedBooleanInput;
 import net.ihe.gazelle.maestro.api.business.test.SupportedInput;
+import net.ihe.gazelle.maestro.api.business.test.SupportedLinkInput;
 import net.ihe.gazelle.maestro.api.business.test.SupportedTextInput;
 import org.junit.jupiter.api.Test;
 
@@ -42,9 +44,14 @@ class TransactionResponseValidatorTest {
 
     @Test
     void implementsFrameworkContractAndCollectsIndependentFailures() {
-        Validator<TransactionCompleted> validator = new TransactionResponseValidator(
-                List.of(new SupportedTextInput().setId("patientId").setLabel("Patient").setRequired(true)));
-        TransactionCompleted response = new TransactionCompleted().addInput(new StringProperty("unknown", "value"));
+        Validator<TransactionCompleted> validator = new TransactionResponseValidator(List.of(
+                new SupportedTextInput()
+                        .setId("patientId")
+                        .setLabel("Patient")
+                        .setRequired(true)
+        ));
+        TransactionCompleted response = new TransactionCompleted()
+                .addInput(new StringProperty("unknown", "value"));
         ObjectResult result = assertDoesNotThrow(() -> validator.validate(response));
         assertFalse(result.isValid());
         assertTrue(result.getAllInvalidRules().size() >= 2);
@@ -54,10 +61,20 @@ class TransactionResponseValidatorTest {
     @Test
     void acceptsFalseAndUnansweredOptionalFieldsWithProvidedFactory() {
         TransactionResponseValidator validator = new TransactionResponseValidator(List.of(
-                new SupportedBooleanInput().setId("consent").setLabel("Consent").setRequired(true),
-                new SupportedTextInput().setId("optional").setLabel("Optional")),
+                new SupportedBooleanInput()
+                        .setId("consent")
+                        .setLabel("Consent")
+                        .setRequired(true),
+                new SupportedLinkInput()
+                        .setId("link")
+                        .setLabel("Link"),
+                new SupportedTextInput()
+                        .setId("optional")
+                        .setLabel("Optional")),
                 DefaultValidatorBuilderFactory.INSTANCE);
-        TransactionCompleted response = new TransactionCompleted().addInput(new BooleanProperty("consent", false))
+        TransactionCompleted response = new TransactionCompleted()
+                .addInput(new BooleanProperty("consent", false))
+                .addInput(new LinkProperty("link", "/test"))
                 .addInput(new StringProperty("optional", null));
         assertTrue(validator.validate(response).isValid());
     }
