@@ -21,7 +21,8 @@ import net.ihe.gazelle.itb.gateway.business.reporting.ItbResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.w3c.dom.Document;
-import org.w3c.dom.NodeList;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
 import org.xml.sax.SAXException;
 
 import javax.xml.XMLConstants;
@@ -32,6 +33,8 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
+import java.util.Objects;
 
 /**
  * Enriches ITB reporting with parsed result, PDF, and logs.
@@ -93,8 +96,7 @@ public class ItbReportingEnrichmentService {
          DocumentBuilder builder = getDocumentBuilder();
          try (InputStream is = new ByteArrayInputStream(itbReport.getBytes(StandardCharsets.UTF_8))) {
             Document docReport = builder.parse(is);
-            NodeList element = docReport.getDocumentElement().getChildNodes();
-            return getResult(element);
+            return getResult(docReport.getDocumentElement());
          }
       } catch (ParserConfigurationException | IOException | SAXException e) {
          LOG.error("Unable to parse ITB report result", e);
@@ -104,6 +106,7 @@ public class ItbReportingEnrichmentService {
 
    private static DocumentBuilder getDocumentBuilder() throws ParserConfigurationException {
       DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+      factory.setNamespaceAware(true);
       // Harden XML parsing against XXE and external entity expansion
       factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
       factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
@@ -126,20 +129,22 @@ public class ItbReportingEnrichmentService {
       }
    }
 
-   private static ItbResult getResult(NodeList element) {
-      if (element == null || element.getLength() < 8 || element.item(7) == null) {
-         throw new CatchItbReportServiceException("Status is missing in the ITB report.");
+   private static ItbResult getResult(Element report) {
+      String verdictElement = "ItbReport".equals(report.getLocalName()) ? "status" : "result";
+      for (Node child = report.getFirstChild(); child != null; child = child.getNextSibling()) {
+         if (verdictElement.equals(child.getLocalName())
+               && Objects.equals(report.getNamespaceURI(), child.getNamespaceURI())) {
+            String verdict = child.getTextContent().trim();
+            if (verdict.isEmpty()) {
+               throw new CatchItbReportServiceException("Status is empty in the ITB report.");
+            }
+            return switch (verdict.toUpperCase(Locale.ROOT)) {
+               case "SUCCESS" -> ItbResult.SUCCESS;
+               case "FAILURE" -> ItbResult.FAILURE;
+               default -> ItbResult.UNDEFINED;
+            };
+         }
       }
-      String status = element.item(7).getTextContent();
-      if (status == null || status.isEmpty()) {
-         throw new CatchItbReportServiceException("Status is null or empty in the ITB report.");
-      }
-      if (status.equalsIgnoreCase("SUCCESS")) {
-         return ItbResult.SUCCESS;
-      } else if (status.equalsIgnoreCase("FAILURE")) {
-         return ItbResult.FAILURE;
-      } else {
-         return ItbResult.UNDEFINED;
-      }
+      throw new CatchItbReportServiceException("Status is missing in the ITB report.");
    }
 }
