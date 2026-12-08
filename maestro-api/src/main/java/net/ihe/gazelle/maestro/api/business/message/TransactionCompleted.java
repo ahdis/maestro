@@ -58,6 +58,11 @@ public class TransactionCompleted implements Message {
         this(null);
     }
 
+    /**
+     * Constructs a new TransactionCompleted object with the specified session ID.
+     *
+     * @param sessionId the session ID to associate with the completed transaction
+     */
     public TransactionCompleted(String sessionId) {
         this.sessionId = sessionId;
         this.inputs = new ArrayList<>();

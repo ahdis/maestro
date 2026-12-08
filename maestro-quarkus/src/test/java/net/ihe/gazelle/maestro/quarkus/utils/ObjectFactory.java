@@ -68,7 +68,9 @@ public class ObjectFactory {
                         new StringProperty(TransactionStepDefinition.REQUEST, "request"),
                         new StringProperty(TransactionStepDefinition.RESPONSE, "response"),
                         new SupportedInputsProperty(TransactionStepDefinition.TRANSACTION_INPUTS, List.of(
-                                new SupportedFileInput().setId("file").setLabel("File")
+                                new SupportedFileInput()
+                                        .setId("file")
+                                        .setLabel("File")
                         )),
                         new BooleanProperty(TransactionStepDefinition.IS_SECURED, false)
                 ));
@@ -78,7 +80,7 @@ public class ObjectFactory {
         return new Test()
                 .setId(TEST_ID)
                 .setName("Sample test")
-                .setGradingMethod(GradingMethod.AUTOMATED)
+                .setGradingMethod(GradingMethod.MONITORED)
                 .addStep(createStep())
                 .addStep(createTransactionStep())
                 .addStep(createGradingStep());

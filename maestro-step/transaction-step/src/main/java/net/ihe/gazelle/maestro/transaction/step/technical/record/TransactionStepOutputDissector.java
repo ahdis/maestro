@@ -24,11 +24,21 @@ import net.ihe.gazelle.maestro.spi.business.recording.StepOutputPlanDissector;
 import net.ihe.gazelle.maestro.spi.business.recording.plan.AttachmentPlan;
 import net.ihe.gazelle.maestro.spi.business.recording.plan.ReferencePlan;
 
+/**
+ * Dissector for transaction step output plans.
+ */
 public class TransactionStepOutputDissector implements StepOutputPlanDissector {
 
     // This relative path is fixed by the Datahouse attachment API contract.
     @SuppressWarnings("java:S1075")
     private static final String ATTACHMENTS_PATH = "/attachments/";
+
+    /**
+     * Default constructor.
+     */
+    public TransactionStepOutputDissector() {
+        // Default constructor
+    }
 
     @Override
     public void dissect(StepOutputPlan plan) {

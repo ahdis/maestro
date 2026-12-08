@@ -168,7 +168,12 @@ public class MaestroFacade {
                 });
     }
 
-    /** Returns the active observer for evidence recording in an existing session. */
+    /**
+     * Returns the active observer for evidence recording in an existing session.
+     *
+     * @param sessionId the session identifier
+     * @return the active observer for evidence recording in an existing session
+     */
     public Optional<MaestroObserver> evidenceObserver(String sessionId) {
         return getObserver(sessionId);
     }

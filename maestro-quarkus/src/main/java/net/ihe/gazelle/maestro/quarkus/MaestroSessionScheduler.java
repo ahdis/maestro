@@ -29,6 +29,9 @@ import net.ihe.gazelle.maestro.quarkus.factory.TestSuiteRunObserverStore;
 import net.ihe.gazelle.maestro.quarkus.factory.TestSuiteStore;
 import net.ihe.gazelle.maestro.quarkus.websocket.WebSocketSessionService;
 
+/**
+ * Schedules Maestro sessions.
+ */
 @ApplicationScoped
 public class MaestroSessionScheduler {
 
@@ -38,6 +41,16 @@ public class MaestroSessionScheduler {
     private final SessionStore<MaestroObserver> testSuiteObserverStore;
     private final WebSocketSessionService webSocketSessionService;
 
+    /**
+     * Creates a scheduler for removing expired Maestro sessions from the configured session stores
+     * and WebSocket session service.
+     *
+     * @param sessionStore the session store for individual test run sessions
+     * @param testSuiteSessionStore the session store for test suite sessions
+     * @param testRunObserverStore the session store for observers of individual test runs
+     * @param testSuiteObserverStore the session store for observers of test suite runs
+     * @param webSocketSessionService the service that manages WebSocket sessions
+     */
     @Inject
     public MaestroSessionScheduler(
             @TestRunStore SessionStore<TestRunSession> sessionStore,

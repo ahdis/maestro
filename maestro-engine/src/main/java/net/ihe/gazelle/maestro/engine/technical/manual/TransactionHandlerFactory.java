@@ -30,7 +30,17 @@ import net.ihe.gazelle.servicemetadata.api.business.ProvidedInterface;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Factory for creating TransactionHandler instances.
+ */
 public class TransactionHandlerFactory implements HandlerFactory {
+
+    /**
+     * Default constructor.
+     */
+    public TransactionHandlerFactory() {
+        // Default constructor
+    }
 
     @Override
     public Class<? extends Handler> getHandlerType() {

@@ -271,11 +271,6 @@ class MaestroEngineTest {
         Test test = new Test()
                 .setId("context-test")
                 .setName("Context propagation")
-                .setSupportedInputs(List.of(
-                        new SupportedTextInput()
-                                .setId("ProducerPayload")
-                                .setLabel("Producer payload")
-                ))
                 .setSteps(List.of(producer, consumer));
 
         TestSuiteRun suiteRun = buildSuiteRun("suite-context", test);
@@ -352,7 +347,6 @@ class MaestroEngineTest {
         Test test = new Test()
                 .setId("interaction-output")
                 .setName("Interaction outputs")
-                .setSupportedInputs(List.of(new SupportedTextInput().setId("selectedPatientId")))
                 .setGradingMethod(GradingMethod.AUTOMATED)
                 .setSteps(List.of(producer, consumer));
         if (suite) {
@@ -469,11 +463,6 @@ class MaestroEngineTest {
         Test test = new Test()
                 .setId("mismatch-test")
                 .setName("Mismatch Test")
-                .setSupportedInputs(List.of(
-                        new SupportedTextInput()
-                                .setId("ProducerPayload")
-                                .setLabel("Producer payload")
-                ))
                 .setGradingMethod(GradingMethod.AUTOMATED)
                 .setSteps(List.of(producer, consumer));
 

@@ -18,8 +18,15 @@ package net.ihe.gazelle.maestro.engine.business;
 
 import net.ihe.gazelle.maestro.api.business.message.StepRunFinished;
 
-/** Optional application notification capability; ordinary execution observers remain unchanged. */
+/**
+ * Optional application notification capability; ordinary execution observers remain unchanged.
+ */
 public interface RecordedOutputsObserver {
-    /** Receives a detached output projection after its dependencies were recorded successfully. */
+
+    /**
+     * Notifies the observer that outputs have been recorded for a completed step execution.
+     *
+     * @param recorded the step completion message containing the execution context, step run details, and generated report associated with the recorded outputs
+     */
     void onOutputsRecorded(StepRunFinished recorded);
 }

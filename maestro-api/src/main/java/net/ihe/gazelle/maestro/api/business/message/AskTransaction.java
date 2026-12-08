@@ -18,6 +18,9 @@ package net.ihe.gazelle.maestro.api.business.message;
 
 import java.io.Serial;
 
+/**
+ * Represents a message for asking for a transaction.
+ */
 public class AskTransaction implements Message {
 
     @Serial

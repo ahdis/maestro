@@ -26,6 +26,10 @@ import java.io.Serial;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Step definition for transaction step.
+ * This step displays the transaction settings to the user and waits for acknowledgment.
+ */
 public class TransactionStepDefinition implements StepDefinition {
 
     @Serial
@@ -36,22 +40,52 @@ public class TransactionStepDefinition implements StepDefinition {
      */
     public static final String TYPE = "TRANSACTION";
 
+    /**
+     * Input property key for the source of the transaction.
+     */
     public static final String FROM = "from";
 
+    /**
+     * Input property key for the destination of the transaction.
+     */
     public static final String TO = "to";
 
+    /**
+     * Input property key for the transaction ID.
+     */
     public static final String TRANSACTION_ID = "transactionId";
 
+    /**
+     * Input property key for the operation ID.
+     */
     public static final String OPERATION_ID = "operationId";
 
+    /**
+     * Input property key for the request message.
+     */
     public static final String REQUEST = "request";
 
+    /**
+     * Input property key for the response message.
+     */
     public static final String RESPONSE = "response";
 
+    /**
+     * Input property key for the transaction inputs.
+     */
     public static final String TRANSACTION_INPUTS = "transactionInputs";
 
+    /**
+     * Input property key for the secured flag.
+     */
     public static final String IS_SECURED = "isSecured";
 
+    /**
+     * Default constructor.
+     */
+    public TransactionStepDefinition() {
+        // Default constructor
+    }
 
     @Override
     public String getType() {

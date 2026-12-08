@@ -30,7 +30,17 @@ import net.ihe.gazelle.servicemetadata.api.business.ProvidedInterface;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Factory for creating grading handlers.
+ */
 public class GradingHandlerFactory implements HandlerFactory {
+
+    /**
+     * Default constructor.
+     */
+    public GradingHandlerFactory() {
+        // Default constructor
+    }
 
     @Override
     public Class<? extends Handler> getHandlerType() {

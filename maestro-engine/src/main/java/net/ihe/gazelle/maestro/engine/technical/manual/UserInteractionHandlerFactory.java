@@ -30,7 +30,17 @@ import net.ihe.gazelle.servicemetadata.api.business.ProvidedInterface;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Factory for creating UserInteractionHandler instances.
+ */
 public class UserInteractionHandlerFactory implements HandlerFactory {
+
+    /**
+     * Default constructor.
+     */
+    public UserInteractionHandlerFactory() {
+        // Default constructor
+    }
 
     @Override
     public Class<? extends Handler> getHandlerType() {

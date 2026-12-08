@@ -26,44 +26,95 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ItbSessionStatusInformation {
 
-   private String session;
-   private Boolean completed;
-   private String report;
-   private List<String> logs;
+    private String session;
+    private Boolean completed;
+    private String report;
+    private List<String> logs;
 
-   public String getSession() {
-      return session;
-   }
+    /**
+     * Default constructor.
+     */
+    public ItbSessionStatusInformation() {
+        // Default constructor
+    }
 
-   public ItbSessionStatusInformation setSession(String session) {
-      this.session = session;
-      return this;
-   }
+    /**
+     * Gets the session identifier.
+     *
+     * @return the session identifier
+     */
+    public String getSession() {
+        return session;
+    }
 
-   public Boolean getCompleted() {
-      return completed;
-   }
+    /**
+     * Sets the session identifier.
+     *
+     * @param session the session identifier
+     * @return the ItbSessionStatusInformation instance for method chaining
+     */
+    public ItbSessionStatusInformation setSession(String session) {
+        this.session = session;
+        return this;
+    }
 
-   public ItbSessionStatusInformation setCompleted(Boolean completed) {
-      this.completed = completed;
-      return this;
-   }
+    /**
+     * Gets whether the session has completed.
+     *
+     * @return true if the session has completed, false if it has not, or null if the completion status is unknown
+     */
+    public Boolean getCompleted() {
+        return completed;
+    }
 
-   public String getReport() {
-      return report;
-   }
+    /**
+     * Sets whether the session has completed.
+     *
+     * @param completed true if the session has completed, false if it has not, or null if the completion status is unknown
+     * @return the ItbSessionStatusInformation instance for method chaining
+     */
+    public ItbSessionStatusInformation setCompleted(Boolean completed) {
+        this.completed = completed;
+        return this;
+    }
 
-   public ItbSessionStatusInformation setReport(String report) {
-      this.report = report;
-      return this;
-   }
+    /**
+     * Gets the report associated with the session status.
+     *
+     * @return the session report
+     */
+    public String getReport() {
+        return report;
+    }
 
-   public List<String> getLogs() {
-      return logs;
-   }
+    /**
+     * Sets the report associated with the session status.
+     *
+     * @param report the session report
+     * @return the ItbSessionStatusInformation instance for method chaining
+     */
+    public ItbSessionStatusInformation setReport(String report) {
+        this.report = report;
+        return this;
+    }
 
-   public ItbSessionStatusInformation setLogs(List<String> logs) {
-      this.logs = logs;
-      return this;
-   }
+    /**
+     * Gets the log entries associated with the session status.
+     *
+     * @return the session log entries
+     */
+    public List<String> getLogs() {
+        return logs;
+    }
+
+    /**
+     * Sets the log entries associated with the session status.
+     *
+     * @param logs the session log entries
+     * @return the ItbSessionStatusInformation instance for method chaining
+     */
+    public ItbSessionStatusInformation setLogs(List<String> logs) {
+        this.logs = logs;
+        return this;
+    }
 }

@@ -27,12 +27,20 @@ import net.ihe.gazelle.maestro.engine.business.context.TestRunSession;
 import java.time.Instant;
 import java.util.List;
 
+/**
+ * DAO for test run sessions.
+ */
 @ApplicationScoped
 @ActivateRequestContext
 public class TestRunSessionDAO implements SessionStore<TestRunSession> {
 
     private final EntityManager entityManager;
 
+    /**
+     * Constructs a new test run session DAO.
+     *
+     * @param entityManager the entity manager to use for persistence
+     */
     @Inject
     public TestRunSessionDAO(EntityManager entityManager) {
         this.entityManager = entityManager;

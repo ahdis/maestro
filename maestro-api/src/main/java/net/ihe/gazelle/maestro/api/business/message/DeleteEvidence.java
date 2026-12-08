@@ -30,10 +30,32 @@ public class DeleteEvidence implements Message {
     @Serial
     private static final long serialVersionUID = 2918640235352593516L;
 
+    /**
+     * The session identifier associated with this message.
+     */
     private String sessionId;
+
+    /**
+     * The run identifier associated with this message.
+     */
     private Integer runId;
+
+    /**
+     * Name of the step associated with the evidence deletion message.
+     */
     private String stepName;
+
+    /**
+     * Name of the evidence to be deleted.
+     */
     private String evidenceName;
+
+    /**
+     * Default constructor.
+     */
+    public DeleteEvidence() {
+        // Default constructor
+    }
 
     /**
      * Retrieves the session identifier associated with this message.

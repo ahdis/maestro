@@ -26,34 +26,74 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ItbStatusRequest {
 
-   private List<String> session;
-   private Boolean withLogs;
-   private Boolean withReports;
+    private List<String> session;
+    private Boolean withLogs;
+    private Boolean withReports;
 
-   public List<String> getSession() {
-      return session;
-   }
+    /**
+     * Default constructor.
+     */
+    public ItbStatusRequest() {
+        // Default constructor.
+    }
 
-   public ItbStatusRequest setSession(List<String> session) {
-      this.session = session;
-      return this;
-   }
+    /**
+     * Returns the session identifiers included in the ITB status request.
+     *
+     * @return the list of session identifiers
+     */
+    public List<String> getSession() {
+        return session;
+    }
 
-   public Boolean getWithLogs() {
-      return withLogs;
-   }
+    /**
+     * Sets the session identifiers included in the ITB status request.
+     *
+     * @param session the list of session identifiers
+     * @return this request instance
+     */
+    public ItbStatusRequest setSession(List<String> session) {
+        this.session = session;
+        return this;
+    }
 
-   public ItbStatusRequest setWithLogs(Boolean withLogs) {
-      this.withLogs = withLogs;
-      return this;
-   }
+    /**
+     * Returns whether logs should be included in the ITB status response.
+     *
+     * @return true if logs should be included, false if they should be excluded, or null if unspecified
+     */
+    public Boolean getWithLogs() {
+        return withLogs;
+    }
 
-   public Boolean getWithReports() {
-      return withReports;
-   }
+    /**
+     * Sets whether logs should be included in the ITB status response.
+     *
+     * @param withLogs true to include logs, false to exclude them, or null to leave unspecified
+     * @return this request instance
+     */
+    public ItbStatusRequest setWithLogs(Boolean withLogs) {
+        this.withLogs = withLogs;
+        return this;
+    }
 
-   public ItbStatusRequest setWithReports(Boolean withReports) {
-      this.withReports = withReports;
-      return this;
-   }
+    /**
+     * Returns whether reports should be included in the ITB status response.
+     *
+     * @return true if reports should be included, false if they should be excluded, or null if unspecified
+     */
+    public Boolean getWithReports() {
+        return withReports;
+    }
+
+    /**
+     * Sets whether reports should be included in the ITB status response.
+     *
+     * @param withReports true to include reports, false to exclude them, or null to leave unspecified
+     * @return this request instance
+     */
+    public ItbStatusRequest setWithReports(Boolean withReports) {
+        this.withReports = withReports;
+        return this;
+    }
 }

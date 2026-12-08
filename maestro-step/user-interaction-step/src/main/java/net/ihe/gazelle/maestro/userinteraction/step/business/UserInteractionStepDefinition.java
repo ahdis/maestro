@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Step definition for user interaction operations.
+ * Step definition for user interaction step.
  * This step displays a message to the user and waits for acknowledgment.
  */
 public class UserInteractionStepDefinition implements StepDefinition {

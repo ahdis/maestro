@@ -29,7 +29,17 @@ import net.ihe.gazelle.modelmarshaller.technical.serialization.TextSerDes;
 
 import java.util.List;
 
+/**
+ * Controller for validating test models.
+ */
 public class TestModelValidationControllerImpl implements TestModelValidationController {
+
+    /**
+     * Default constructor.
+     */
+    public TestModelValidationControllerImpl() {
+        // Default constructor
+    }
 
     @Override
     public Response validate(String contentType, String testString) {

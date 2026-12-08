@@ -18,6 +18,9 @@ package net.ihe.gazelle.maestro.api.business.test;
 
 import java.io.Serial;
 
+/**
+ * A Link input
+ */
 public class SupportedLinkInput extends SupportedInput {
 
     @Serial

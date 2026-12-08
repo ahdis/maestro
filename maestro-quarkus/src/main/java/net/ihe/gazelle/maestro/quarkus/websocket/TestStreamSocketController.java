@@ -85,6 +85,7 @@ public class TestStreamSocketController {
      * Creates a new TestStreamSocketController instance.
      *
      * @param identity       the current Gazelle identity used to authenticate incoming WebSocket messages
+     * @param vertx          the Vert.x instance used to manage WebSocket connections
      * @param authz          the authorization service
      * @param maestro        the Maestro engine used to execute tests and test suites
      * @param sessionService the WebSocket session service used to manage WebSocket sessions

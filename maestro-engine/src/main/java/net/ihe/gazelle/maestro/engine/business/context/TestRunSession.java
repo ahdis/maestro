@@ -270,6 +270,8 @@ public class TestRunSession {
     }
 
     /**
+     * Verifies that this session is still accepting evidence updates.
+     *
      * @throws TestReportRecordingException after finalization
      */
     public synchronized void assertAcceptingEvidence() {
@@ -278,6 +280,12 @@ public class TestRunSession {
         }
     }
 
+    /**
+     * Removes evidence matching the run ID, step name, and evidence name specified by the delete request.
+     * Verifies that the session is still accepting evidence before modifying the evidence list.
+     *
+     * @param deleteEvidence the delete request containing the criteria used to identify the evidence to remove
+     */
     public synchronized void removeEvidence(DeleteEvidence deleteEvidence) {
         assertAcceptingEvidence();
         evidences.removeIf(
@@ -287,10 +295,21 @@ public class TestRunSession {
         );
     }
 
+    /**
+     * Retrieves the timestamp at which this test run session expires.
+     *
+     * @return the expiration timestamp for this session
+     */
     public Instant getExpirationTimestamp() {
         return expirationTimestamp;
     }
 
+    /**
+     * Sets the timestamp at which this test run session expires.
+     *
+     * @param expirationTimestamp the expiration timestamp to set for this session
+     * @return the current {@code TestRunSession} instance for method chaining
+     */
     public TestRunSession setExpirationTimestamp(Instant expirationTimestamp) {
         this.expirationTimestamp = expirationTimestamp;
         return this;

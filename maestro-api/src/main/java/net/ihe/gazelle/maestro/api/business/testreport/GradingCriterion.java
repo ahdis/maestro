@@ -31,9 +31,24 @@ public class GradingCriterion implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
+    /**
+     * Description of the criteria in the report.
+     */
     private String description;
+
+    /**
+     * Result of the grading for the criteria.
+     */
     private CriterionResult criterionResult;
+
+    /**
+     * User identifier associated with the grading criterion.
+     */
     private String userId;
+
+    /**
+     * Date and time when the grading criterion was created.
+     */
     private Instant dateTime;
 
     /**

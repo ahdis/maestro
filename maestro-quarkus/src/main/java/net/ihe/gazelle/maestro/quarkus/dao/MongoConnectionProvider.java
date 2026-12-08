@@ -19,9 +19,24 @@ package net.ihe.gazelle.maestro.quarkus.dao;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoDatabase;
 
+/**
+ * Provides access to MongoDB connection.
+ */
 public interface MongoConnectionProvider {
 
+    /**
+     * Opens a MongoDB connection.
+     *
+     * @return MongoDB database associated with this service
+     * @throws ConnectionException when the connection cannot be established
+     */
     MongoDatabase getMongoConnection() throws ConnectionException;
 
+    /**
+     * Opens a MongoDB client.
+     *
+     * @return MongoDB client associated with this service
+     * @throws ConnectionException when the connection cannot be established
+     */
     MongoClient getMongoClient() throws ConnectionException;
 }

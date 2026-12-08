@@ -21,7 +21,6 @@ import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import net.ihe.gazelle.framework.modelvalidator.business.RuleResult;
-import net.ihe.gazelle.maestro.api.technical.dto.report.TestReportDTO;
 import net.ihe.gazelle.maestro.api.technical.dto.test.TestDTO;
 import net.ihe.gazelle.oidc.rest.business.ProtectedResource;
 import org.eclipse.microprofile.openapi.annotations.Operation;
@@ -33,11 +32,12 @@ import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
-import java.util.List;
-
 import static net.ihe.gazelle.maestro.quarkus.ws.Constants.TEST_CASE_JSON;
 import static net.ihe.gazelle.maestro.quarkus.ws.Constants.TEST_CASE_YAML;
 
+/**
+ * Controller for validating test models.
+ */
 @Path("/v1")
 public interface TestModelValidationController {
 
@@ -46,6 +46,13 @@ public interface TestModelValidationController {
      */
     String INTERFACE_NAME = "Test Model Validation API";
 
+    /**
+     * Validates the supplied test case definition to ensure it is well formatted and can be safely executed.
+     *
+     * @param contentType the media type of the submitted test case, such as JSON or YAML
+     * @param testString the serialized test case definition to validate
+     * @return a response containing the validation results when successful, or an error response when validation cannot be completed
+     */
     @POST
     @ProtectedResource
     @Consumes({MediaType.APPLICATION_JSON, "application/yaml"})

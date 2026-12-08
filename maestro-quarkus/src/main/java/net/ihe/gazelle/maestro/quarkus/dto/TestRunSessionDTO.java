@@ -27,11 +27,13 @@ import net.ihe.gazelle.maestro.api.technical.dto.testrun.TestRunDTO;
 import net.ihe.gazelle.maestro.engine.business.context.TestRunSession;
 import net.ihe.gazelle.modelmarshaller.technical.dto.DTO;
 import net.ihe.gazelle.modelmarshaller.technical.dto.SubTypingDTO;
-import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 import java.time.Instant;
 import java.util.List;
 
+/**
+ * DTO for test run session.
+ */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonPropertyOrder({
         "testSessionId",
@@ -47,32 +49,65 @@ public class TestRunSessionDTO implements DTO<TestRunSession> {
     @JsonIgnore
     private final TestRunSession testRunSession;
 
+    /**
+     * Default constructor.
+     */
     public TestRunSessionDTO() {
         this(new TestRunSession());
     }
 
+    /**
+     * Creates a DTO for the specified test run session.
+     *
+     * @param testRunSession the test run session to associate with this DTO
+     */
     public TestRunSessionDTO(TestRunSession testRunSession) {
         this.testRunSession = testRunSession;
     }
 
+    /**
+     * Retrieves the identifier of the associated test session.
+     *
+     * @return the test session identifier
+     */
     @JsonProperty("testSessionId")
     public String getTestSessionId() {
         return testRunSession.getTestSessionId();
     }
 
+    /**
+     * Sets the identifier of the associated test session.
+     *
+     * @param testSessionId the test session identifier to set
+     */
     public void setTestSessionId(String testSessionId) {
         testRunSession.setTestSessionId(testSessionId);
     }
 
+    /**
+     * Retrieves the test run associated with this test run session.
+     *
+     * @return the test run
+     */
     @JsonProperty("testRun")
     public TestRunDTO getTestRun() {
         return new TestRunDTO(testRunSession.getTestRun());
     }
 
+    /**
+     * Sets the test run associated with this test run session.
+     *
+     * @param testRun the test run to set
+     */
     public void setTestRun(TestRunDTO testRun) {
         testRunSession.setTestRun(testRun.getBusinessObject());
     }
 
+    /**
+     * Retrieves the context associated with this test run session.
+     *
+     * @return the context
+     */
     @SuppressWarnings("rawtypes")
     @JsonProperty("context")
     public List<PropertyDTO> getContext() {
@@ -82,6 +117,11 @@ public class TestRunSessionDTO implements DTO<TestRunSession> {
                 .toList();
     }
 
+    /**
+     * Sets the context properties associated with this test run session.
+     *
+     * @param context the list of property DTOs representing the context to set
+     */
     @SuppressWarnings("rawtypes")
     public void setContext(List<PropertyDTO> context) {
         testRunSession.setContext(
@@ -91,15 +131,30 @@ public class TestRunSessionDTO implements DTO<TestRunSession> {
         );
     }
 
+    /**
+     * Retrieves the current step cursor index associated with this test run session.
+     *
+     * @return the current step cursor index
+     */
     @JsonProperty("stepCursor")
     public int getStepCursor() {
         return testRunSession.currentStepIndex();
     }
 
+    /**
+     * Sets the current step cursor index associated with this test run session.
+     *
+     * @param stepCursor the current step cursor index to set
+     */
     public void setStepCursor(int stepCursor) {
         testRunSession.setStepCursor(stepCursor);
     }
 
+    /**
+     * Retrieves the list of step run reports associated with this test run session.
+     *
+     * @return the list of step run reports
+     */
     @JsonProperty("stepReports")
     public List<StepRunReportDTO> getStepReports() {
         return testRunSession.getStepReports().stream()
@@ -107,6 +162,11 @@ public class TestRunSessionDTO implements DTO<TestRunSession> {
                 .toList();
     }
 
+    /**
+     * Sets the list of step run reports associated with this test run session.
+     *
+     * @param stepReports the list of step run reports to set
+     */
     public void setStepReports(List<StepRunReportDTO> stepReports) {
         testRunSession.setStepReports(
                 stepReports.stream()
@@ -115,6 +175,11 @@ public class TestRunSessionDTO implements DTO<TestRunSession> {
         );
     }
 
+    /**
+     * Retrieves the evidences associated with this test run session as DTOs.
+     *
+     * @return the list of evidence DTOs for the test run session
+     */
     @JsonProperty("evidences")
     public List<PutEvidenceDTO> getEvidences() {
         return testRunSession.getEvidences().stream()
@@ -122,6 +187,11 @@ public class TestRunSessionDTO implements DTO<TestRunSession> {
                 .toList();
     }
 
+    /**
+     * Sets the evidences associated with this test run session.
+     *
+     * @param evidences the list of evidence DTOs to set
+     */
     public void setEvidences(List<PutEvidenceDTO> evidences) {
         testRunSession.setEvidences(
                 evidences.stream()
@@ -130,12 +200,11 @@ public class TestRunSessionDTO implements DTO<TestRunSession> {
         );
     }
 
-    @Schema(
-            name = "expirationTimestamp",
-            description = "The zoned date time of the step execution expiration.",
-            examples = "2025-01-01T16:30:00.387+01:00",
-            required = true
-    )
+    /**
+     * Retrieves the expiration timestamp associated with this test run session.
+     *
+     * @return the expiration timestamp as a string in ISO 8601 format
+     */
     @JsonProperty("expirationTimestamp")
     public String getExpirationTimestamp() {
         if (testRunSession.getExpirationTimestamp() != null) {
@@ -145,6 +214,11 @@ public class TestRunSessionDTO implements DTO<TestRunSession> {
         }
     }
 
+    /**
+     * Sets the expiration timestamp associated with this test run session.
+     *
+     * @param expirationTimestamp the expiration timestamp as a string in ISO 8601 format
+     */
     public void setExpirationTimestamp(String expirationTimestamp) {
         if (expirationTimestamp != null) {
             testRunSession.setExpirationTimestamp(

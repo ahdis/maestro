@@ -23,6 +23,7 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.time.Duration;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * A structure contains in TestRun defining TestRun's steps.
@@ -284,10 +285,16 @@ public class Test implements Serializable {
      * @return true if each reference property has a reference name matching a supported input identifier, false otherwise
      */
     public boolean referencePropertiesShallPointExistingInput() {
+        Set<String> outputAliases = steps.stream()
+                .flatMap(step -> step.getOutputMappings().values().stream())
+                .collect(Collectors.toCollection(LinkedHashSet::new));
         for (Step step : steps) {
             for (Property property : step.getProperties()) {
-                if (property.isReference() && supportedInputs.stream().noneMatch(
-                        s -> s.getId().equals(property.getReferenceName()))
+                if (property.isReference()
+                        && supportedInputs.stream().noneMatch(
+                        supportedInput -> supportedInput.getId().equals(property.getReferenceName()))
+                        && outputAliases.stream().noneMatch(
+                                outputMapping -> outputMapping.equals(property.getReferenceName()))
                 ) {
                     return false;
                 }

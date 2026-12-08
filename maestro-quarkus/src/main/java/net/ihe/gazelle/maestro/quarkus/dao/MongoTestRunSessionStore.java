@@ -38,6 +38,9 @@ import java.util.concurrent.TimeUnit;
 import static com.mongodb.client.model.Filters.eq;
 import static com.mongodb.client.model.Projections.include;
 
+/**
+ * Provides access to MongoDB test run session store.
+ */
 //@ApplicationScoped
 public class MongoTestRunSessionStore implements SessionStore<TestRunSession> {
 
@@ -47,6 +50,15 @@ public class MongoTestRunSessionStore implements SessionStore<TestRunSession> {
     private final MongoCollection<Document> collection;
     private final JacksonSerDes serDes;
 
+    /**
+     * Constructs a MongoDB-backed test run session store.
+     * Initializes the target collection, creates the TTL index used to expire
+     * stored sessions, and prepares the serializer/deserializer used for session
+     * payload conversion.
+     *
+     * @param mongoClient the MongoDB client used to access the session collection
+     * @param databaseName the name of the MongoDB database containing the session collection
+     */
     //@Inject
     public MongoTestRunSessionStore(
             MongoClient mongoClient,

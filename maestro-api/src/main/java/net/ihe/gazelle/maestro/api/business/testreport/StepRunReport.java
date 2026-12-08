@@ -213,6 +213,14 @@ public class StepRunReport implements Serializable {
         return new ArrayList<>(evidences);
     }
 
+    /**
+     * Adds an evidence property to the list of evidence properties associated with this step run report.
+     *
+     * @param evidence the {@code Property} instance to add as an evidence property.
+     *                 Must not be null.
+     * @return the current instance of {@code StepRunReport} with the updated evidence properties.
+     * @throws NullPointerException if the provided {@code evidence} is null.
+     */
     public StepRunReport addEvidence(Property evidence) {
         this.evidences.add(evidence);
         return this;

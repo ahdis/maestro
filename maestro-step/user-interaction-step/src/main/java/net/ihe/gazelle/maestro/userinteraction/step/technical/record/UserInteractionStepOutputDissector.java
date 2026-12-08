@@ -32,6 +32,13 @@ public class UserInteractionStepOutputDissector implements StepOutputPlanDissect
     @SuppressWarnings("java:S1075")
     private static final String ATTACHMENTS_PATH = "/attachments/";
 
+    /**
+     * Default constructor.
+     */
+    public UserInteractionStepOutputDissector() {
+        // Default constructor
+    }
+
     @Override
     public void dissect(StepOutputPlan plan) {
         if (plan == null || plan.getStepRunReport() == null) {

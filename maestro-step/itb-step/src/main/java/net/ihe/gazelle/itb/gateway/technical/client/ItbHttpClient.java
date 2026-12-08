@@ -40,6 +40,10 @@ import java.util.List;
 public class ItbHttpClient implements ItbClient {
 
     private static final Logger logger = LoggerFactory.getLogger(ItbHttpClient.class);
+
+    /**
+     * Default content type for HTTP requests.
+     */
     public static final String APPLICATION_JSON = "application/json";
 
     private final ObjectMapper mapper = new ObjectMapper();
@@ -131,9 +135,9 @@ public class ItbHttpClient implements ItbClient {
                 try {
                     HttpResponse<byte[]> response = client.send(req, HttpResponse.BodyHandlers.ofByteArray());
                     return response.body();
-                } catch (IOException e) {
+                } catch (IOException _) {
                     throw new ItbHttpClientException("Error request interrupted requesting PDF report. Try again.");
-                } catch (InterruptedException e) {
+                } catch (InterruptedException _) {
                     Thread.currentThread().interrupt();
                     throw new ItbHttpClientException("Error request interrupted requesting PDF report. Try again.");
                 }
@@ -239,7 +243,7 @@ public class ItbHttpClient implements ItbClient {
             } catch (IOException e) {
                 logger.error("Error sending POST request", e);
                 throw new ItbHttpClientException("Error request interrupted. Try again.");
-            } catch (InterruptedException e) {
+            } catch (InterruptedException _) {
                 Thread.currentThread().interrupt();
                 throw new ItbHttpClientException("Error request interrupted. Try again.");
             }
@@ -252,7 +256,7 @@ public class ItbHttpClient implements ItbClient {
             return content.path("error_description").asText(
                     content.path("message").asText(responseBody)
             );
-        } catch (JsonProcessingException e) {
+        } catch (JsonProcessingException _) {
             return responseBody;
         }
     }

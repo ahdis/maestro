@@ -197,7 +197,12 @@ public class TestRun implements Serializable {
       return test != null;
    }
 
-   /** Output aliases cannot replace actual inputs, including inputs not declared by the test. */
+    /**
+     * Checks if the output aliases of this test run are disjoint from the inputs.
+     *
+     * @return {@code true} if the output aliases are disjoint from the inputs,
+     *         {@code false} otherwise.
+     */
    public boolean areOutputAliasesDisjointFromInputs() {
       return test == null || test.areOutputAliasesDisjointFrom(inputs.stream()
             .filter(Objects::nonNull).map(Property::getName).toList());

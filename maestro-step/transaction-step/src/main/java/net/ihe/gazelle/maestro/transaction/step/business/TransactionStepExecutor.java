@@ -36,6 +36,11 @@ public class TransactionStepExecutor implements StepExecutor {
 
     private final TransactionHandler transactionHandler;
 
+    /**
+     * Creates a transaction step executor using the specified transaction handler.
+     *
+     * @param transactionHandler the handler used to display transaction steps and collect user acknowledgment
+     */
     public TransactionStepExecutor(TransactionHandler transactionHandler) {
         this.transactionHandler = transactionHandler;
     }

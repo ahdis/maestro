@@ -32,10 +32,32 @@ public class PutEvidence implements Message {
     @Serial
     private static final long serialVersionUID = -6052477359002871277L;
 
+    /**
+     * The session identifier associated with this message.
+     */
     private String sessionId;
+
+    /**
+     * The run identifier associated with this message.
+     */
     private Integer runId;
+
+    /**
+     * Name of the step associated with the evidence addition message.
+     */
     private String stepName;
+
+    /**
+     * Name of the evidence to be added.
+     */
     private Property content;
+
+    /**
+     * Default constructor.
+     */
+    public PutEvidence() {
+        // Default constructor
+    }
 
     /**
      * Retrieves the session ID associated with this instance.

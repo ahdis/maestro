@@ -19,7 +19,17 @@ package net.ihe.gazelle.maestro.quarkus.dao;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoDatabase;
 
+/**
+ * Provides access to MongoDB connection.
+ */
 public class MongoConnectionProviderImpl implements MongoConnectionProvider {
+
+    /**
+     * Default constructor.
+     */
+    public MongoConnectionProviderImpl() {
+        // Default constructor
+    }
 
     @Override
     public MongoDatabase getMongoConnection() throws ConnectionException {
