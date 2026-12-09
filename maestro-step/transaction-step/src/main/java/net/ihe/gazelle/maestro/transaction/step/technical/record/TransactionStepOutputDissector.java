@@ -40,6 +40,14 @@ public class TransactionStepOutputDissector implements StepOutputPlanDissector {
         // Default constructor
     }
 
+    /**
+     * Dissects the supplied step output plan and registers attachment reference plans for inline byte array outputs.
+     * If the plan or its step run report is absent, the method performs no action. Each non-reference
+     * {@link ByteArrayProperty} output is converted into an attachment plan when possible, and the step report
+     * is updated so matching outputs and inputs refer to the created attachment.
+     *
+     * @param plan the step output plan to inspect and update
+     */
     @Override
     public void dissect(StepOutputPlan plan) {
         if (plan == null || plan.getStepRunReport() == null) {
@@ -62,6 +70,18 @@ public class TransactionStepOutputDissector implements StepOutputPlanDissector {
             }
         }
     }
+
+    /**
+     * Creates an attachment reference plan for the supplied byte array property.
+     * If the property already points to a persisted attachment under the attachments path, the existing
+     * attachment identifier is reused. Otherwise, a new attachment plan is created from the inline byte
+     * array value and file name. If the property has no inline value and no reusable attachment reference,
+     * no reference plan is produced.
+     *
+     * @param file the byte array property to convert to an attachment reference plan
+     * @param referenceName the logical name to assign to the created reference
+     * @return the attachment reference plan, or {@code null} if no attachment can be created or reused
+     */
     private ReferencePlan attachmentPlan(ByteArrayProperty file, String referenceName) {
         if (file instanceof ByteArrayItemProperty existing && existing.getReference() != null
                 && existing.getReference().startsWith(ATTACHMENTS_PATH)) {
@@ -74,6 +94,16 @@ public class TransactionStepOutputDissector implements StepOutputPlanDissector {
                 new AttachmentPlan("BYTE_ARRAY", file.getValue(), file.getFileName()));
     }
 
+    /**
+     * Creates a byte array item property that references an existing attachment.
+     * The returned property copies the metadata from the supplied byte array property,
+     * sets its reference to the attachment path for the specified attachment identifier,
+     * and clears the inline byte array value.
+     *
+     * @param file the byte array property whose metadata is copied to the reference property
+     * @param attachmentId the identifier of the attachment to reference
+     * @return a byte array item property referencing the specified attachment
+     */
     private ByteArrayItemProperty attachmentReference(ByteArrayProperty file, String attachmentId) {
         ByteArrayItemProperty reference = new ByteArrayItemProperty(file).setReference(ATTACHMENTS_PATH + attachmentId);
         reference.setValue(null);

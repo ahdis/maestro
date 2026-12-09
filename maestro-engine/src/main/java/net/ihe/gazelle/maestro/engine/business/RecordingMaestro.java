@@ -77,6 +77,11 @@ public class RecordingMaestro implements Maestro {
         maestro.executeTest(startTestRun, observer);
     }
 
+    @Override
+    public void abortExecution(AbortExecution abortExecution) {
+        maestro.abortExecution(abortExecution);
+    }
+
     private class RecordObserver implements MaestroObserver {
 
         private final MaestroObserver delegate;

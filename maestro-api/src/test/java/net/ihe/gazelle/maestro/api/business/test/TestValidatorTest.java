@@ -37,7 +37,7 @@ class TestValidatorTest {
         var result = validator.validate(test);
         assertThat(
                 result.toString(),
-                containsString("Test Name must be set and not empty => invalid")
+                containsString("Test.name Name must be set and not empty - Actual values : {name=null} -  => invalid")
         );
     }
 
@@ -48,7 +48,7 @@ class TestValidatorTest {
         var result = validator.validate(test);
         assertThat(
                 result.toString(),
-                containsString("Test ID must be set => invalid")
+                containsString("Test.id ID must be set - Actual values : {id=null} -  => invalid")
         );
     }
 
@@ -59,7 +59,7 @@ class TestValidatorTest {
         var result = validator.validate(test);
         assertThat(
                 result.toString(),
-                containsString("Test must contain at least one step => invalid")
+                containsString("Test.steps Test must contain at least one step - Actual values : {steps=0} -  => invalid")
         );
     }
 
@@ -74,7 +74,7 @@ class TestValidatorTest {
         var result = validator.validate(test);
         assertThat(
                 result.toString(),
-                containsString("Steps must be unique => invalid")
+                containsString("Test.steps Steps must be unique - Actual values : {steps=[First Step]} -  => invalid")
         );
     }
 
@@ -90,7 +90,7 @@ class TestValidatorTest {
         var result = validator.validate(test);
         assertThat(
                 result.toString(),
-                containsString("Test.supportedInputs[0] ID must be set and not empty => invalid")
+                containsString("Test.supportedInputs[0].id ID must be set and not empty - Actual values : {id=null} -  => invalid")
         );
     }
 
@@ -102,7 +102,7 @@ class TestValidatorTest {
         test.getSteps().getFirst().setOutputMappings(java.util.Map.of("report", "sharedDocument"));
         var result = new TestValidator().validate(test);
         assertThat(result.toString(),
-                containsString("Output aliases must be unique and must not reuse a supported input ID => invalid"));
+                containsString("Test.steps.outputMappings Output aliases must be unique and must not reuse a supported input ID - Actual values : {steps.outputMappings=[sharedDocument]} -  => invalid"));
     }
 
     @org.junit.jupiter.api.Test
@@ -111,7 +111,7 @@ class TestValidatorTest {
         test.getSteps().getFirst().setOutputMappings(java.util.Map.of("report", "document"));
         var result = new TestValidator().validate(test);
         assertThat(result.toString(),
-                containsString("Output aliases must be unique and must not reuse a supported input ID => invalid"));
+                containsString("Test.steps.outputMappings Output aliases must be unique and must not reuse a supported input ID - Actual values : {steps.outputMappings=[document]} -  => invalid"));
     }
 
     private static Test getMinimalTest() {

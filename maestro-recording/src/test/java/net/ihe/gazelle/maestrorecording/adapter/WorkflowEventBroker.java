@@ -86,6 +86,12 @@ public class WorkflowEventBroker
     }
 
     @Override
+    public void command(AbortExecution abortExecution) {
+        executorService.submit(() -> testRunner.abort(abortExecution));
+        executorService.submit(() -> testSuiteRunner.abort(abortExecution));
+    }
+
+    @Override
     public void notify(TestSuiteRunFinished testSuiteRunFinished) {
         executorService.submit(() -> maestro.listen(testSuiteRunFinished));
     }

@@ -106,6 +106,12 @@ public class MaestroFacade {
         );
     }
 
+    public void abortExecution(AbortExecution abortExecution) {
+        testRunObserverStore.removeSession(abortExecution.getSessionId());
+        testSuiteRunObserverStore.removeSession(abortExecution.getSessionId());
+        maestroEventProducer.command(abortExecution);
+    }
+
     /**
      * Notifies observers that a {@link StartTestRun} event has occurred.
      *

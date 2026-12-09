@@ -89,7 +89,7 @@ class TestRunValidatorTest {
         assertFalse(result.isValid(), result::toString);
         assertThat(
                 result.toString(),
-                containsString("inputs[0] Name must be set and not empty => invalid")
+                containsString("TestRun.inputs[0].name Name must be set and not empty - Actual values : {name=null} -  => invalid")
         );
     }
 

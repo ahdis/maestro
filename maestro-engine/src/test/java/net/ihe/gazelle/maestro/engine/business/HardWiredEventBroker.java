@@ -22,62 +22,68 @@ import java.util.concurrent.ExecutorService;
 
 public class HardWiredEventBroker implements MaestroEventProducer, TestSuiteEventProducer, TestRunEventProducer, StepRunEventProducer {
 
-   private final ExecutorService executorService;
-   private boolean notifyStepObservers = true;
+    private final ExecutorService executorService;
+    private boolean notifyStepObservers = true;
 
-   public void suppressStepObserverNotifications() {
-      notifyStepObservers = false;
-   }
+    public void suppressStepObserverNotifications() {
+        notifyStepObservers = false;
+    }
 
-   private MaestroFacade maestro;
-   private TestSuiteRunner testSuiteRunner;
-   private TestRunner testRunner;
-   private StepRunner stepRunner;
+    private MaestroFacade maestro;
+    private TestSuiteRunner testSuiteRunner;
+    private TestRunner testRunner;
+    private StepRunner stepRunner;
 
-   public HardWiredEventBroker(ExecutorService executorService) {
-      this.executorService = executorService;
-   }
+    public HardWiredEventBroker(ExecutorService executorService) {
+        this.executorService = executorService;
+    }
 
-   public void setServices(MaestroFacade maestro, TestSuiteRunner testSuiteRunner, TestRunner testRunner, StepRunner stepRunner) {
-      this.maestro = maestro;
-      this.testSuiteRunner = testSuiteRunner;
-      this.testRunner = testRunner;
-      this.stepRunner = stepRunner;
-   }
-
-   @Override
-   public void command(StartTestSuiteRun startTestSuiteRun) {
-      executorService.submit(() -> testSuiteRunner.run(startTestSuiteRun));
-   }
+    public void setServices(MaestroFacade maestro, TestSuiteRunner testSuiteRunner, TestRunner testRunner, StepRunner stepRunner) {
+        this.maestro = maestro;
+        this.testSuiteRunner = testSuiteRunner;
+        this.testRunner = testRunner;
+        this.stepRunner = stepRunner;
+    }
 
     @Override
-   public void notify(StepRunFinished stepRunFinished) {
-      executorService.submit(() -> testRunner.listen(stepRunFinished));
-      if (notifyStepObservers) {
-         executorService.submit(() -> maestro.listen(stepRunFinished));
-      }
-   }
+    public void command(StartTestSuiteRun startTestSuiteRun) {
+        executorService.submit(() -> testSuiteRunner.run(startTestSuiteRun));
+    }
 
-   @Override
-   public void command(StartStepRun startStepRun) {
-      executorService.submit(() -> stepRunner.run(startStepRun));
-      executorService.submit(() -> maestro.listen(startStepRun));
-   }
+    @Override
+    public void notify(StepRunFinished stepRunFinished) {
+        executorService.submit(() -> testRunner.listen(stepRunFinished));
+        if (notifyStepObservers) {
+            executorService.submit(() -> maestro.listen(stepRunFinished));
+        }
+    }
 
-   @Override
-   public void notify(TestRunFinished testRunFinished) {
-      executorService.submit(() -> testSuiteRunner.listen(testRunFinished));
-      executorService.submit(() -> maestro.listen(testRunFinished));
-   }
+    @Override
+    public void command(StartStepRun startStepRun) {
+        executorService.submit(() -> stepRunner.run(startStepRun));
+        executorService.submit(() -> maestro.listen(startStepRun));
+    }
 
-   @Override
-   public void command(StartTestRun startTestRun) {
-      executorService.submit(() -> testRunner.run(startTestRun));
-      executorService.submit(() -> maestro.listen(startTestRun));
-   }
+    @Override
+    public void notify(TestRunFinished testRunFinished) {
+        executorService.submit(() -> testSuiteRunner.listen(testRunFinished));
+        executorService.submit(() -> maestro.listen(testRunFinished));
+    }
 
-   @Override
-   public void notify(TestSuiteRunFinished testSuiteRunFinished) {
-      executorService.submit(() -> maestro.listen(testSuiteRunFinished));
-   }
+    @Override
+    public void command(StartTestRun startTestRun) {
+        executorService.submit(() -> testRunner.run(startTestRun));
+        executorService.submit(() -> maestro.listen(startTestRun));
+    }
+
+    @Override
+    public void command(AbortExecution abortExecution) {
+        executorService.submit(() -> testRunner.abort(abortExecution));
+        executorService.submit(() -> testSuiteRunner.abort(abortExecution));
+    }
+
+    @Override
+    public void notify(TestSuiteRunFinished testSuiteRunFinished) {
+        executorService.submit(() -> maestro.listen(testSuiteRunFinished));
+    }
 }

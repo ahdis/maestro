@@ -25,7 +25,9 @@ import net.ihe.gazelle.maestro.spi.business.recording.plan.AttachmentPlan;
 import net.ihe.gazelle.maestro.spi.business.recording.plan.ReferencePlan;
 
 
-/** Records uploaded files once and uses the same attachment in report inputs and outputs. */
+/**
+ * Records uploaded files once and uses the same attachment in report inputs and outputs.
+ */
 public class UserInteractionStepOutputDissector implements StepOutputPlanDissector {
 
     // This relative path is fixed by the Datahouse attachment API contract.
@@ -39,6 +41,13 @@ public class UserInteractionStepOutputDissector implements StepOutputPlanDissect
         // Default constructor
     }
 
+    /**
+     * Inspects the step run report outputs for inline byte array files and registers attachment reference plans for them.
+     * When an attachment is resolved, the matching output and any matching byte array input are replaced with attachment
+     * references so the uploaded file is recorded once and reused by the report.
+     *
+     * @param plan the step output plan to dissect; ignored when {@code null} or when it has no step run report
+     */
     @Override
     public void dissect(StepOutputPlan plan) {
         if (plan == null || plan.getStepRunReport() == null) {
@@ -61,6 +70,16 @@ public class UserInteractionStepOutputDissector implements StepOutputPlanDissect
             }
         }
     }
+
+    /**
+     * Builds an attachment reference plan for the specified byte array property.
+     * If the property already references a persisted attachment, the returned plan targets that attachment identifier.
+     * Otherwise, a new attachment plan is created from the inline byte content and file name.
+     *
+     * @param file the byte array property to convert to an attachment reference plan; must not be {@code null}
+     * @param referenceName the name to assign to the generated reference
+     * @return the attachment reference plan, or {@code null} when the property has no inline value and no usable existing attachment reference
+     */
     private ReferencePlan attachmentPlan(ByteArrayProperty file, String referenceName) {
         if (file instanceof ByteArrayItemProperty existing && existing.getReference() != null
                 && existing.getReference().startsWith(ATTACHMENTS_PATH)) {
@@ -73,6 +92,13 @@ public class UserInteractionStepOutputDissector implements StepOutputPlanDissect
                 new AttachmentPlan("BYTE_ARRAY", file.getValue(), file.getFileName()));
     }
 
+    /**
+     * Creates a byte array item property that references a persisted attachment instead of carrying inline byte content.
+     *
+     * @param file the byte array property whose metadata is copied to the generated attachment reference; must not be {@code null}
+     * @param attachmentId the identifier of the attachment to reference
+     * @return a byte array item property with its reference set to the attachment path and its value cleared
+     */
     private ByteArrayItemProperty attachmentReference(ByteArrayProperty file, String attachmentId) {
         ByteArrayItemProperty reference = new ByteArrayItemProperty(file).setReference(ATTACHMENTS_PATH + attachmentId);
         reference.setValue(null);

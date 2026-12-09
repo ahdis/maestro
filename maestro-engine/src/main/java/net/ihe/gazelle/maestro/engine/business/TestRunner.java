@@ -91,6 +91,12 @@ public class TestRunner {
         }
     }
 
+    public void abort(AbortExecution abortExecution) {
+        TestRunSession session = sessionStore.getSession(abortExecution.getSessionId());
+        session.closeEvidence();
+        sessionStore.removeSession(session.getTestSessionId());
+    }
+
     /**
      * Handles a {@link StepRunFinished} event by updating the session state,
      * executing the next step if available, or finishing the test run.

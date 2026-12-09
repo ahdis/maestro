@@ -18,10 +18,7 @@ package net.ihe.gazelle.maestro.engine.business;
 
 import net.ihe.gazelle.errorhandling.business.UnexpectedErrorBuilder;
 import net.ihe.gazelle.maestro.api.business.InvalidTestSuiteException;
-import net.ihe.gazelle.maestro.api.business.message.StartTestRun;
-import net.ihe.gazelle.maestro.api.business.message.StartTestSuiteRun;
-import net.ihe.gazelle.maestro.api.business.message.TestRunFinished;
-import net.ihe.gazelle.maestro.api.business.message.TestSuiteRunFinished;
+import net.ihe.gazelle.maestro.api.business.message.*;
 import net.ihe.gazelle.maestro.api.business.property.Property;
 import net.ihe.gazelle.maestro.api.business.test.TestReference;
 import net.ihe.gazelle.maestro.api.business.testrun.TestRun;
@@ -89,6 +86,10 @@ public class TestSuiteRunner {
                             .setTestSuiteRun(testSuiteRun)
                             .setUnexpectedErrors(List.of(new UnexpectedErrorBuilder().fromThrowable(e).build())));
         }
+    }
+
+    public void abort(AbortExecution abortExecution) {
+        sessionStore.removeSession(abortExecution.getSessionId());
     }
 
     /**

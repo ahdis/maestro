@@ -79,7 +79,7 @@ class TestSuiteRunValidatorTest {
                 .setTests(List.of(invalidTest));
 
         var result = validator.validate(testSuiteRun);
-        assertFailure(result, "tests[0] Test must contain at least one step => invalid");
+        assertFailure(result, "TestSuiteRun.tests[0].steps Test must contain at least one step - Actual values : {steps=0} -  => invalid");
     }
 
     @org.junit.jupiter.api.Test
@@ -89,7 +89,7 @@ class TestSuiteRunValidatorTest {
                 .setInputs(List.of(invalidInput));
 
         var result = validator.validate(testSuiteRun);
-        assertFailure(result, "inputs[0] Name must be set and not empty => invalid");
+        assertFailure(result, "TestSuiteRun.inputs[0].name Name must be set and not empty - Actual values : {name=} -  => invalid");
     }
 
     @org.junit.jupiter.api.Test

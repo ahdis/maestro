@@ -23,10 +23,12 @@ import jakarta.inject.Inject;
 import jakarta.websocket.ContainerProvider;
 import jakarta.websocket.DeploymentException;
 import jakarta.websocket.Session;
+import net.ihe.gazelle.maestro.api.business.message.AbortExecution;
 import net.ihe.gazelle.maestro.api.business.message.StartTestRun;
 import net.ihe.gazelle.maestro.api.business.message.StartTestSuiteRun;
 import net.ihe.gazelle.maestro.api.business.testreport.Result;
 import net.ihe.gazelle.maestro.api.business.testreport.TestReport;
+import net.ihe.gazelle.maestro.api.technical.dto.message.AbortExecutionDTO;
 import net.ihe.gazelle.maestro.api.technical.dto.message.StartTestRunDTO;
 import net.ihe.gazelle.maestro.api.technical.dto.message.StartTestSuiteRunDTO;
 import net.ihe.gazelle.maestro.api.technical.dto.message.UserInteractionCompletedDTO;
@@ -98,6 +100,25 @@ class TestStreamSocketControllerTest {
             TestReport report = client.getTestReport(session.getId());
             assertEquals(Result.PASSED, report.getResult());
             TestWebSocketClient.clear(session.getId());
+        }
+    }
+
+    @Test
+    void should_run_test_with_abort_transaction() throws DeploymentException, IOException {
+        try (Session session = ContainerProvider
+                .getWebSocketContainer()
+                .connectToServer(client, uri)) {
+            StartTestRun startTestRun = new StartTestRun()
+                    .setTestRun(ObjectFactory.createTestRun());
+            StartTestRunDTO message = new StartTestRunDTO(startTestRun, "");
+            message.setPersist(false);
+            session.getAsyncRemote().sendText(serDes.serializeAsString(message));
+            String maestroSessionId = client.getMaestroSessionId(session.getId());
+            AbortExecution abort = new AbortExecution().setSessionId(maestroSessionId);
+            session.getAsyncRemote().sendText(serDes.serializeAsString(new AbortExecutionDTO(abort, "")));
+
+            String closeReason = client.getError(session.getId());
+            assertNotNull(closeReason);
         }
     }
 

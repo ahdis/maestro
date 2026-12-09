@@ -28,6 +28,7 @@ import net.ihe.gazelle.maestro.api.business.testreport.validator.StepRunReportVa
 import net.ihe.gazelle.maestro.spi.business.StepExecutor;
 import net.ihe.gazelle.maestro.spi.business.StepRun;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -39,7 +40,7 @@ import java.util.concurrent.TimeoutException;
  */
 public class StepRunner {
 
-    private static final Logger logger = org.slf4j.LoggerFactory.getLogger(StepRunner.class);
+    private static final Logger logger = LoggerFactory.getLogger(StepRunner.class);
 
     private final StepExecutorProvider stepExecutorProvider;
     private final StepRunEventProducer stepRunEventProducer;

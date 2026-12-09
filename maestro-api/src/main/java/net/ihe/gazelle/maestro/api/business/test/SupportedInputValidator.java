@@ -53,11 +53,14 @@ public abstract class SupportedInputValidator<T extends SupportedInput> extends 
     * @param validatorBuilder the builder used to define validation rules and members
     *                         for the {@link SupportedInput} object
     */
+   @SuppressWarnings("unchecked")
    @Override
    protected void addRulesAndMembers(ValidatorBuilder<? extends T> validatorBuilder) {
       validatorBuilder
-            .addRule(SupportedInput::isIdDefined, "ID must be set and not empty")
-            .addRule(SupportedInput::isLabelDefined, "Label must be set and not empty");
+            .addRule(SupportedInput::isIdDefined, "ID must be set and not empty",
+                    actualValueSupplier("id", SupportedInput::getId))
+            .addRule(SupportedInput::isLabelDefined, "Label must be set and not empty",
+                    actualValueSupplier("label", SupportedInput::getLabel));
    }
 
 }

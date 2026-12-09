@@ -188,6 +188,10 @@ public class TestStreamSocketController {
                         return null;
                     }, true).onFailure(error -> closeOnUnexpectedError(session, error));
                 }
+                case AbortExecutionDTO abortExecution -> {
+                    maestro.abortExecution(abortExecution.getBusinessObject());
+                    maestroCaller.abortExecution();
+                }
                 case GradingCompletedDTO gradingCompleted ->
                         maestroCaller.completeGrading(gradingCompleted.getBusinessObject());
                 default -> {
@@ -196,7 +200,7 @@ public class TestStreamSocketController {
                 }
             }
         } catch (DeserializationException e) {
-            LOG.debug("Unable to parse test run", e);
+            LOG.debug("Unable to parse test run", e.getCause());
             session.close(
                     new CloseReason(
                             CloseReason.CloseCodes.UNEXPECTED_CONDITION,

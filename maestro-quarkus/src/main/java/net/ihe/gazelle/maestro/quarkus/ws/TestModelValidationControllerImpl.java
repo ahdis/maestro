@@ -16,18 +16,18 @@
 
 package net.ihe.gazelle.maestro.quarkus.ws;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-import net.ihe.gazelle.framework.modelvalidator.business.ObjectResult;
-import net.ihe.gazelle.framework.modelvalidator.business.RuleResult;
 import net.ihe.gazelle.maestro.api.business.test.Test;
 import net.ihe.gazelle.maestro.api.business.test.TestValidator;
 import net.ihe.gazelle.maestro.api.technical.dto.test.TestDTO;
 import net.ihe.gazelle.modelmarshaller.technical.jackson.JacksonSerDes;
 import net.ihe.gazelle.modelmarshaller.technical.jackson.JacksonYamlSerDes;
+import net.ihe.gazelle.modelmarshaller.technical.jackson.ObjectMapperBuilder;
+import net.ihe.gazelle.modelmarshaller.technical.jackson.YamlMapperBuilder;
+import net.ihe.gazelle.modelmarshaller.technical.serialization.DeserializationException;
 import net.ihe.gazelle.modelmarshaller.technical.serialization.TextSerDes;
-
-import java.util.List;
 
 /**
  * Controller for validating test models.
@@ -43,17 +43,29 @@ public class TestModelValidationControllerImpl implements TestModelValidationCon
 
     @Override
     public Response validate(String contentType, String testString) {
-        TextSerDes serDes;
-        if (MediaType.APPLICATION_JSON.equals(contentType)) {
-            serDes = new JacksonSerDes();
-        } else {
-            serDes = new JacksonYamlSerDes();
-        }
-        Test test = serDes.deserialize(testString, TestDTO.class).getBusinessObject();
+        try {
+            TextSerDes serDes;
+            if (MediaType.APPLICATION_JSON.equals(contentType)) {
+                serDes = new JacksonSerDes(new ObjectMapperBuilder()
+                        .getBuilder()
+                        .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                        .build());
+            } else {
+                serDes = new JacksonYamlSerDes(new YamlMapperBuilder()
+                        .getBuilder()
+                        .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                        .build());
+            }
+            Test test = serDes.deserialize(testString, TestDTO.class).getBusinessObject();
 
-        TestValidator validator = new TestValidator();
-        ObjectResult result = validator.validate(test);
-        List<RuleResult> report = result.getAllInvalidRules();
-        return Response.ok(report.toString()).build();
+            return Response.ok(
+                    new TestValidator()
+                            .validate(test)
+                            .getAllInvalidRules()
+                            .toString()
+            ).build();
+        } catch (DeserializationException e) {
+            return Response.status(Response.Status.BAD_REQUEST).entity(e.getCause().getMessage()).build();
+        }
     }
 }

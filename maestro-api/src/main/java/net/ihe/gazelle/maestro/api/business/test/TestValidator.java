@@ -16,10 +16,13 @@
 
 package net.ihe.gazelle.maestro.api.business.test;
 
+import net.ihe.gazelle.maestro.api.business.grading.GradingStepDefinition;
+import net.ihe.gazelle.maestro.api.business.property.Property;
 import net.ihe.gazelle.framework.modelvalidator.business.ValidatorBuilder;
 import net.ihe.gazelle.framework.modelvalidator.business.ValidatorBuilderFactory;
 import net.ihe.gazelle.framework.modelvalidator.business.utils.AbstractValidator;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -61,23 +64,111 @@ public class TestValidator extends AbstractValidator<Test> {
     @SuppressWarnings("unchecked")
     protected void addRulesAndMembers(ValidatorBuilder<? extends Test> validatorBuilder) {
         validatorBuilder
-                .addRule(Test::isIdDefined, "ID must be set")
-                .addRule(Test::isNameDefined, "Name must be set and not empty")
-                .addRule(Test::isGradingMethodDefined, "The grading method must be defined")
-                .addRule(Test::atLeastOneStep, "Test must contain at least one step")
-                .addRule(Test::areStepsUnique, "Steps must be unique")
+                .addRule(Test::isIdDefined,"ID must be set",
+                        actualValueSupplier("id", Test::getId))
+                .addRule(Test::isNameDefined, "Name must be set and not empty",
+                        actualValueSupplier("name", Test::getName))
+                .addRule(Test::isGradingMethodDefined, "The grading method must be defined",
+                        actualValueSupplier("gradingMethod", Test::getGradingMethod))
+                .addRule(Test::atLeastOneStep, "Test must contain at least one step",
+                        actualValueSupplier("steps", test -> test.getSteps().size()))
+                .addRule(Test::areStepsUnique, "Steps must be unique",
+                        actualValueSupplier("steps", this::getDuplicateStepNames))
                 .addRule(Test::areOutputAliasesUnique,
-                        "Output aliases must be unique and must not reuse a supported input ID")
+                        "Output aliases must be unique and must not reuse a supported input ID",
+                        actualValueSupplier("steps.outputMappings", this::getDuplicateOutputAliases))
                 .addRule(Test::automatedTestShallNotHaveGradingStep,
-                        "Automated tests must not have a grading step")
+                        "Automated tests must not have a grading step",
+                        actualValueSupplier("name", this::getGradingStepNames))
                 .addRule(Test::monitoredTestShallHaveGradingStepAsLast,
-                        "Monitored tests must have a grading step as their last step")
+                        "Monitored tests must have a grading step as their last step",
+                        actualValueSupplier("type", this::getLastStepType))
                 .addRule(Test::referencePropertiesShallPointExistingInput,
-                        "Every reference property in the configured steps must point to an existing supported input")
+                        "Every reference property in the configured steps must point to an existing supported input",
+                        actualValueSupplier("steps.properties", this::getInvalidReferences))
                 .addMember("steps", Test::getSteps, stepValidator::getAssembledValidatorBuilder)
                 .addMember("supportedInputs", Test::getSupportedInputs,
                         SupportedInputValidators.getAssembledSuppliers(supportedInputValidators)
                 );
+    }
+
+    /**
+     * Gets the names of steps that occur more than once in a test.
+     *
+     * @param test the test whose duplicate step names are being collected
+     * @return each duplicated step name once, in the order it first repeats
+     */
+    private List<String> getDuplicateStepNames(Test test) {
+        List<String> seenNames = new ArrayList<>();
+        List<String> duplicateNames = new ArrayList<>();
+        for (Step step : test.getSteps()) {
+            String name = step.getName();
+            if (seenNames.contains(name)) {
+                if (!duplicateNames.contains(name)) {
+                    duplicateNames.add(name);
+                }
+            } else {
+                seenNames.add(name);
+            }
+        }
+        return duplicateNames;
+    }
+
+    private List<String> getDuplicateOutputAliases(Test test) {
+        List<String> duplicateAliases = new ArrayList<>();
+        List<String> seenAliases = new ArrayList<>();
+        List<String> inputIds = test.getSupportedInputs().stream()
+                .filter(input -> input != null && input.getId() != null)
+                .map(SupportedInput::getId)
+                .toList();
+        for (Step step : test.getSteps()) {
+            for (String alias : step.getOutputMappings().values()) {
+                if ((seenAliases.contains(alias) || inputIds.contains(alias))
+                        && !duplicateAliases.contains(alias)) {
+                    duplicateAliases.add(alias);
+                    }
+
+                seenAliases.add(alias);
+            }
+        }
+        return duplicateAliases;
+    }
+
+    private List<String> getGradingStepNames(Test test) {
+        List<String> gradingStepNames = new ArrayList<>();
+        test.getSteps().forEach(step -> {
+            if (GradingStepDefinition.TYPE.equals(step.getType())) {
+                gradingStepNames.add(step.getName());
+            }
+        });
+        return gradingStepNames;
+    }
+
+    private String getLastStepType(Test test) {
+        List<Step> steps = test.getSteps();
+        return steps.isEmpty() ? null : steps.getLast().getType();
+    }
+
+    private List<String> getInvalidReferences(Test test) {
+        List<String> invalidReferences = new ArrayList<>();
+        List<String> inputIds = test.getSupportedInputs().stream()
+                .filter(input -> input != null && input.getId() != null)
+                .map(SupportedInput::getId)
+                .toList();
+        List<String> outputAliases = new ArrayList<>();
+        for (Step step : test.getSteps()) {
+            outputAliases.addAll(step.getOutputMappings().values());
+        }
+        for (Step step : test.getSteps()) {
+            for (Property property : step.getProperties()) {
+                if (property.isReference() && !inputIds.contains(property.getReferenceName())
+                        && !outputAliases.contains(property.getReferenceName())) {
+                    invalidReferences.add(step.getName() + "." + property.getName()
+                            + " -> " + property.getReferenceName());
+                }
+            }
+        }
+        return invalidReferences;
     }
 
 }

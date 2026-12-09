@@ -16,6 +16,7 @@
 
 package net.ihe.gazelle.maestro.api.business;
 
+import net.ihe.gazelle.maestro.api.business.message.AbortExecution;
 import net.ihe.gazelle.maestro.api.business.message.StartTestRun;
 import net.ihe.gazelle.maestro.api.business.message.StartTestSuiteRun;
 
@@ -39,5 +40,12 @@ public interface Maestro {
      * @param observer      the observer that will receive execution updates
      */
     void executeTest(StartTestRun startTestRun, MaestroObserver observer);
+
+    /**
+     * Aborts an ongoing execution identified by the provided abort request.
+     *
+     * @param abortExecution the request containing the execution session to abort and related abort metadata
+     */
+    void abortExecution(AbortExecution abortExecution);
 
 }

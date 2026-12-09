@@ -33,137 +33,151 @@ import java.util.List;
 import java.util.Map;
 
 @Schema(
-      name = "Step",
-      description = "A test step to execute."
+        name = "Step",
+        description = "A test step to execute."
 )
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonPropertyOrder({
-      "name",
-      "type",
-      "timeout",
-      "properties",
-      "outputMappings"
+        "name",
+        "type",
+        "timeout",
+        "acceptUnsolicitedEvidence",
+        "properties",
+        "outputMappings"
 })
 public class StepDTO implements DTO<Step> {
 
-   @JsonIgnore
-   public static final String MAPPING_DELIMITER = ":";
+    @JsonIgnore
+    public static final String MAPPING_DELIMITER = ":";
 
-   @JsonIgnore
-   private final Step step;
+    @JsonIgnore
+    private final Step step;
 
-   public StepDTO() {
-      this(new Step());
-   }
+    public StepDTO() {
+        this(new Step());
+    }
 
-   public StepDTO(Step step) {
-      this.step = step;
-   }
+    public StepDTO(Step step) {
+        this.step = step;
+    }
 
-   @Schema(
-         name = "name",
-         description = "The name of the test step",
-         required = true
-   )
-   @JsonProperty("name")
-   public String getName() {
-      return step.getName();
-   }
+    @Schema(
+            name = "name",
+            description = "The name of the test step",
+            required = true
+    )
+    @JsonProperty("name")
+    public String getName() {
+        return step.getName();
+    }
 
-   public void setName(String name) {
-      step.setName(name);
-   }
+    public void setName(String name) {
+        step.setName(name);
+    }
 
-   @Schema(
-         name = "type",
-         description = "The type of the test step.",
-         enumeration = {"SIMULATION", "VALIDATION", "USER_INTERACTION", "ITB", "ASSERT_CONTAINS", "ASSERT_EQUALS", "GRADING"},
-         required = true
-   )
-   @JsonProperty("type")
-   public String getType() {
-      return step.getType();
-   }
+    @Schema(
+            name = "type",
+            description = "The type of the test step.",
+            enumeration = {"SIMULATION", "VALIDATION", "USER_INTERACTION", "ITB", "ASSERT_CONTAINS", "ASSERT_EQUALS", "GRADING"},
+            required = true
+    )
+    @JsonProperty("type")
+    public String getType() {
+        return step.getType();
+    }
 
-   public void setType(String type) {
-      step.setType(type);
-   }
+    public void setType(String type) {
+        step.setType(type);
+    }
 
-   @Schema(
-         name = "timeout",
-         type = SchemaType.NUMBER,
-         description = "The maximum time in milliseconds to let the execution running.",
-         examples = "60000"
-   )
-   @JsonProperty("timeout")
-   public Long getTimeout() {
-      return step.getTimeout();
-   }
+    @Schema(
+            name = "acceptUnsolicitedEvidence",
+            type = SchemaType.BOOLEAN
+    )
+    @JsonProperty("acceptUnsolicitedEvidence")
+    public boolean getAcceptUnsolicitedEvidence() {
+        return step.isAcceptUnsolicitedEvidence();
+    }
 
-   public void setTimeout(Long timeout) {
-      step.setTimeout(timeout);
-   }
+    public void setAcceptUnsolicitedEvidence(boolean acceptUnsolicitedEvidence) {
+        step.setAcceptUnsolicitedEvidence(acceptUnsolicitedEvidence);
+    }
 
-   @Schema(
-         name = "properties",
-         description = "A list of properties used by the step during execution."
-   )
-   @JsonProperty("properties")
-   @SuppressWarnings({"java:S3740", "rawtypes"})
-   public List<PropertyDTO> getProperties() {
-      return step.getProperties().stream()
-            .map(SubTypingDTO::fromBusinessObject)
-            .map(PropertyDTO.class::cast).toList();
-   }
+    @Schema(
+            name = "timeout",
+            type = SchemaType.NUMBER,
+            description = "The maximum time in milliseconds to let the execution running.",
+            examples = "60000"
+    )
+    @JsonProperty("timeout")
+    public Long getTimeout() {
+        return step.getTimeout();
+    }
 
-   @SuppressWarnings({"java:S3740", "rawtypes"})
-   public void setProperties(List<PropertyDTO> propertyDTOs) {
-      step.setProperties(
-            propertyDTOs != null ?
-                  propertyDTOs.stream()
-                        .map(DTO::getBusinessObject)
-                        .map(Property.class::cast).toList() :
-                  null
-      );
-   }
+    public void setTimeout(Long timeout) {
+        step.setTimeout(timeout);
+    }
 
-   @Schema(
-         name = "outputMappings",
-         description = "A list of mapping for the outputs of the test step."
-   )
-   @JsonProperty("outputMappings")
-   public List<String> getOutputMappings() {
-      return step.getOutputMappings().entrySet().stream()
-            .map(StepDTO::formatMapping)
-            .toList();
-   }
+    @Schema(
+            name = "properties",
+            description = "A list of properties used by the step during execution."
+    )
+    @JsonProperty("properties")
+    @SuppressWarnings({"java:S3740", "rawtypes"})
+    public List<PropertyDTO> getProperties() {
+        return step.getProperties().stream()
+                .map(SubTypingDTO::fromBusinessObject)
+                .map(PropertyDTO.class::cast).toList();
+    }
 
-   public void setOutputMappings(List<String> mappings) {
-      if (mappings != null) {
-         mappings.stream()
-               .map(StepDTO::parseMapping)
-               .forEach(e -> step.addOutputMapping(e.getKey(), e.getValue()));
-      }
-   }
+    @SuppressWarnings({"java:S3740", "rawtypes"})
+    public void setProperties(List<PropertyDTO> propertyDTOs) {
+        step.setProperties(
+                propertyDTOs != null ?
+                        propertyDTOs.stream()
+                                .map(DTO::getBusinessObject)
+                                .map(Property.class::cast).toList() :
+                        null
+        );
+    }
 
-   @Override
-   @JsonIgnore
-   public Step getBusinessObject() {
-      return step;
-   }
+    @Schema(
+            name = "outputMappings",
+            description = "A list of mapping for the outputs of the test step."
+    )
+    @JsonProperty("outputMappings")
+    public List<String> getOutputMappings() {
+        return step.getOutputMappings().entrySet().stream()
+                .map(StepDTO::formatMapping)
+                .toList();
+    }
 
-   private static Map.Entry<String, String> parseMapping(String outputMapping) {
-      String[] mapping = outputMapping.split(MAPPING_DELIMITER);
-      if (mapping.length == 2) {
-         return new AbstractMap.SimpleEntry<>(mapping[0], mapping[1]);
-      } else {
-         throw new IllegalArgumentException("Invalid output mapping: " + outputMapping);
-      }
-   }
+    public void setOutputMappings(List<String> mappings) {
+        if (mappings != null) {
+            mappings.stream()
+                    .map(StepDTO::parseMapping)
+                    .forEach(e -> step.addOutputMapping(e.getKey(), e.getValue()));
+        }
+    }
 
-   private static String formatMapping(Map.Entry<String, String> outputMapping) {
-      return outputMapping.getKey() + MAPPING_DELIMITER + outputMapping.getValue();
-   }
+    @Override
+    @JsonIgnore
+    public Step getBusinessObject() {
+        return step;
+    }
+
+    private static Map.Entry<String, String> parseMapping(String outputMapping) {
+        String[] mapping = outputMapping.split(MAPPING_DELIMITER);
+        if (mapping.length == 2) {
+            return new AbstractMap.SimpleEntry<>(mapping[0], mapping[1]);
+        } else {
+            throw new IllegalArgumentException("Invalid output mapping: " + outputMapping);
+        }
+    }
+
+    private static String formatMapping(Map.Entry<String, String> outputMapping) {
+        return outputMapping.getKey() + MAPPING_DELIMITER + outputMapping.getValue();
+    }
 
 }
 

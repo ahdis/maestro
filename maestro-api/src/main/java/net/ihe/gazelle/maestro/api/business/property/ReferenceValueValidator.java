@@ -50,9 +50,11 @@ class ReferenceValueValidator extends AbstractValidator<ReferenceValue> {
       return validatorBuilderFactory.getBuilder(ReferenceValue.class);
    }
 
+   @SuppressWarnings("unchecked")
    @Override
    protected void addRulesAndMembers(ValidatorBuilder<? extends ReferenceValue> validatorBuilder) {
       validatorBuilder
-            .addRule(ReferenceValue::isReferenceDefined, "Reference must be defined");
+            .addRule(ReferenceValue::isReferenceDefined, "Reference must be defined",
+                    actualValueSupplier("reference", ReferenceValue::getReference));
    }
 }

@@ -227,6 +227,19 @@ public class WebSocketSession implements MaestroObserver, RecordedOutputsObserve
         return gradingFuture;
     }
 
+    public void abortExecution() {
+        if (interactionFuture != null) {
+            interactionFuture.cancel(true);
+        }
+        if (transactionFuture != null) {
+            transactionFuture.cancel(true);
+        }
+        if (gradingFuture != null) {
+            gradingFuture.cancel(true);
+        }
+        closeSession();
+    }
+
     private void closeSession() {
         if (session.isOpen()) {
             try {

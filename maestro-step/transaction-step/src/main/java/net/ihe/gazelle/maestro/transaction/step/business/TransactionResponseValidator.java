@@ -27,7 +27,9 @@ import net.ihe.gazelle.maestro.api.business.testreport.validator.PropertyInRepor
 
 import java.util.*;
 
-/** Validates submitted answers against the configured fields using the model-validator contract. */
+/**
+ * Validates submitted answers against the configured fields using the model-validator contract.
+ */
 final class TransactionResponseValidator extends AbstractValidator<TransactionCompleted> {
 
     private final Map<String, SupportedInput> fields;
@@ -60,6 +62,16 @@ final class TransactionResponseValidator extends AbstractValidator<TransactionCo
                         propertyValidator::getAssembledValidatorBuilder);
     }
 
+    /**
+     * Validates the supplied supported inputs and indexes them by their identifiers.
+     * A null list is treated as an empty list. Each input must be non-null, have a supported concrete type,
+     * pass its corresponding input validator, and use an identifier that is unique within the configuration.
+     *
+     * @param supportedInputs the supported inputs to validate and configure, or null for no configured inputs
+     * @param factory the validator builder factory used to create validators for each supported input type
+     * @return an unmodifiable map of validated supported inputs keyed by their identifiers
+     * @throws IllegalArgumentException if an input is null, has an unsupported type, is invalid, or duplicates another input identifier
+     */
     private Map<String, SupportedInput> configuredFields(List<SupportedInput> supportedInputs, ValidatorBuilderFactory factory) {
         Map<String, SupportedInput> configured = new HashMap<>();
         for (SupportedInput field : supportedInputs == null ? List.<SupportedInput>of() : supportedInputs) {
@@ -79,6 +91,14 @@ final class TransactionResponseValidator extends AbstractValidator<TransactionCo
         return Map.copyOf(configured);
     }
 
+    /**
+     * Determines whether every input in the completed transaction identifies a known configured field
+     * and whether each input name appears only once.
+     *
+     * @param response the completed transaction containing the inputs to validate
+     * @return true if all inputs are non-null, have a defined name, reference a configured field,
+     *         and use a unique name within the response; false otherwise
+     */
     private boolean areAnswersKnownAndUnique(TransactionCompleted response) {
         Set<String> received = new HashSet<>();
         return response.getInputs().stream().allMatch(
@@ -87,6 +107,16 @@ final class TransactionResponseValidator extends AbstractValidator<TransactionCo
         );
     }
 
+    /**
+     * Determines whether every input in the completed transaction has a concrete property type
+     * matching the configured supported input with the same name and whether each non-null value
+     * matches the expected Java value type for that property.
+     *
+     * @param response the completed transaction containing the inputs to validate
+     * @return true if all inputs are non-null, have a defined non-reference name, correspond to a configured field,
+     *         use the expected property implementation, and contain either a null value or a value of the expected type;
+     *         false otherwise
+     */
     private boolean areAnswerTypesValid(TransactionCompleted response) {
         return response.getInputs().stream().allMatch(input -> {
             if (input == null || !input.isNameDefined() || input.isReference()) {
@@ -104,6 +134,16 @@ final class TransactionResponseValidator extends AbstractValidator<TransactionCo
         });
     }
 
+    /**
+     * Determines whether each provided selection value is allowed by its configured text input.
+     * Only non-null inputs with a defined name are checked. For configured text inputs that declare
+     * possible values, a non-blank string value must be one of those possible values. Inputs without
+     * a matching text configuration, without declared possible values, or without a non-blank string
+     * value are considered valid by this check.
+     *
+     * @param response the completed transaction containing the input values to validate
+     * @return true if all applicable text selections match their configured possible values; false otherwise
+     */
     private boolean areSelectionsValid(TransactionCompleted response) {
         return response.getInputs().stream()
                 .filter(Objects::nonNull)
@@ -120,6 +160,14 @@ final class TransactionResponseValidator extends AbstractValidator<TransactionCo
                 });
     }
 
+    /**
+     * Determines whether all configured required fields have been answered in the completed transaction.
+     * An answer is considered present when a non-reference input with the corresponding name has a non-null
+     * value, and string values are not blank.
+     *
+     * @param response the completed transaction containing the input values to check
+     * @return true if every configured required field has a corresponding answered input; false otherwise
+     */
     private boolean areRequiredFieldsAnswered(TransactionCompleted response) {
         Set<String> answered = new HashSet<>();
         for (Property input : response.getInputs()) {
@@ -135,6 +183,13 @@ final class TransactionResponseValidator extends AbstractValidator<TransactionCo
         );
     }
 
+    /**
+     * Determines the property implementation class expected for the specified supported input type.
+     *
+     * @param field the supported input whose corresponding property type is to be resolved
+     * @return the property implementation class associated with the supported input type
+     * @throws IllegalArgumentException if the supported input type is not recognized
+     */
     private Class<? extends Property> propertyType(SupportedInput field) {
         if (field instanceof SupportedTextInput || field instanceof SupportedValueSetInput) {
             return StringProperty.class;

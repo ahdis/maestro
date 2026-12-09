@@ -16,6 +16,7 @@
 
 package net.ihe.gazelle.maestro.engine.business;
 
+import net.ihe.gazelle.maestro.api.business.message.AbortExecution;
 import net.ihe.gazelle.maestro.api.business.message.StartTestRun;
 import net.ihe.gazelle.maestro.api.business.message.StartTestSuiteRun;
 
@@ -37,5 +38,12 @@ public interface MaestroEventProducer {
     * @param startTestRun the event representing the start of a test run
     */
    void command(final StartTestRun startTestRun);
+
+    /**
+     * Sends a command to abort a {@link StartTestRun}.
+     *
+     * @param abortExecution the event representing the abort of a test run
+     */
+   void command(final AbortExecution abortExecution);
 
 }

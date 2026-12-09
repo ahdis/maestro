@@ -108,7 +108,7 @@ class TestModelValidationTest {
                 """;
 
         assertValidationContains(test,
-                "Test Name must be set and not empty => invalid",
+                "Name must be set and not empty",
                 MediaType.APPLICATION_JSON);
     }
 
@@ -121,7 +121,7 @@ class TestModelValidationTest {
                     type: UNIT_TEST
                 """;
 
-        assertValidationContains(test, "Test Name must be set and not empty => invalid", "application/yaml");
+        assertValidationContains(test, "Name must be set and not empty", "application/yaml");
     }
 
     @Test
@@ -135,7 +135,7 @@ class TestModelValidationTest {
                 }
                 """;
 
-        assertValidationContains(test, "Automated tests must not have a grading step => invalid", MediaType.APPLICATION_JSON);
+        assertValidationContains(test, "Automated tests must not have a grading step", MediaType.APPLICATION_JSON);
     }
 
     @Test
@@ -149,7 +149,7 @@ class TestModelValidationTest {
                     type: GRADING
                 """;
 
-        assertValidationContains(test, "Automated tests must not have a grading step => invalid", "application/yaml");
+        assertValidationContains(test, "Automated tests must not have a grading step", "application/yaml");
     }
 
     @Test
@@ -163,7 +163,7 @@ class TestModelValidationTest {
                 }
                 """;
 
-        assertValidationContains(test, "Monitored tests must have a grading step as their last step => invalid", MediaType.APPLICATION_JSON);
+        assertValidationContains(test, "Monitored tests must have a grading step as their last step", MediaType.APPLICATION_JSON);
     }
 
     @Test
@@ -177,7 +177,7 @@ class TestModelValidationTest {
                     type: UNIT_TEST
                 """;
 
-        assertValidationContains(test, "Monitored tests must have a grading step as their last step => invalid",
+        assertValidationContains(test, "Monitored tests must have a grading step as their last step",
                 "application/yaml");
     }
 
@@ -202,7 +202,7 @@ class TestModelValidationTest {
                 """;
 
         assertValidationContains(test,
-                "Every reference property in the configured steps must point to an existing supported input => invalid",
+                "Every reference property in the configured steps must point to an existing supported input",
                 MediaType.APPLICATION_JSON);
     }
 
@@ -226,7 +226,7 @@ class TestModelValidationTest {
                 """;
 
         assertValidationContains(test,
-                "Every reference property in the configured steps must point to an existing supported input => invalid",
+                "Every reference property in the configured steps must point to an existing supported input",
                 "application/yaml");
     }
 
@@ -241,12 +241,12 @@ class TestModelValidationTest {
                     EncoderConfig.encoderConfig().encodeContentTypeAs(contentType, ContentType.TEXT)));
         }
 
-        String report = request.when().post("/v1")
+        String report = request.when().post("/v1/test/validate")
                 .then()
                 .statusCode(200)
                 .contentType(MediaType.APPLICATION_JSON)
                 .extract().asString();
 
-        assertThat(report, containsString(expectedError));
+         assertThat(report, containsString(expectedError));
     }
 }

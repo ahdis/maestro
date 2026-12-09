@@ -51,9 +51,11 @@ class DirectValueValidator extends AbstractValidator<DirectValue> {
       return validatorBuilderFactory.getBuilder(DirectValue.class);
    }
 
+   @SuppressWarnings("unchecked")
    @Override
    protected void addRulesAndMembers(ValidatorBuilder<? extends DirectValue> validatorBuilder) {
       validatorBuilder
-            .addRule(DirectValue::isValueDefined, "Property value must be set and not empty");
+            .addRule(DirectValue::isValueDefined, "Property value must be set and not empty",
+                    actualValueSupplier("value", DirectValue::getValue));
    }
 }

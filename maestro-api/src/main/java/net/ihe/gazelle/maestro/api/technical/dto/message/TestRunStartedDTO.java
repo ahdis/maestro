@@ -59,6 +59,10 @@ public class TestRunStartedDTO extends MessageDTO<TestRunStarted> {
         return message.getTestId();
     }
 
+    public void setTestId(String testId) {
+        message.setTestId(testId);
+    }
+
     @Schema(
             name = "maestroSessionId",
             description = "The is of the test run execution maestro session."
@@ -66,6 +70,10 @@ public class TestRunStartedDTO extends MessageDTO<TestRunStarted> {
     @JsonProperty("maestroSessionId")
     public String getMaestroSessionId() {
         return message.getSessionId();
+    }
+
+    public void setMaestroSessionId(String maestroSessionId) {
+        message.setSessionId(maestroSessionId);
     }
 
     @Schema(

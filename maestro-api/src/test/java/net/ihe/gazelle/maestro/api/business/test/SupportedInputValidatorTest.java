@@ -45,7 +45,7 @@ class SupportedInputValidatorTest {
             .setLabel("A file")
             .setRequired(true);
       SupportedFileInputValidator validator = new SupportedFileInputValidator();
-      assertInvalid(validator.validate(fileInput), "ID must be set and not empty => invalid");
+      assertInvalid(validator.validate(fileInput), "SupportedFileInput.id ID must be set and not empty - Actual values : {id=null} -  => invalid");
    }
 
    @Test
@@ -54,7 +54,7 @@ class SupportedInputValidatorTest {
             .setId("file1")
             .setRequired(true);
       SupportedFileInputValidator validator = new SupportedFileInputValidator();
-      assertInvalid(validator.validate(fileInput), "Label must be set and not empty => invalid");
+      assertInvalid(validator.validate(fileInput), "SupportedFileInput.label Label must be set and not empty - Actual values : {label=null} -  => invalid");
    }
 
    @Test

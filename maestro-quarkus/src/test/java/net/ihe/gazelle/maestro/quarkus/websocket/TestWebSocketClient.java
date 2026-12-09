@@ -20,10 +20,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.websocket.*;
 import net.ihe.gazelle.lang.ExecutionRuntimeException;
 import net.ihe.gazelle.lang.TimeoutRuntimeException;
-import net.ihe.gazelle.maestro.api.business.message.ExecutionFinished;
-import net.ihe.gazelle.maestro.api.business.message.GradingCompleted;
-import net.ihe.gazelle.maestro.api.business.message.GradingResult;
-import net.ihe.gazelle.maestro.api.business.message.TransactionCompleted;
+import net.ihe.gazelle.maestro.api.business.message.*;
 import net.ihe.gazelle.maestro.api.business.testreport.CriterionResult;
 import net.ihe.gazelle.maestro.api.business.testreport.GradingCriterion;
 import net.ihe.gazelle.maestro.api.business.testreport.TestReport;
@@ -44,11 +41,13 @@ public class TestWebSocketClient {
     private static final int TIMEOUT_SECONDS = 150;
 
     private final TextSerDes serDes = new JacksonSerDes();
+    private static final Map<String, CompletableFuture<String>> MAESTRO_SESSION_IDS = new ConcurrentHashMap<>();
     private static final Map<String, CompletableFuture<ExecutionFinished>> EXECUTIONS = new ConcurrentHashMap<>();
     private static final Map<String, CompletableFuture<String>> ERRORS = new ConcurrentHashMap<>();
 
     @OnOpen
     public void onOpen(Session session) {
+        MAESTRO_SESSION_IDS.put(session.getId(), new CompletableFuture<>());
         EXECUTIONS.put(session.getId(), new CompletableFuture<>());
         ERRORS.put(session.getId(), new CompletableFuture<>());
     }
@@ -57,33 +56,17 @@ public class TestWebSocketClient {
     public void onMessage(Session session, String msg) {
         try {
             MessageDTO<?> message = serDes.deserialize(msg, MessageDTO.class);
+            if (message instanceof TestRunStartedDTO started) {
+                maestroSessionFuture(session.getId()).complete(started.getMaestroSessionId());
+            }
             if (message instanceof ExecutionFinishedDTO executionFinishedDTO) {
                 executionFuture(session.getId()).complete(executionFinishedDTO.getBusinessObject());
             }
             if (message instanceof AskTransactionDTO) {
-                TransactionCompleted completed = new TransactionCompleted()
-                        .setUserId("Unit Test")
-                        .setSessionId(session.getId())
-                        .setDateTime(Instant.now());
-                String token = OIDCJWTGenerator.getValidJwt();
-                String response = serDes.serializeAsString(new TransactionCompletedDTO(completed, token));
-                session.getAsyncRemote().sendText(response);
+                sendTransactionCompleted(session);
             }
             if (message instanceof AskGradingDTO askGradingDTO) {
-                GradingCompleted gradingCompleted = new GradingCompleted()
-                        .setGradingCriteria(askGradingDTO.getBusinessObject()
-                                .getCriteria().stream()
-                                .map(description -> new GradingCriterion()
-                                        .setDescription(description)
-                                        .setCriterionResult(CriterionResult.PASSED))
-                                .toList())
-                        .setUserId("Unit Test")
-                        .setSessionId(session.getId())
-                        .setResult(GradingResult.PASSED)
-                        .setDateTime(Instant.now());
-                String token = OIDCJWTGenerator.getValidJwt();
-                String response = serDes.serializeAsString(new GradingCompletedDTO(gradingCompleted, token));
-                session.getAsyncRemote().sendText(response);
+                sendGradingCompleted(session, askGradingDTO.getBusinessObject());
             }
         } catch (DeserializationException _) {
             // Do nothing
@@ -99,6 +82,45 @@ public class TestWebSocketClient {
     public void onError(Session session, Throwable error) {
         if (session != null) {
             errorFuture(session.getId()).complete(error.getMessage());
+        }
+    }
+
+    private void sendTransactionCompleted(Session session) {
+        TransactionCompleted completed = new TransactionCompleted()
+                .setUserId("Unit Test")
+                .setSessionId(session.getId())
+                .setDateTime(Instant.now());
+        String token = OIDCJWTGenerator.getValidJwt();
+        String response = serDes.serializeAsString(new TransactionCompletedDTO(completed, token));
+        session.getAsyncRemote().sendText(response);
+    }
+
+    private void sendGradingCompleted(Session session, AskGrading askGrading) {
+        GradingCompleted gradingCompleted = new GradingCompleted()
+                .setGradingCriteria(askGrading.getCriteria().stream()
+                        .map(description -> new GradingCriterion()
+                                .setDescription(description)
+                                .setCriterionResult(CriterionResult.PASSED))
+                        .toList())
+                .setUserId("Unit Test")
+                .setSessionId(session.getId())
+                .setResult(GradingResult.PASSED)
+                .setDateTime(Instant.now());
+        String token = OIDCJWTGenerator.getValidJwt();
+        String response = serDes.serializeAsString(new GradingCompletedDTO(gradingCompleted, token));
+        session.getAsyncRemote().sendText(response);
+    }
+
+    public String getMaestroSessionId(String sessionId) {
+        try {
+            return maestroSessionFuture(sessionId).get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+        } catch (TimeoutException e) {
+            throw new TimeoutRuntimeException(e);
+        } catch (ExecutionException e) {
+            throw new ExecutionRuntimeException(e);
+        } catch (InterruptedException _) {
+            Thread.currentThread().interrupt();
+            return null;
         }
     }
 
@@ -129,8 +151,13 @@ public class TestWebSocketClient {
     }
 
     public static void clear(String sessionId) {
+        MAESTRO_SESSION_IDS.remove(sessionId);
         EXECUTIONS.remove(sessionId);
         ERRORS.remove(sessionId);
+    }
+
+    private static CompletableFuture<String> maestroSessionFuture(String sessionId) {
+        return MAESTRO_SESSION_IDS.computeIfAbsent(sessionId, ignored -> new CompletableFuture<>());
     }
 
     private static CompletableFuture<ExecutionFinished> executionFuture(String sessionId) {

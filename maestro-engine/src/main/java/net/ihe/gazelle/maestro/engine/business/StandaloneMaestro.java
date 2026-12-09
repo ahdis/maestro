@@ -18,6 +18,7 @@ package net.ihe.gazelle.maestro.engine.business;
 
 import net.ihe.gazelle.maestro.api.business.Maestro;
 import net.ihe.gazelle.maestro.api.business.MaestroObserver;
+import net.ihe.gazelle.maestro.api.business.message.AbortExecution;
 import net.ihe.gazelle.maestro.api.business.message.StartTestRun;
 import net.ihe.gazelle.maestro.api.business.message.StartTestSuiteRun;
 
@@ -53,5 +54,10 @@ public class StandaloneMaestro implements Maestro {
       }
       maestroFacade.executeTest(startTestRun, observer);
    }
+
+    @Override
+    public void abortExecution(AbortExecution abortExecution) {
+        maestroFacade.abortExecution(abortExecution);
+    }
 
 }

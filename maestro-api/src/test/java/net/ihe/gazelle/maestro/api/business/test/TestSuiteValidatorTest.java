@@ -90,7 +90,7 @@ class TestSuiteValidatorTest {
       assertFalse(result.isValid(), result::toString);
       assertThat(
             result.toString(),
-            containsString("supportedInputs[0] ID must be set and not empty => invalid")
+            containsString("TestSuite.supportedInputs[0].id ID must be set and not empty - Actual values : {id=null} -  => invalid")
       );
    }
 
