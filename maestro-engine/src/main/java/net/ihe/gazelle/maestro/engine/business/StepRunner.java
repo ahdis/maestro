@@ -32,6 +32,7 @@ import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
@@ -40,7 +41,7 @@ import java.util.concurrent.TimeoutException;
  */
 public class StepRunner {
 
-    private static final Logger logger = LoggerFactory.getLogger(StepRunner.class);
+    private static final Logger LOG = LoggerFactory.getLogger(StepRunner.class);
 
     private final StepExecutorProvider stepExecutorProvider;
     private final StepRunEventProducer stepRunEventProducer;
@@ -82,16 +83,18 @@ public class StepRunner {
                     new StepRunFinished(startStepRun.getSessionId(), startStepRun.getTestId(), stepRun.getName(),
                             stepRun, report)
             );
+        } catch (CancellationException _) {
+            LOG.atDebug().log("Step {} execution cancelled", startStepRun.getStepRun().getName());
         } catch (UnknownStepException | MissingPropertyException | ClassCastException e) {
             // User error, due to bad test definition
-            logger.atDebug().setCause(e).log("Unable to run step");
+            LOG.atDebug().setCause(e).log("Unable to run step");
             stepRunEventProducer.notify(
                     new StepRunFinished(startStepRun.getSessionId(), startStepRun.getTestId(), stepRun.getName(),
                             stepRun, buildErrorReport(stepRun, e))
             );
         } catch (Exception e) {
             // Unexpected error
-            logger.error("Unexpected error while running step: sessionId={}, testId={}, stepIndex={}, elapsedMs={}",
+            LOG.error("Unexpected error while running step: sessionId={}, testId={}, stepIndex={}, elapsedMs={}",
                     startStepRun.getSessionId(), startStepRun.getTestId(), startStepRun.getStepIndex(),
                     TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started), e);
             stepRunEventProducer.notify(
