@@ -121,7 +121,7 @@ public class ItbReportingEnrichmentService {
       try {
          factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
          factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
-      } catch (IllegalArgumentException ignored) {
+      } catch (IllegalArgumentException _) {
          // Some XML parsers may not support these attributes; ignore if unsupported
       }
    }

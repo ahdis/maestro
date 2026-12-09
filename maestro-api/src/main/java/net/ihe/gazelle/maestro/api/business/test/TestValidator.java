@@ -63,6 +63,7 @@ public class TestValidator extends AbstractValidator<Test> {
     @Override
     @SuppressWarnings("unchecked")
     protected void addRulesAndMembers(ValidatorBuilder<? extends Test> validatorBuilder) {
+        String steps = "steps";
         validatorBuilder
                 .addRule(Test::isIdDefined,"ID must be set",
                         actualValueSupplier("id", Test::getId))
@@ -71,9 +72,9 @@ public class TestValidator extends AbstractValidator<Test> {
                 .addRule(Test::isGradingMethodDefined, "The grading method must be defined",
                         actualValueSupplier("gradingMethod", Test::getGradingMethod))
                 .addRule(Test::atLeastOneStep, "Test must contain at least one step",
-                        actualValueSupplier("steps", test -> test.getSteps().size()))
+                        actualValueSupplier(steps, test -> test.getSteps().size()))
                 .addRule(Test::areStepsUnique, "Steps must be unique",
-                        actualValueSupplier("steps", this::getDuplicateStepNames))
+                        actualValueSupplier(steps, this::getDuplicateStepNames))
                 .addRule(Test::areOutputAliasesUnique,
                         "Output aliases must be unique and must not reuse a supported input ID",
                         actualValueSupplier("steps.outputMappings", this::getDuplicateOutputAliases))
@@ -86,7 +87,7 @@ public class TestValidator extends AbstractValidator<Test> {
                 .addRule(Test::referencePropertiesShallPointExistingInput,
                         "Every reference property in the configured steps must point to an existing supported input",
                         actualValueSupplier("steps.properties", this::getInvalidReferences))
-                .addMember("steps", Test::getSteps, stepValidator::getAssembledValidatorBuilder)
+                .addMember(steps, Test::getSteps, stepValidator::getAssembledValidatorBuilder)
                 .addMember("supportedInputs", Test::getSupportedInputs,
                         SupportedInputValidators.getAssembledSuppliers(supportedInputValidators)
                 );

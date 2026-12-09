@@ -61,7 +61,7 @@ public class GazelleSimulationServiceHandlerFactory implements HandlerFactory {
                             SimulationCallbackFactory.getSimulationSessionDAO()
                     )
             );
-        } catch (NoSuchElementException e) {
+        } catch (NoSuchElementException _) {
             throw new IllegalArgumentException("Service " + providedInterface.getInterfaceName() + " has no bindings");
         }
     }

@@ -90,7 +90,7 @@ public class HandlerProviderSPI implements HandlerProvider {
                             .anyMatch(consumedInterface -> providedInterface.getInterfaceName() != null &&
                                     providedInterface.getInterfaceName().equals(consumedInterface.getInterfaceName()))
                     ).collect(GzlCollectors.toSingleton());
-        } catch (NoSuchElementException e) {
+        } catch (NoSuchElementException _) {
             return null;
         }
     }

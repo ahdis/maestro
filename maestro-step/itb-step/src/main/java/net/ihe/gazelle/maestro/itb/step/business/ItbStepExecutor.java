@@ -97,7 +97,7 @@ public class ItbStepExecutor implements StepExecutor {
          return futureReport
                .thenApply(itbReporting -> mapToStepRunReport(reportBuilder, itbReporting))
                .get(stepRun.getTimeout(), TimeUnit.MILLISECONDS);
-      } catch (TimeoutException e) {
+      } catch (TimeoutException _) {
          LOG.error("ITB timed out after {} ms", timeout);
          throw new TimeoutRuntimeException("ITB timed out after " + timeout + " ms");
       } catch (InterruptedException e) {
