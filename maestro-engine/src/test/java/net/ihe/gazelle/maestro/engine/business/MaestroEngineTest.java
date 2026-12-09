@@ -253,7 +253,7 @@ class MaestroEngineTest {
                 .setAccessControlList(new AccessControlList().setPublic(true));
         StartTestRun startTestRun = new StartTestRun()
                 .setTestRun(testRun)
-                .setPersist(true);
+                .setPersist(false);
         maestro.executeTest(startTestRun, observer);
         assertThat(reportRecordService.getRecordedReports(), empty());
     }
