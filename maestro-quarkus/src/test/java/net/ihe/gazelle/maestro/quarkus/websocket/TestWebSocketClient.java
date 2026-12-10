@@ -32,6 +32,7 @@ import net.ihe.gazelle.security.mocks.OIDCJWTGenerator;
 
 import java.time.Instant;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.*;
 
 @ClientEndpoint
@@ -43,14 +44,15 @@ public class TestWebSocketClient {
     private final TextSerDes serDes = new JacksonSerDes();
     private static final Map<String, CompletableFuture<String>> MAESTRO_SESSION_IDS = new ConcurrentHashMap<>();
     private static final Map<String, CompletableFuture<ExecutionFinished>> EXECUTIONS = new ConcurrentHashMap<>();
-    private static final Map<String, CompletableFuture<Void>> INTERACTIONS = new ConcurrentHashMap<>();
+    private static final Map<String, CompletableFuture<Void>> TRANSACTION_REQUESTS = new ConcurrentHashMap<>();
+    private static final Set<String> HELD_TRANSACTION_RESPONSES = ConcurrentHashMap.newKeySet();
     private static final Map<String, CompletableFuture<String>> ERRORS = new ConcurrentHashMap<>();
 
     @OnOpen
     public void onOpen(Session session) {
         MAESTRO_SESSION_IDS.put(session.getId(), new CompletableFuture<>());
         EXECUTIONS.put(session.getId(), new CompletableFuture<>());
-        INTERACTIONS.put(session.getId(), new CompletableFuture<>());
+        TRANSACTION_REQUESTS.put(session.getId(), new CompletableFuture<>());
         ERRORS.put(session.getId(), new CompletableFuture<>());
     }
 
@@ -61,14 +63,15 @@ public class TestWebSocketClient {
             if (message instanceof TestRunStartedDTO started) {
                 maestroSessionFuture(session.getId()).complete(started.getMaestroSessionId());
             }
-            if (message instanceof InteractWithUserDTO) {
-                interactionFuture(session.getId()).complete(null);
-            }
             if (message instanceof ExecutionFinishedDTO executionFinishedDTO) {
                 executionFuture(session.getId()).complete(executionFinishedDTO.getBusinessObject());
             }
             if (message instanceof AskTransactionDTO) {
-                sendTransactionCompleted(session);
+                if (HELD_TRANSACTION_RESPONSES.contains(session.getId())) {
+                    transactionRequestFuture(session.getId()).complete(null);
+                } else {
+                    sendTransactionCompleted(session);
+                }
             }
             if (message instanceof AskGradingDTO askGradingDTO) {
                 sendGradingCompleted(session, askGradingDTO.getBusinessObject());
@@ -90,7 +93,7 @@ public class TestWebSocketClient {
         }
     }
 
-    private void sendTransactionCompleted(Session session) {
+    void sendTransactionCompleted(Session session) {
         TransactionCompleted completed = new TransactionCompleted()
                 .setUserId("Unit Test")
                 .setSessionId(session.getId())
@@ -116,6 +119,22 @@ public class TestWebSocketClient {
         session.getAsyncRemote().sendText(response);
     }
 
+    public void holdTransactionResponses(String sessionId) {
+        HELD_TRANSACTION_RESPONSES.add(sessionId);
+    }
+
+    public void awaitTransactionRequest(String sessionId) {
+        try {
+            transactionRequestFuture(sessionId).get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+        } catch (TimeoutException e) {
+            throw new TimeoutRuntimeException(e);
+        } catch (ExecutionException e) {
+            throw new ExecutionRuntimeException(e);
+        } catch (InterruptedException _) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
     public String getMaestroSessionId(String sessionId) {
         try {
             return maestroSessionFuture(sessionId).get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
@@ -126,18 +145,6 @@ public class TestWebSocketClient {
         } catch (InterruptedException _) {
             Thread.currentThread().interrupt();
             return null;
-        }
-    }
-
-    public void awaitInteraction(String sessionId) {
-        try {
-            interactionFuture(sessionId).get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
-        } catch (TimeoutException e) {
-            throw new TimeoutRuntimeException(e);
-        } catch (ExecutionException e) {
-            throw new ExecutionRuntimeException(e);
-        } catch (InterruptedException _) {
-            Thread.currentThread().interrupt();
         }
     }
 
@@ -170,7 +177,8 @@ public class TestWebSocketClient {
     public static void clear(String sessionId) {
         MAESTRO_SESSION_IDS.remove(sessionId);
         EXECUTIONS.remove(sessionId);
-        INTERACTIONS.remove(sessionId);
+        TRANSACTION_REQUESTS.remove(sessionId);
+        HELD_TRANSACTION_RESPONSES.remove(sessionId);
         ERRORS.remove(sessionId);
     }
 
@@ -178,8 +186,8 @@ public class TestWebSocketClient {
         return MAESTRO_SESSION_IDS.computeIfAbsent(sessionId, ignored -> new CompletableFuture<>());
     }
 
-    private static CompletableFuture<Void> interactionFuture(String sessionId) {
-        return INTERACTIONS.computeIfAbsent(sessionId, ignored -> new CompletableFuture<>());
+    private static CompletableFuture<Void> transactionRequestFuture(String sessionId) {
+        return TRANSACTION_REQUESTS.computeIfAbsent(sessionId, ignored -> new CompletableFuture<>());
     }
 
     private static CompletableFuture<ExecutionFinished> executionFuture(String sessionId) {

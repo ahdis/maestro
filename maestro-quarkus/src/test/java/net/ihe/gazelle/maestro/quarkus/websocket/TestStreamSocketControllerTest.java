@@ -30,7 +30,6 @@ import net.ihe.gazelle.maestro.api.business.message.StartTestSuiteRun;
 import net.ihe.gazelle.maestro.api.business.testreport.Result;
 import net.ihe.gazelle.maestro.api.business.testreport.StepResult;
 import net.ihe.gazelle.maestro.api.business.testreport.TestReport;
-import net.ihe.gazelle.maestro.api.business.testrun.TestRun;
 import net.ihe.gazelle.maestro.api.technical.dto.message.*;
 import net.ihe.gazelle.maestro.quarkus.utils.ObjectFactory;
 import net.ihe.gazelle.modelmarshaller.technical.jackson.JacksonSerDes;
@@ -127,26 +126,25 @@ class TestStreamSocketControllerTest {
         try (Session session = ContainerProvider
                 .getWebSocketContainer()
                 .connectToServer(client, uri)) {
-            TestRun testRun = ObjectFactory.createTestRun();
-            testRun.getTest().getSteps().getFirst()
-                    .setName("skip");
             StartTestRun startTestRun = new StartTestRun()
-                    .setTestRun(testRun);
+                    .setTestRun(ObjectFactory.createTestRun());
             String token = OIDCJWTGenerator.getValidJwt();
             StartTestRunDTO message = new StartTestRunDTO(startTestRun, token);
             message.setPersist(false);
+            client.holdTransactionResponses(session.getId());
             session.getAsyncRemote().sendText(serDes.serializeAsString(message));
 
             String maestroSessionId = client.getMaestroSessionId(session.getId());
+            client.awaitTransactionRequest(session.getId());
             SkipTestStep skip = new SkipTestStep()
                     .setSessionId(maestroSessionId)
                     .setTestId("test-1")
-                    .setStepName("step");
+                    .setStepName("transaction");
             session.getAsyncRemote().sendText(serDes.serializeAsString(new SkipTestStepDTO(skip, token)));
 
             TestReport report = client.getTestReport(session.getId());
             assertEquals(StepResult.SKIPPED, report.getTestRunReports().getFirst()
-                    .getStepRunReports().getFirst().getResult());
+                    .getStepRunReports().get(1).getResult());
             TestWebSocketClient.clear(session.getId());
         }
     }
