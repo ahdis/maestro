@@ -16,6 +16,7 @@
 
 package net.ihe.gazelle.maestro.quarkus.websocket;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.websocket.RemoteEndpoint;
 import jakarta.websocket.Session;
@@ -47,12 +48,12 @@ class LiveOutputNotificationTest {
         when(session.getRequestParameterMap())
                 .thenReturn(optedIn ? Map.of("liveOutputs", List.of("true")) : Map.of());
         WebSocketSessionService sessions = mock(WebSocketSessionService.class);
-        var controller = new TestStreamSocketController(null, null, null, null, sessions, null);
+        TestStreamSocketController controller = new TestStreamSocketController(null, null, null, null, sessions, null);
         controller.liveOutputsEnabled = enabled;
         controller.onOpen(session);
-        var caller = ArgumentCaptor.forClass(WebSocketSession.class);
+        ArgumentCaptor<WebSocketSession> caller = ArgumentCaptor.forClass(WebSocketSession.class);
         verify(sessions).addSession(eq("socket"), caller.capture());
-        var report =
+        StepRunReport report =
                 new StepRunReport()
                         .setStepName("Validate")
                         .addOutput(
@@ -73,17 +74,19 @@ class LiveOutputNotificationTest {
         Session session = mock(Session.class);
         RemoteEndpoint.Async remote = mock(RemoteEndpoint.Async.class);
         when(session.getAsyncRemote()).thenReturn(remote);
-        var output =
+        ByteArrayItemProperty output =
                 new ByteArrayItemProperty("VALIDATION_REPORT", null)
                         .setReference("/items/report-1")
                         .setItemType("VALIDATION_REPORT");
-        var report = new StepRunReport().setStepName("Validate").addOutput(output);
+        StepRunReport report = new StepRunReport()
+                .setStepName("Validate")
+                .addOutput(output);
         new WebSocketSession(session, true)
                 .onOutputsRecorded(
                         new StepRunFinished("session", "test", "Validate", null, report));
         ArgumentCaptor<String> json = ArgumentCaptor.forClass(String.class);
         verify(remote).sendText(json.capture());
-        var payload = new ObjectMapper().readTree(json.getValue());
+        JsonNode payload = new ObjectMapper().readTree(json.getValue());
         assertEquals("STEP_OUTPUTS_AVAILABLE", payload.path("type").asText());
         assertEquals("Validate", payload.path("stepName").asText());
         assertEquals("/items/report-1", payload.path("outputs").get(0).path("reference").asText());

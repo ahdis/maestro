@@ -111,7 +111,7 @@ class TransactionStepOutputDissectorTest {
 
     @Test
     void serviceLoaderDiscoversInteractionDissector() {
-        var factories = ServiceLoader.load(StepOutputPlanDissectorFactory.class);
+        ServiceLoader<StepOutputPlanDissectorFactory> factories = ServiceLoader.load(StepOutputPlanDissectorFactory.class);
         assertTrue(factories.stream().map(ServiceLoader.Provider::get)
                 .anyMatch(factory -> factory.supports(new StepRunReport().setType(TransactionStepDefinition.TYPE))));
     }

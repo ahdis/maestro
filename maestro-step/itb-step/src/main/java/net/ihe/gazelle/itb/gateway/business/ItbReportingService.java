@@ -20,6 +20,7 @@ import jakarta.inject.Inject;
 import net.ihe.gazelle.itb.gateway.business.reporting.ItbReporting;
 
 import java.util.NoSuchElementException;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Receives ITB callbacks, enriches them with logs/PDF, and completes waiting session futures.
@@ -49,7 +50,7 @@ public class ItbReportingService {
     */
    public void receiveReporting(ItbReporting itbReporting) {
       String sessionID = itbReporting.getTestSession().getTestSessionIdentifier();
-      var future = sessionStore.get(sessionID);
+      CompletableFuture<ItbReporting> future = sessionStore.get(sessionID);
       if (future != null) {
          future.complete(enrichmentService.enrich(itbReporting));
          sessionStore.remove(sessionID);

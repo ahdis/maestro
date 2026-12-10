@@ -92,7 +92,7 @@ final class DatahouseExecutionRecordingSession implements ExecutionRecordingSess
             ItemPlan<List<Property>> plan = service.buildEvidencePlan(evidence);
             // An attachment becomes readable only once an accessible item owns its reference.
             String ownerId = writer.writeItemPlan(plan, acl.get());
-            var recordedEvidence = (ByteArrayItemProperty) plan.itemObject().getFirst().copy();
+            ByteArrayItemProperty recordedEvidence = (ByteArrayItemProperty) plan.itemObject().getFirst().copy();
             recordedEvidence.setReference("/items/" + ownerId + recordedEvidence.getReference());
             return recordedEvidence;
         } catch (RuntimeException error) {

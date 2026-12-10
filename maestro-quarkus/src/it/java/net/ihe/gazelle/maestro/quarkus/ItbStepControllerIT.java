@@ -25,6 +25,7 @@ import net.ihe.gazelle.itb.gateway.integration.ItbWireMockStubs;
 import net.ihe.gazelle.maestro.api.business.property.Property;
 import net.ihe.gazelle.maestro.api.business.testreport.Result;
 import net.ihe.gazelle.maestro.api.business.testreport.StepResult;
+import net.ihe.gazelle.maestro.api.business.testreport.StepRunReport;
 import net.ihe.gazelle.maestro.api.business.testreport.TestReport;
 import net.ihe.gazelle.maestro.api.technical.dto.report.TestReportDTO;
 import net.ihe.gazelle.security.mocks.KeycloakMockResource;
@@ -100,7 +101,7 @@ class ItbStepControllerIT {
         TestReport report = response.as(TestReportDTO.class).getBusinessObject();
         assertEquals(Result.PASSED, report.getResult());
 
-        var stepReport = report.getTestRunReports().getFirst().getStepRunReports().getFirst();
+        StepRunReport stepReport = report.getTestRunReports().getFirst().getStepRunReports().getFirst();
         assertEquals(StepResult.PASSED, stepReport.getResult());
         List<String> outputNames = stepReport.getOutputs().stream().map(Property::getName).toList();
         assertTrue(outputNames.contains("xmlReport"));
@@ -144,7 +145,7 @@ class ItbStepControllerIT {
 
         TestReport report = WireMockSingleton.awaitTestReport();
         assertEquals(Result.PASSED, report.getResult());
-        var stepReport = report.getTestRunReports().getFirst().getStepRunReports().getFirst();
+        StepRunReport stepReport = report.getTestRunReports().getFirst().getStepRunReports().getFirst();
         assertEquals(StepResult.PASSED, stepReport.getResult());
         List<String> outputNames = stepReport.getOutputs().stream().map(Property::getName).toList();
         assertTrue(outputNames.contains("xmlReport"));

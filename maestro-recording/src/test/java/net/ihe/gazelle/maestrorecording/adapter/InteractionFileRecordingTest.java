@@ -16,6 +16,7 @@
 
 package net.ihe.gazelle.maestrorecording.adapter;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kereval.gazelle.datahouse.api.business.record.Item;
 import net.ihe.gazelle.maestro.api.business.message.StepRunFinished;
@@ -27,6 +28,8 @@ import net.ihe.gazelle.maestro.api.business.test.Step;
 import net.ihe.gazelle.maestro.api.business.testreport.StepRunReport;
 import net.ihe.gazelle.maestro.api.business.testreport.TestReport;
 import net.ihe.gazelle.maestro.api.business.testreport.TestRunReport;
+import net.ihe.gazelle.maestro.engine.business.ExecutionRecordingResult;
+import net.ihe.gazelle.maestro.engine.business.ExecutionRecordingSession;
 import net.ihe.gazelle.maestro.engine.business.TestReportRecordingException;
 import net.ihe.gazelle.maestro.userinteraction.step.technical.record.UserInteractionStepOutputDissector;
 import net.ihe.gazelle.maestro.validation.step.business.ValidationStepDefinition;
@@ -51,11 +54,11 @@ class InteractionFileRecordingTest {
 
     @Test
     void eachValidationIsLinkedToTheProducerOfItsAlias() throws Exception {
-        var first = interaction("first.xml", (byte) 1).setStepName("First interaction");
-        var firstValidation = validation("firstDocument").setStepName("First validation");
-        var second = interaction("second.xml", (byte) 2).setStepName("Second interaction");
-        var secondValidation = validation("secondDocument").setStepName("Second validation");
-        var client = new RecordItemClientMock();
+        StepRunReport first = interaction("first.xml", (byte) 1).setStepName("First interaction");
+        StepRunReport firstValidation = validation("firstDocument").setStepName("First validation");
+        StepRunReport second = interaction("second.xml", (byte) 2).setStepName("Second interaction");
+        StepRunReport secondValidation = validation("secondDocument").setStepName("Second validation");
+        RecordItemClientMock client = new RecordItemClientMock();
         recorder(client)
                 .recordTestReport(
                         report(List.of(first, firstValidation, second, secondValidation)),
@@ -71,7 +74,7 @@ class InteractionFileRecordingTest {
                                         Map.of("document", "secondDocument"),
                                         Map.of())));
 
-        var validations =
+        List<Item> validations =
                 client.recordedItems.stream()
                         .map(Item.class::cast)
                         .filter(item -> ValidationStepDefinition.REPORT.equals(item.getType()))
@@ -95,12 +98,12 @@ class InteractionFileRecordingTest {
 
     @Test
     void reversedReportsStillLinkEachValidationToTheRightFile() throws Exception {
-        var first = interaction("first.xml", (byte) 1).setStepName("First interaction");
-        var firstValidation = validation("firstDocument").setStepName("First validation");
-        var second = interaction("second.xml", (byte) 2).setStepName("Second interaction");
-        var secondValidation = validation("secondDocument").setStepName("Second validation");
-        var client = new RecordItemClientMock();
-        var definitions =
+        StepRunReport first = interaction("first.xml", (byte) 1).setStepName("First interaction");
+        StepRunReport firstValidation = validation("firstDocument").setStepName("First validation");
+        StepRunReport second = interaction("second.xml", (byte) 2).setStepName("Second interaction");
+        StepRunReport secondValidation = validation("secondDocument").setStepName("Second validation");
+        RecordItemClientMock client = new RecordItemClientMock();
+        List<net.ihe.gazelle.maestro.api.business.test.Test> definitions =
                 definitions(
                         List.of(
                                 "First interaction",
@@ -116,7 +119,7 @@ class InteractionFileRecordingTest {
                 .recordTestReport(
                         report(List.of(secondValidation, second, firstValidation, first)),
                         definitions);
-        var validations = validationItems(client);
+        List<Item> validations = validationItems(client);
         assertEquals(2, validations.size());
         assertValidationAttachment(validations.get(0), "att-1");
         assertValidationAttachment(validations.get(1), "att-2");
@@ -124,18 +127,18 @@ class InteractionFileRecordingTest {
 
     @Test
     void unknownStepNameDoesNotReceiveAliasesFromItsPosition() throws Exception {
-        var producer = interaction("unknown.xml", (byte) 1).setStepName("Unknown interaction");
-        var consumer = validation("sharedDocument");
-        var client = new RecordItemClientMock();
+        StepRunReport producer = interaction("unknown.xml", (byte) 1).setStepName("Unknown interaction");
+        StepRunReport consumer = validation("sharedDocument");
+        RecordItemClientMock client = new RecordItemClientMock();
         recorder(client)
                 .recordTestReport(
                         report(List.of(producer, consumer)),
                         definitions(
                                 List.of("Expected interaction", "Validation"),
                                 List.of(Map.of("document", "sharedDocument"), Map.of())));
-        var validationItem = validationItems(client).getFirst();
+        Item validationItem = validationItems(client).getFirst();
         assertTrue(validationItem.getReferences().isEmpty());
-        var attachmentId =
+        JsonNode attachmentId =
                 objectMapper
                         .readTree(validationItem.getContent())
                         .path("inputs")
@@ -146,15 +149,15 @@ class InteractionFileRecordingTest {
 
     @Test
     void nullTestIdsDoNotMatchEachOther() throws Exception {
-        var producer = interaction("unknown.xml", (byte) 1);
-        var report = report(List.of(producer, validation("sharedDocument")));
+        StepRunReport producer = interaction("unknown.xml", (byte) 1);
+        TestReport report = report(List.of(producer, validation("sharedDocument")));
         report.getTestRunReports().getFirst().getTest().setId(null);
-        var definitions =
+        List<net.ihe.gazelle.maestro.api.business.test.Test> definitions =
                 definitions(
                         List.of("Interaction", "Validation"),
                         List.of(Map.of("document", "sharedDocument"), Map.of()));
         definitions.getFirst().setId(null);
-        var client = new RecordItemClientMock();
+        RecordItemClientMock client = new RecordItemClientMock();
         recorder(client).recordTestReport(report, definitions);
         assertTrue(validationItems(client).getFirst().getReferences().isEmpty());
     }
@@ -347,19 +350,19 @@ class InteractionFileRecordingTest {
 
     @Test
     void incrementalRecordingKeepsRawValuesReusesWritesAndPreservesLateEvidence() throws Exception {
-        var client = new RecordItemClientMock();
-        var producer = interaction("first.xml", (byte) 1).setStepName("First interaction");
-        var consumer = validation("documentAlias").setStepName("First validation");
-        var definitions =
+        RecordItemClientMock client = new RecordItemClientMock();
+        StepRunReport producer = interaction("first.xml", (byte) 1).setStepName("First interaction");
+        StepRunReport consumer = validation("documentAlias").setStepName("First validation");
+        List<net.ihe.gazelle.maestro.api.business.test.Test> definitions =
                 definitions(
                         List.of("First interaction", "First validation"),
                         List.of(Map.of("document", "documentAlias"), Map.of()));
-        var finalReport = report(List.of(producer, consumer));
-        var session =
+        TestReport finalReport = report(List.of(producer, consumer));
+        ExecutionRecordingSession session =
                 recorder(client)
                         .openSession(definitions, finalReport::getAccessControlList, List::of);
-        var first = new StepRunFinished("session", "test", producer.getStepName(), null, producer);
-        var published = session.recordStep(first);
+        StepRunFinished first = new StepRunFinished("session", "test", producer.getStepName(), null, producer);
+        StepRunFinished published = session.recordStep(first);
         assertNotNull(published);
         assertNotNull(producer.getOutputs().getFirst().getValue());
         assertNull(published.getStepRunReport().getOutputs().getFirst().getValue());
@@ -372,7 +375,7 @@ class InteractionFileRecordingTest {
         session.finish(finalReport);
         assertEquals(1, validationItems(client).size());
         assertEquals(1, client.uploadedAttachmentsBatches.size());
-        var root = (Item) client.recordedItems.getLast();
+        Item root = (Item) client.recordedItems.getLast();
         assertTrue(root.getContent().contains("evidence"));
         assertNotNull(consumer.getOutput(ValidationStepDefinition.REPORT).getValue());
         assertNull(session.recordStep(first));
@@ -381,21 +384,21 @@ class InteractionFileRecordingTest {
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
     void failedIncrementalWriteDoesNotRetryAnUncertainOutcome(boolean acceptedBeforeFailure) {
-        var client = new RecordItemClientMock();
+        RecordItemClientMock client = new RecordItemClientMock();
         client.loseUploadAcknowledgement = acceptedBeforeFailure;
         client.uploadFailure =
                 acceptedBeforeFailure
                         ? null
                         : new IllegalStateException("Upload outcome uncertain");
-        var producer = interaction("first.xml", (byte) 1).setStepName("First interaction");
-        var finalReport = report(List.of(producer));
-        var session =
+        StepRunReport producer = interaction("first.xml", (byte) 1).setStepName("First interaction");
+        TestReport finalReport = report(List.of(producer));
+        ExecutionRecordingSession session =
                 recorder(client)
                         .openSession(
                                 definitions(List.of("First interaction"), List.of(Map.of())),
                                 finalReport::getAccessControlList,
                                 List::of);
-        var stepRunFinished =
+        StepRunFinished stepRunFinished =
                 new StepRunFinished("session", "test", producer.getStepName(), null, producer);
         assertThrows(IllegalStateException.class, () -> session.recordStep(stepRunFinished));
         assertNull(
@@ -419,10 +422,10 @@ class InteractionFileRecordingTest {
 
     @Test
     void finalizationReconcilesStepsBeforeTheirObserverCallbacksArrive() {
-        var client = new RecordItemClientMock();
-        var producer = interaction("first.xml", (byte) 1).setStepName("First interaction");
-        var finalReport = report(List.of(producer));
-        var session =
+        RecordItemClientMock client = new RecordItemClientMock();
+        StepRunReport producer = interaction("first.xml", (byte) 1).setStepName("First interaction");
+        TestReport finalReport = report(List.of(producer));
+        ExecutionRecordingSession session =
                 recorder(client)
                         .openSession(
                                 definitions(List.of("First interaction"), List.of(Map.of())),
@@ -439,7 +442,7 @@ class InteractionFileRecordingTest {
 
     @Test
     void fullBackgroundQueueDefersOutputsToFinalRecordingWithoutLosingThem() throws Exception {
-        var client = new BlockingUploadRecordItemClient();
+        BlockingUploadRecordItemClient client = new BlockingUploadRecordItemClient();
         List<StepRunReport> steps =
                 IntStream.range(0, 70)
                         .mapToObj(
@@ -447,8 +450,8 @@ class InteractionFileRecordingTest {
                                         interaction("file-" + index + ".xml", (byte) index)
                                                 .setStepName("Interaction " + index))
                         .toList();
-        var finalReport = report(steps);
-        var session =
+        TestReport finalReport = report(steps);
+        ExecutionRecordingSession session =
                 recorder(client)
                         .openSession(
                                 definitions(
@@ -471,7 +474,7 @@ class InteractionFileRecordingTest {
         } finally {
             client.release.countDown();
         }
-        var result = session.finish(finalReport);
+        ExecutionRecordingResult result = session.finish(finalReport);
         assertNotNull(result.location());
         assertEquals(
                 70, client.uploadAttempts, "Queued and deferred outputs must each be stored once");

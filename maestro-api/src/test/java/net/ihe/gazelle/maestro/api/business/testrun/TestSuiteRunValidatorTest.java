@@ -46,7 +46,7 @@ class TestSuiteRunValidatorTest {
         TestSuiteRun testSuiteRun = buildValidTestSuiteRun()
                 .setTestSuite(null);
 
-        var result = validator.validate(testSuiteRun);
+        ObjectResult result = validator.validate(testSuiteRun);
         assertFailure(result, "Test Suite must be set => invalid");
     }
 
@@ -57,7 +57,7 @@ class TestSuiteRunValidatorTest {
                 new TestReference().setTestId("non-existing-test-id")
         ));
 
-        var result = validator.validate(testSuiteRun);
+        ObjectResult result = validator.validate(testSuiteRun);
         assertFailure(result,
                 "All Tests referenced in the Test Suite must be attached to the Test Suite Run => invalid");
     }
@@ -68,7 +68,7 @@ class TestSuiteRunValidatorTest {
         TestSuiteRun testSuiteRun = buildValidTestSuiteRun()
                 .setTestSuite(invalidTestSuite);
 
-        var result = validator.validate(testSuiteRun);
+        ObjectResult result = validator.validate(testSuiteRun);
         assertFailure(result, "testSuite Test Suite name must be set and not empty => invalid");
     }
 
@@ -78,7 +78,7 @@ class TestSuiteRunValidatorTest {
         TestSuiteRun testSuiteRun = buildValidTestSuiteRun()
                 .setTests(List.of(invalidTest));
 
-        var result = validator.validate(testSuiteRun);
+        ObjectResult result = validator.validate(testSuiteRun);
         assertFailure(result, "TestSuiteRun.tests[0].steps Test must contain at least one step - Actual values : {steps=0} -  => invalid");
     }
 
@@ -88,7 +88,7 @@ class TestSuiteRunValidatorTest {
         TestSuiteRun testSuiteRun = buildValidTestSuiteRun()
                 .setInputs(List.of(invalidInput));
 
-        var result = validator.validate(testSuiteRun);
+        ObjectResult result = validator.validate(testSuiteRun);
         assertFailure(result, "TestSuiteRun.inputs[0].name Name must be set and not empty - Actual values : {name=} -  => invalid");
     }
 
@@ -98,7 +98,7 @@ class TestSuiteRunValidatorTest {
         TestSuiteRun testSuiteRun = buildValidTestSuiteRun()
                 .setSystemsUnderTest(List.of(invalidSUT));
 
-        var result = validator.validate(testSuiteRun);
+        ObjectResult result = validator.validate(testSuiteRun);
         assertFailure(result, "systemUnderTest[0] systemIdentification must be set => invalid");
     }
 
@@ -108,7 +108,7 @@ class TestSuiteRunValidatorTest {
         TestSuiteRun testSuiteRun = buildValidTestSuiteRun()
                 .setAccessControlList(invalidACL);
 
-        var result = validator.validate(testSuiteRun);
+        ObjectResult result = validator.validate(testSuiteRun);
         assertFailure(result, "[SEC-004] Owner must be set if ACL is private => invalid");
     }
 
@@ -122,14 +122,14 @@ class TestSuiteRunValidatorTest {
 
     @org.junit.jupiter.api.Test
     void rejectsAliasShadowingAnActualSuiteInput() {
-        var run = buildValidTestSuiteRun();
+        TestSuiteRun run = buildValidTestSuiteRun();
         run.getTests().getFirst().getSteps().getFirst().addOutputMapping("result", "suite-input");
         assertFalse(validator.validate(run).isValid());
     }
 
     @org.junit.jupiter.api.Test
     void rejectsAliasShadowingAReferenceInput() {
-        var run = buildValidTestSuiteRun();
+        TestSuiteRun run = buildValidTestSuiteRun();
         run.getTestSuite().getTestReferences().getFirst()
                 .setProperties(List.of(new StringProperty("reference-input", "value")));
         run.getTests().getFirst().getSteps().getFirst().addOutputMapping("result", "reference-input");
@@ -138,9 +138,9 @@ class TestSuiteRunValidatorTest {
 
     @org.junit.jupiter.api.Test
     void permitsSameAliasInSeparateTests() {
-        var run = buildValidTestSuiteRun();
-        var first = run.getTests().getFirst();
-        var second = buildValidTest().setId("test-2");
+        TestSuiteRun run = buildValidTestSuiteRun();
+        Test first = run.getTests().getFirst();
+        Test second = buildValidTest().setId("test-2");
         first.getSteps().getFirst().addOutputMapping("result", "shared-alias");
         second.getSteps().getFirst().addOutputMapping("result", "shared-alias");
         run.setTests(List.of(first, second));

@@ -21,6 +21,7 @@ import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.TestProfile;
 import io.restassured.config.EncoderConfig;
 import io.restassured.http.ContentType;
+import io.restassured.specification.RequestSpecification;
 import jakarta.ws.rs.core.MediaType;
 import net.ihe.gazelle.security.mocks.KeycloakMockResource;
 import org.apache.http.HttpHeaders;
@@ -231,7 +232,7 @@ class TestModelValidationTest {
     }
 
     private static void assertValidationContains(String test, String expectedError, String contentType) {
-        var request = given()
+        RequestSpecification request = given()
                 .header(HttpHeaders.CONTENT_TYPE, contentType)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwt)
                 .body(test);

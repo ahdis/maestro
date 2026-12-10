@@ -26,9 +26,11 @@ import net.ihe.gazelle.maestro.api.business.test.GradingMethod;
 import net.ihe.gazelle.maestro.api.business.test.Step;
 import net.ihe.gazelle.maestro.api.business.testreport.StepRunReport;
 import net.ihe.gazelle.maestro.api.business.testrun.TestRun;
+import net.ihe.gazelle.maestro.engine.business.context.SessionStore;
 import net.ihe.gazelle.maestro.engine.business.context.TestRunSession;
 import net.ihe.gazelle.maestro.quarkus.dto.TestRunSessionDTO;
 import net.ihe.gazelle.modelmarshaller.technical.jackson.JacksonSerDes;
+import net.ihe.gazelle.modelmarshaller.technical.serialization.TextSerDes;
 import net.ihe.gazelle.security.business.acl.AccessControlList;
 import org.bson.Document;
 import org.bson.conversions.Bson;
@@ -44,14 +46,31 @@ import static org.mockito.Mockito.*;
 class SessionPersistenceTest {
 
     private TestRunSession session() {
-        var test = new net.ihe.gazelle.maestro.api.business.test.Test().setId("test")
-                .setName("Test").setGradingMethod(GradingMethod.AUTOMATED)
-                .setSteps(List.of(new Step().setName("first").setType("VALIDATION"),
-                        new Step().setName("second").setType("VALIDATION")));
-        return new TestRunSession(new TestRun().setTest(test).setAccessControlList(new AccessControlList().setPublic(false)).setInputs(List.of(new StringProperty("patient", "123"))))
-                .setTestSessionId("qualification").setStepCursor(0)
-                .setStepReports(List.of(new StepRunReport().setStepName("first").setType("VALIDATION")))
-                .setEvidences(List.of(new PutEvidence().setSessionId("execution").setRunId(0).setStepName("first").setContent(new StringProperty("note", "reviewed"))));
+        net.ihe.gazelle.maestro.api.business.test.Test test = new net.ihe.gazelle.maestro.api.business.test.Test()
+                .setId("test")
+                .setName("Test")
+                .setGradingMethod(GradingMethod.AUTOMATED)
+                .setSteps(List.of(
+                        new Step()
+                                .setName("first")
+                                .setType("VALIDATION"),
+                        new Step()
+                                .setName("second")
+                                .setType("VALIDATION")));
+        return new TestRunSession(new TestRun()
+                .setTest(test)
+                .setAccessControlList(new AccessControlList().setPublic(false))
+                .setInputs(List.of(new StringProperty("patient", "123"))))
+                .setTestSessionId("qualification")
+                .setStepCursor(0)
+                .setStepReports(List.of(new StepRunReport()
+                        .setStepName("first")
+                        .setType("VALIDATION")))
+                .setEvidences(List.of(new PutEvidence()
+                        .setSessionId("execution")
+                        .setRunId(0)
+                        .setStepName("first")
+                        .setContent(new StringProperty("note", "reviewed"))));
     }
 
     private void assertResumable(TestRunSession restored) {
@@ -68,11 +87,11 @@ class SessionPersistenceTest {
 
     @Test
     void sessionJsonAndEntityPreserveResumePositionContextAndEvidence() {
-        var serializer = new JacksonSerDes();
-        var original = session();
+        TextSerDes serializer = new JacksonSerDes();
+        TestRunSession original = session();
         String json = serializer.serializeAsString(new TestRunSessionDTO(original));
         assertResumable(serializer.deserialize(json, TestRunSessionDTO.class).getBusinessObject());
-        var entity = new TestRunSessionEntity("execution", Instant.now().plusSeconds(2), original);
+        TestRunSessionEntity entity = new TestRunSessionEntity("execution", Instant.now().plusSeconds(2), original);
         assertEquals("execution", entity.getSessionId());
         assertResumable(entity.toDomain());
         entity.setSessionId("copy").setSession(session());
@@ -84,16 +103,16 @@ class SessionPersistenceTest {
     @Test
     void relationalStoreCreatesUpdatesReadsAndDeletesSessions() {
         EntityManager manager = mock(EntityManager.class);
-        var store = new TestRunSessionDAO(manager);
-        var original = session();
+        SessionStore<TestRunSession> store = new TestRunSessionDAO(manager);
+        TestRunSession original = session();
         assertFalse(store.hasSession("execution"));
         assertNull(store.getSession("execution"));
         store.removeSession("execution");
         verify(manager, never()).remove(any());
         store.putSession("execution", original, Instant.now().plusMillis(1000));
-        var capture = ArgumentCaptor.forClass(TestRunSessionEntity.class);
+        ArgumentCaptor<TestRunSessionEntity> capture = ArgumentCaptor.forClass(TestRunSessionEntity.class);
         verify(manager).persist(capture.capture());
-        var entity = capture.getValue();
+        TestRunSessionEntity entity = capture.getValue();
         when(manager.find(TestRunSessionEntity.class, "execution")).thenReturn(entity);
         assertTrue(store.hasSession("execution"));
         assertResumable(store.getSession("execution"));
@@ -120,12 +139,12 @@ class SessionPersistenceTest {
         when(collection.find()).thenReturn(found);
         when(found.projection(any(Bson.class))).thenReturn(found);
         when(found.limit(1)).thenReturn(found);
-        var store = new MongoTestRunSessionStore(client, "maestro");
+        SessionStore<TestRunSession> store = new MongoTestRunSessionStore(client, "maestro");
         assertNull(store.getSession("missing"));
         assertFalse(store.hasSession("missing"));
         store.putSession("execution", session(), Instant.now().plusMillis(1000));
-        var document = ArgumentCaptor.forClass(Document.class);
-        var options = ArgumentCaptor.forClass(ReplaceOptions.class);
+        ArgumentCaptor<Document> document = ArgumentCaptor.forClass(Document.class);
+        ArgumentCaptor<ReplaceOptions> options = ArgumentCaptor.forClass(ReplaceOptions.class);
         verify(collection).replaceOne(any(Bson.class), document.capture(), options.capture());
         assertTrue(options.getValue().isUpsert());
         assertEquals("execution", document.getValue().getString("_id"));
@@ -144,7 +163,7 @@ class SessionPersistenceTest {
         assertThrows(NullPointerException.class, () -> store.getSession(null));
         assertThrows(NullPointerException.class, () -> store.hasSession(null));
         assertThrows(NullPointerException.class, () -> store.removeSession(null));
-        var validSession = session();
+        TestRunSession validSession = session();
         Instant now = Instant.now();
         assertThrows(NullPointerException.class, () -> store.putSession(null, validSession, now));
         assertThrows(NullPointerException.class, () -> store.putSession("id", null, now));

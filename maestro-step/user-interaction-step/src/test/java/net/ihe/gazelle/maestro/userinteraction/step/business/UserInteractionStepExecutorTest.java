@@ -48,16 +48,31 @@ class UserInteractionStepExecutorTest {
                         .setProperties(List.of(
                                 new StringProperty("interactionTitle", "Patient"),
                                 new StringProperty("message", "Enter values"),
-                                new SupportedInputsProperty("interactionInputs", fields))), List.of()));
+                                new SupportedInputsProperty("interactionInputs", fields))
+                        ),
+                List.of()
+        ));
     }
 
     @Test
     void exposesTypedOutputsAndPreservesIndependentInputs() {
-        var file = new ByteArrayProperty("document", new byte[]{1, 2}).setFileName("patient.xml").setMimeType("text/xml");
-        var report = execute(List.of(new SupportedTextInput().setId("patientId").setRequired(true),
-                        new SupportedBooleanInput().setId("consent").setRequired(true),
-                        new SupportedFileInput().setId("document"), new SupportedValueSetInput().setValueSetId("choices").setId("choice")),
-                new StringProperty("patientId", "123"), new BooleanProperty("consent", false), file,
+        ByteArrayProperty file = new ByteArrayProperty("document", new byte[]{1, 2})
+                .setFileName("patient.xml")
+                .setMimeType("text/xml");
+        StepRunReport report = execute(List.of(
+                        new SupportedTextInput()
+                                .setId("patientId")
+                                .setRequired(true),
+                        new SupportedBooleanInput()
+                                .setId("consent")
+                                .setRequired(true),
+                        new SupportedFileInput().setId("document"),
+                        new SupportedValueSetInput()
+                                .setValueSetId("choices")
+                                .setId("choice")
+                ),
+                new StringProperty("patientId", "123"),
+                new BooleanProperty("consent", false), file,
                 new StringProperty("choice", "A"));
         assertEquals(StepResult.DONE, report.getResult());
         assertEquals(4, report.getOutputs().size());
@@ -72,11 +87,17 @@ class UserInteractionStepExecutorTest {
 
     @Test
     void outputsResolveAsDownstreamReferences() {
-        var report = execute(List.of(new SupportedTextInput().setId("patientId"), new SupportedFileInput().setId("document")),
-                new StringProperty("patientId", "123"), new ByteArrayProperty("document", new byte[]{1, 2}));
+        StepRunReport report = execute(List.of(
+                        new SupportedTextInput().setId("patientId"),
+                        new SupportedFileInput().setId("document")
+                ),
+                new StringProperty("patientId", "123"),
+                new ByteArrayProperty("document", new byte[]{1, 2}));
         Map<String, String> mappings = Map.of("patientId", "selectedPatientId", "document", "documentToValidate");
-        var context = report.getOutputs().stream().map(output -> output.copy().setName(mappings.get(output.getName()))).toList();
-        var consumer = new StepRun(new Step().setProperties(List.of(
+        List<Property> context = report.getOutputs().stream().map(
+                output -> output.copy().setName(mappings.get(output.getName()))
+        ).toList();
+        StepRun consumer = new StepRun(new Step().setProperties(List.of(
                 new StringProperty("patientId", "${selectedPatientId}"),
                 new ByteArrayProperty("file", "${documentToValidate}"))), context);
         assertEquals("123", consumer.getPropertyValue("patientId"));
@@ -105,10 +126,20 @@ class UserInteractionStepExecutorTest {
 
     @Test
     void reusesDefinitionValidatorsBeforeCollectingAnswers() {
-        List<SupportedInput> missingLabel = List.of(new SupportedTextInput().setId("patientId"));
-        List<SupportedInput> emptyPossibleValue = List.of(new SupportedTextInput().setId("choice").setLabel("Choice")
-                .setPossibleValues(List.of("")));
-        List<SupportedInput> missingValueSetId = List.of(new SupportedValueSetInput().setId("choice").setLabel("Choice"));
+        List<SupportedInput> missingLabel = List.of(
+                new SupportedTextInput().setId("patientId")
+        );
+        List<SupportedInput> emptyPossibleValue = List.of(
+                new SupportedTextInput()
+                        .setId("choice")
+                        .setLabel("Choice")
+                        .setPossibleValues(List.of(""))
+        );
+        List<SupportedInput> missingValueSetId = List.of(
+                new SupportedValueSetInput()
+                        .setId("choice")
+                        .setLabel("Choice")
+        );
         assertThrows(IllegalArgumentException.class, () -> new UserInteractionResponseValidator(missingLabel));
         assertThrows(IllegalArgumentException.class, () -> new UserInteractionResponseValidator(emptyPossibleValue));
         assertThrows(IllegalArgumentException.class, () -> new UserInteractionResponseValidator(missingValueSetId));
@@ -116,8 +147,11 @@ class UserInteractionStepExecutorTest {
 
     @Test
     void preservesEmptyOptionalInputsAndFiltersOnlyOutputs() {
-        var report = execute(List.of(new SupportedTextInput().setId("empty"),
-                        new SupportedTextInput().setId("blank"), new SupportedBooleanInput().setId("consent")),
+        StepRunReport report = execute(List.of(
+                        new SupportedTextInput().setId("empty"),
+                        new SupportedTextInput().setId("blank"),
+                        new SupportedBooleanInput().setId("consent")
+                ),
                 new StringProperty("empty", null), new StringProperty("blank", " "),
                 new BooleanProperty("consent", false));
         assertEquals(3, report.getInputs().size());

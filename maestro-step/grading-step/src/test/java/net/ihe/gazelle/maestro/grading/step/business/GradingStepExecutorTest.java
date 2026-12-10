@@ -81,14 +81,14 @@ class GradingStepExecutorTest {
     @NullAndEmptySource
     @ValueSource(strings = {" ", "Reviewed"})
     void optionalNoteProducesAnOutputOnlyWhenItHasContent(String note) {
-        var executor = new GradingStepExecutor(new GradingHandlerStub() {
+        GradingStepExecutor executor = new GradingStepExecutor(new GradingHandlerStub() {
             @Override
             public GradingCompleted askGrading(List<String> criteria, long timeout) {
                 return new GradingCompleted().setResult(GradingResult.PASSED).setNote(note)
                         .setUserId("reviewer").setDateTime(Instant.parse("2026-11-04T12:00:00Z"));
             }
         });
-        var report = executor.execute(stepRun());
+        StepRunReport report = executor.execute(stepRun());
         assertEquals(StepResult.PASSED, report.getResult());
         assertEquals(note != null && !note.isBlank() ? 1 : 0, report.getOutputs().size());
         if (note != null && !note.isBlank()) {

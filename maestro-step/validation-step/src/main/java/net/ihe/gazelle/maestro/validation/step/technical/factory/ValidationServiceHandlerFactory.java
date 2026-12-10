@@ -26,8 +26,10 @@ import net.ihe.gazelle.servicemetadata.api.business.ConsumedInterface;
 import net.ihe.gazelle.servicemetadata.api.business.ConsumedInterfaceBuilder;
 import net.ihe.gazelle.servicemetadata.api.business.HttpRestBinding;
 import net.ihe.gazelle.servicemetadata.api.business.ProvidedInterface;
+import net.ihe.gazelle.validation.v1.api.domain.wrapper.ValidationServiceV1Adapter;
 import net.ihe.gazelle.validation.v2.api.business.ValidationService;
 import net.ihe.gazelle.validation.v2.client.SPIValidationServiceFactoryProvider;
+import net.ihe.gazelle.validation.v2.client.ValidationServiceApiVersion;
 import net.ihe.gazelle.validation.v2.client.ValidationServiceClientFactory;
 import net.ihe.gazelle.validation.v2.client.ValidationServiceFactoryProvider;
 
@@ -105,12 +107,12 @@ public class ValidationServiceHandlerFactory implements HandlerFactory {
         HttpRestBinding binding = factory.getBindingOfType(providedInterface, HttpRestBinding.class);
         if (binding == null) throw new IllegalArgumentException("No HTTP REST binding found for validation service");
         URI serviceUri = URI.create(binding.getServiceUrl());
-        var version = net.ihe.gazelle.validation.v2.client.ValidationServiceApiVersion
+        ValidationServiceApiVersion version = ValidationServiceApiVersion
                 .fromInterfaceVersion(providedInterface.getInterfaceVersion());
-        if (version == net.ihe.gazelle.validation.v2.client.ValidationServiceApiVersion.V2) {
+        if (version == ValidationServiceApiVersion.V2) {
             return new net.ihe.gazelle.validation.v2.client.ValidationServiceHttpClient(serviceUri, connectTimeoutMs, readTimeoutMs);
         }
-        return new net.ihe.gazelle.validation.v1.api.domain.wrapper.ValidationServiceV1Adapter(
+        return new ValidationServiceV1Adapter(
                 new net.ihe.gazelle.validation.v1.client.ValidationServiceHttpClient(serviceUri, connectTimeoutMs, readTimeoutMs));
     }
 
