@@ -19,7 +19,9 @@ package net.ihe.gazelle.maestrorecording.adapter;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kereval.gazelle.datahouse.api.business.record.Item;
 import net.ihe.gazelle.maestro.api.business.MaestroObserver;
+import net.ihe.gazelle.maestro.api.business.message.ExecutionFinished;
 import net.ihe.gazelle.maestro.api.business.message.StartTestRun;
+import net.ihe.gazelle.maestro.api.business.message.StepRunFinished;
 import net.ihe.gazelle.maestro.api.business.message.UserInteractionCompleted;
 import net.ihe.gazelle.maestro.api.business.property.ByteArrayItemProperty;
 import net.ihe.gazelle.maestro.api.business.property.ByteArrayProperty;
@@ -30,8 +32,7 @@ import net.ihe.gazelle.maestro.api.business.testreport.StepResult;
 import net.ihe.gazelle.maestro.api.business.testreport.StepRunReport;
 import net.ihe.gazelle.maestro.api.business.testrun.TestRun;
 import net.ihe.gazelle.maestro.engine.business.*;
-import net.ihe.gazelle.maestro.engine.business.context.TestRunSession;
-import net.ihe.gazelle.maestro.engine.business.context.TestSuiteSession;
+import net.ihe.gazelle.maestro.engine.business.context.SessionStore;
 import net.ihe.gazelle.maestro.engine.technical.dao.SessionStoreCache;
 import net.ihe.gazelle.maestro.engine.technical.manual.UserInteractionHandlerImpl;
 import net.ihe.gazelle.maestro.userinteraction.step.business.UserInteractionStepExecutor;
@@ -55,25 +56,24 @@ class IncrementalWorkflowTest {
 
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
-    void recordsWhileAnotherStepWaitsWithoutChangingMappedBytes(boolean failStorage)
-            throws Exception {
+    void recordsWhileAnotherStepWaitsWithoutChangingMappedBytes(boolean failStorage) throws Exception {
         ExecutorService workers = Executors.newFixedThreadPool(10);
-        var client = new WorkflowRecordItemClient();
+        WorkflowRecordItemClient client = new WorkflowRecordItemClient();
         client.fail = failStorage;
-        var observer = new WorkflowObserver();
+        WorkflowObserver observer = new WorkflowObserver();
         try {
             byte[] bytes =
                     new ObjectMapper()
                             .writeValueAsBytes(
                                     new ValidationReport().setUuid("workflow-validation"));
-            var validation =
+            StepRunReport validation =
                     new StepRunReport()
                             .setStepName("Validate")
                             .setType("VALIDATION")
                             .setResult(StepResult.PASSED)
                             .addOutput(
                                     new ByteArrayProperty(ValidationStepDefinition.REPORT, bytes));
-            var observerStore = new SessionStoreCache<MaestroObserver>();
+            SessionStore<MaestroObserver> observerStore = new SessionStoreCache<>();
             StepExecutorProvider provider =
                     (session, step) -> {
                         if (step.getName().equals("Validate")) {
@@ -87,19 +87,19 @@ class IncrementalWorkflowTest {
                                     .execute(run);
                         };
                     };
-            var broker = new WorkflowEventBroker(workers);
-            var facade =
+            WorkflowEventBroker broker = new WorkflowEventBroker(workers);
+            MaestroFacade facade =
                     new MaestroFacade(
                             observerStore,
-                            new SessionStoreCache<MaestroObserver>(),
+                            new SessionStoreCache<>(),
                             broker,
                             () -> new Service().setName("Workflow test").setVersion("1"));
             broker.setServices(
                     facade,
-                    new TestSuiteRunner(new SessionStoreCache<TestSuiteSession>(), broker),
-                    new TestRunner(new SessionStoreCache<TestRunSession>(), broker),
-                    new StepRunner(provider, broker));
-            var recorder =
+                    new TestSuiteRunner(new SessionStoreCache<>(), broker),
+                    new TestRunner(new SessionStoreCache<>(), broker),
+                    new StepRunner(provider, broker, new SessionStoreCache<>()));
+            TestReportRecordingService recorder =
                     new DatahouseTestReportRecordingService(
                             client,
                             "http://test-datahouse",
@@ -107,8 +107,8 @@ class IncrementalWorkflowTest {
                                     "VALIDATION".equals(step.getType())
                                             ? new ValidationStepOutputDissector()
                                             : null);
-            var maestro = new RecordingMaestro(facade, recorder);
-            var definition =
+            RecordingMaestro maestro = new RecordingMaestro(facade, recorder);
+            Test definition =
                     new Test()
                             .setId("workflow")
                             .setName("Workflow")
@@ -153,7 +153,7 @@ class IncrementalWorkflowTest {
                     observer.recorded.isDone(), "No available link before persistence succeeds");
             client.release.countDown();
             if (!failStorage) {
-                var available = observer.recorded.get(10, TimeUnit.SECONDS);
+                StepRunFinished available = observer.recorded.get(10, TimeUnit.SECONDS);
                 ByteArrayItemProperty output =
                         available.getStepRunReport().getOutput(ValidationStepDefinition.REPORT);
                 assertEquals("http://test-datahouse/items/itm-1", output.getReference());
@@ -167,7 +167,7 @@ class IncrementalWorkflowTest {
                         bytes, validation.getOutput(ValidationStepDefinition.REPORT).getValue());
             }
             observer.answer.complete(new UserInteractionCompleted());
-            var finished = observer.finished.get(10, TimeUnit.SECONDS);
+            ExecutionFinished finished = observer.finished.get(10, TimeUnit.SECONDS);
             assertEquals(
                     1, client.validationWrites, "Finalization must not repeat an uncertain write");
             assertEquals(

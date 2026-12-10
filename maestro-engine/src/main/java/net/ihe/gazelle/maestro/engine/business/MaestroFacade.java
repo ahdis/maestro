@@ -106,10 +106,25 @@ public class MaestroFacade {
         );
     }
 
+    /**
+     * Aborts the execution for the session identified by the given command, removes any registered
+     * test run and test suite run observers for that session, and sends the abort command to Maestro.
+     *
+     * @param abortExecution the command containing the session identifier of the execution to abort
+     */
     public void abortExecution(AbortExecution abortExecution) {
         testRunObserverStore.removeSession(abortExecution.getSessionId());
         testSuiteRunObserverStore.removeSession(abortExecution.getSessionId());
         maestroEventProducer.command(abortExecution);
+    }
+
+    /**
+     * Notifies observers that a {@link SkipTestStep} event has occurred.
+     *
+     * @param skipTestStep the skip test step event
+     */
+    public void skipTestStep(SkipTestStep skipTestStep) {
+        maestroEventProducer.command(skipTestStep);
     }
 
     /**

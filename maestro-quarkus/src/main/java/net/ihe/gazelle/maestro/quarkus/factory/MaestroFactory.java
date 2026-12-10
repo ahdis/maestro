@@ -184,7 +184,7 @@ public class MaestroFactory {
     @Produces
     @Default
     public StepRunner getStepRunner() {
-        return new StepRunner(stepExecutorProvider, stepRunEventProducer);
+        return new StepRunner(stepExecutorProvider, stepRunEventProducer, testSessionStore);
     }
 
 }

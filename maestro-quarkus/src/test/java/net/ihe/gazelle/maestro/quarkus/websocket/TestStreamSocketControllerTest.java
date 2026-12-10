@@ -32,6 +32,7 @@ import net.ihe.gazelle.maestro.api.technical.dto.message.AbortExecutionDTO;
 import net.ihe.gazelle.maestro.api.technical.dto.message.StartTestRunDTO;
 import net.ihe.gazelle.maestro.api.technical.dto.message.StartTestSuiteRunDTO;
 import net.ihe.gazelle.maestro.api.technical.dto.message.UserInteractionCompletedDTO;
+import net.ihe.gazelle.maestro.quarkus.dao.TestRunSessionDAO;
 import net.ihe.gazelle.maestro.quarkus.utils.ObjectFactory;
 import net.ihe.gazelle.modelmarshaller.technical.jackson.JacksonSerDes;
 import net.ihe.gazelle.modelmarshaller.technical.serialization.TextSerDes;
@@ -43,7 +44,9 @@ import org.junit.jupiter.api.TestInstance;
 import java.io.IOException;
 import java.net.URI;
 import java.time.Instant;
+import java.util.concurrent.TimeUnit;
 
+import static org.awaitility.Awaitility.await;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.*;
@@ -58,6 +61,8 @@ class TestStreamSocketControllerTest {
 
     @Inject
     TestWebSocketClient client;
+    @Inject
+    TestRunSessionDAO testRunSessionDAO;
 
     private final TextSerDes serDes = new JacksonSerDes();
 
@@ -93,7 +98,7 @@ class TestStreamSocketControllerTest {
                 .connectToServer(client, uri)) {
             StartTestRun startTestRun = new StartTestRun()
                     .setTestRun(ObjectFactory.createTestRun());
-            StartTestRunDTO message = new StartTestRunDTO(startTestRun, "");
+            StartTestRunDTO message = new StartTestRunDTO(startTestRun);
             message.setPersist(false);
             session.getAsyncRemote().sendText(serDes.serializeAsString(message));
 
@@ -110,12 +115,12 @@ class TestStreamSocketControllerTest {
                 .connectToServer(client, uri)) {
             StartTestRun startTestRun = new StartTestRun()
                     .setTestRun(ObjectFactory.createTestRun());
-            StartTestRunDTO message = new StartTestRunDTO(startTestRun, "");
+            StartTestRunDTO message = new StartTestRunDTO(startTestRun);
             message.setPersist(false);
             session.getAsyncRemote().sendText(serDes.serializeAsString(message));
             String maestroSessionId = client.getMaestroSessionId(session.getId());
             AbortExecution abort = new AbortExecution().setSessionId(maestroSessionId);
-            session.getAsyncRemote().sendText(serDes.serializeAsString(new AbortExecutionDTO(abort, "")));
+            session.getAsyncRemote().sendText(serDes.serializeAsString(new AbortExecutionDTO(abort)));
 
             String closeReason = client.getError(session.getId());
             assertNotNull(closeReason);

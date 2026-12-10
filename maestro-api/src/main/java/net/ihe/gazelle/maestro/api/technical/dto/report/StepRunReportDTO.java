@@ -119,7 +119,12 @@ public class StepRunReportDTO implements DTO<StepRunReport> {
     @Schema(
             name = "result",
             description = "The result of the test step.",
-            enumeration = {StepResult.RESULT_DONE, StepResult.RESULT_PASSED, StepResult.RESULT_FAILED, StepResult.RESULT_UNDEFINED},
+            enumeration = {
+                    StepResult.RESULT_DONE,
+                    StepResult.RESULT_SKIPPED,
+                    StepResult.RESULT_PASSED,
+                    StepResult.RESULT_FAILED,
+                    StepResult.RESULT_UNDEFINED},
             required = true
     )
     @JsonProperty(value = "result")

@@ -33,6 +33,11 @@ public enum StepResult {
     DONE,
 
     /**
+     * Indicates that the process or operation has been skipped.
+     */
+    SKIPPED,
+
+    /**
      * Indicates that the process or operation has passed validation
      * or met the required criteria.
      */
@@ -56,6 +61,11 @@ public enum StepResult {
     public static final String RESULT_DONE = "DONE";
 
     /**
+     * String constant for {@link #SKIPPED}.
+     */
+    public static final String RESULT_SKIPPED = "SKIPPED";
+
+    /**
      * String constant for {@link #PASSED}.
      */
     public static final String RESULT_PASSED = "PASSED";
@@ -75,7 +85,7 @@ public enum StepResult {
         switch (stepResult) {
             case PASSED -> result = Result.PASSED;
             case FAILED -> result = Result.FAILED;
-            case DONE, UNDEFINED -> {
+            case DONE, SKIPPED, UNDEFINED -> {
                 // Let UNDEFINED
             }
         }

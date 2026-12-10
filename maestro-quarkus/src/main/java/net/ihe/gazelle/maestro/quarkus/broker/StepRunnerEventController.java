@@ -21,6 +21,7 @@ import jakarta.enterprise.event.Event;
 import jakarta.enterprise.event.ObservesAsync;
 import jakarta.inject.Inject;
 import net.ihe.gazelle.maestro.api.business.message.Message;
+import net.ihe.gazelle.maestro.api.business.message.SkipTestStep;
 import net.ihe.gazelle.maestro.api.business.message.StartStepRun;
 import net.ihe.gazelle.maestro.api.business.message.StepRunFinished;
 import net.ihe.gazelle.maestro.engine.business.StepRunEventProducer;
@@ -56,6 +57,10 @@ public class StepRunnerEventController implements StepRunEventProducer {
     */
    public void onStartStepRun(@ObservesAsync StartStepRun startStepRun) {
       stepRunner.run(startStepRun);
+   }
+
+   public void onSkipTestStep(@ObservesAsync SkipTestStep skipTestStep) {
+       stepRunner.skip(skipTestStep);
    }
 
    @Override

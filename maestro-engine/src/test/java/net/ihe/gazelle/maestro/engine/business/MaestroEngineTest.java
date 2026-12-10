@@ -77,7 +77,7 @@ class MaestroEngineTest {
 
         TestSuiteRunner testSuiteRunner = new TestSuiteRunner(suiteSessionStore, broker);
         TestRunner testRunner = new TestRunner(testRunSessionStore, broker);
-        StepRunner stepRunner = new StepRunner(stepExecutorProvider, broker);
+        StepRunner stepRunner = new StepRunner(stepExecutorProvider, broker, testRunSessionStore);
 
         MaestroFacade maestroFacade = new MaestroFacade(testRunObserverStore, testSuiteRunObserverStore, broker, new MetadataServiceMock());
         maestro = new RecordingMaestro(maestroFacade, reportRecordService);

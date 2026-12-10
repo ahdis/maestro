@@ -163,7 +163,7 @@ class TestModelValidationTest {
                 }
                 """;
 
-        assertValidationContains(test, "Monitored tests must have a grading step as their last step", MediaType.APPLICATION_JSON);
+        assertValidationContains(test, "Monitored and self assessed tests must have a grading step as their last step", MediaType.APPLICATION_JSON);
     }
 
     @Test
@@ -177,7 +177,7 @@ class TestModelValidationTest {
                     type: UNIT_TEST
                 """;
 
-        assertValidationContains(test, "Monitored tests must have a grading step as their last step",
+        assertValidationContains(test, "Monitored and self assessed tests must have a grading step as their last step",
                 "application/yaml");
     }
 

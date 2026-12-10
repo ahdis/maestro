@@ -49,6 +49,10 @@ public class AbortExecutionDTO extends MessageDTO<AbortExecution> implements Sec
         this(new AbortExecution(), "");
     }
 
+    public AbortExecutionDTO(AbortExecution message) {
+        this(message, "");
+    }
+
     public AbortExecutionDTO(AbortExecution message, String authorization) {
         super(message);
         this.authorization = authorization;

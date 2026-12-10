@@ -94,7 +94,7 @@ public class TestRunner {
     public void abort(AbortExecution abortExecution) {
         TestRunSession session = sessionStore.getSession(abortExecution.getSessionId());
         session.closeEvidence();
-        sessionStore.removeSession(session.getTestSessionId());
+        sessionStore.removeSession(abortExecution.getSessionId());
     }
 
     /**

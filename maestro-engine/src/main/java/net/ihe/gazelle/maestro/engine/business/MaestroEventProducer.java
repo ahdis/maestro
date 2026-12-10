@@ -17,33 +17,44 @@
 package net.ihe.gazelle.maestro.engine.business;
 
 import net.ihe.gazelle.maestro.api.business.message.AbortExecution;
+import net.ihe.gazelle.maestro.api.business.message.SkipTestStep;
 import net.ihe.gazelle.maestro.api.business.message.StartTestRun;
 import net.ihe.gazelle.maestro.api.business.message.StartTestSuiteRun;
+import net.ihe.gazelle.maestro.api.business.test.Step;
+import net.ihe.gazelle.maestro.api.business.test.Test;
+import net.ihe.gazelle.maestro.api.business.test.TestSuite;
+import net.ihe.gazelle.maestro.api.business.testrun.TestRun;
 
 /**
  * Produces events to trigger the execution of test runs or test suite runs in Maestro.
  */
 public interface MaestroEventProducer {
 
-   /**
-    * Sends a command to start a {@link StartTestSuiteRun}.
-    *
-    * @param startTestSuiteRun the event representing the start of a test suite run
-    */
-   void command(final StartTestSuiteRun startTestSuiteRun);
-
-   /**
-    * Sends a command to start a {@link StartTestRun}.
-    *
-    * @param startTestRun the event representing the start of a test run
-    */
-   void command(final StartTestRun startTestRun);
+    /**
+     * Sends a command to start a {@link TestSuite}.
+     *
+     * @param startTestSuiteRun the event representing the start of a test suite run
+     */
+    void command(final StartTestSuiteRun startTestSuiteRun);
 
     /**
-     * Sends a command to abort a {@link StartTestRun}.
+     * Sends a command to start a {@link Test}.
+     *
+     * @param startTestRun the event representing the start of a test run
+     */
+    void command(final StartTestRun startTestRun);
+
+    /**
+     * Sends a command to abort a {@link TestRun}.
      *
      * @param abortExecution the event representing the abort of a test run
      */
-   void command(final AbortExecution abortExecution);
+    void command(final AbortExecution abortExecution);
 
+    /**
+     * Sends a command to skip a {@link Step}.
+     *
+     * @param skipTestStep the event representing the skip of a test step
+     */
+    void command(SkipTestStep skipTestStep);
 }

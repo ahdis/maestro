@@ -18,6 +18,7 @@ package net.ihe.gazelle.maestro.engine.business;
 
 import net.ihe.gazelle.errorhandling.business.UnexpectedErrorBuilder;
 import net.ihe.gazelle.lang.TimeoutRuntimeException;
+import net.ihe.gazelle.maestro.api.business.message.SkipTestStep;
 import net.ihe.gazelle.maestro.api.business.message.StartStepRun;
 import net.ihe.gazelle.maestro.api.business.message.StepRunFinished;
 import net.ihe.gazelle.maestro.api.business.property.MissingPropertyException;
@@ -25,6 +26,8 @@ import net.ihe.gazelle.maestro.api.business.testreport.StepResult;
 import net.ihe.gazelle.maestro.api.business.testreport.StepRunReport;
 import net.ihe.gazelle.maestro.api.business.testreport.StepRunReportBuilder;
 import net.ihe.gazelle.maestro.api.business.testreport.validator.StepRunReportValidator;
+import net.ihe.gazelle.maestro.engine.business.context.SessionStore;
+import net.ihe.gazelle.maestro.engine.business.context.TestRunSession;
 import net.ihe.gazelle.maestro.spi.business.StepExecutor;
 import net.ihe.gazelle.maestro.spi.business.StepRun;
 import org.slf4j.Logger;
@@ -45,6 +48,7 @@ public class StepRunner {
 
     private final StepExecutorProvider stepExecutorProvider;
     private final StepRunEventProducer stepRunEventProducer;
+    private final SessionStore<TestRunSession> testSessionStore;
     private final StepRunReportValidator stepRunReportValidator = new StepRunReportValidator();
 
     /**
@@ -53,9 +57,10 @@ public class StepRunner {
      * @param stepExecutorProvider the provider used to obtain {@link StepExecutor} instances for executing steps
      * @param stepRunEventProducer the producer used to notify step run events
      */
-    public StepRunner(StepExecutorProvider stepExecutorProvider, StepRunEventProducer stepRunEventProducer) {
+    public StepRunner(StepExecutorProvider stepExecutorProvider, StepRunEventProducer stepRunEventProducer, SessionStore<TestRunSession> testSessionStore) {
         this.stepExecutorProvider = stepExecutorProvider;
         this.stepRunEventProducer = stepRunEventProducer;
+        this.testSessionStore = testSessionStore;
     }
 
     /**
@@ -102,6 +107,20 @@ public class StepRunner {
                             stepRun, buildErrorReport(stepRun, e))
             );
         }
+    }
+
+    public void skip(SkipTestStep skipTestStep) {
+        TestRunSession session = testSessionStore.getSession(skipTestStep.getSessionId());
+        stepRunEventProducer.notify(new StepRunFinished(
+                skipTestStep.getSessionId(),
+                skipTestStep.getTestId(),
+                skipTestStep.getStepName(),
+                null,
+                new StepRunReportBuilder()
+                        .setStepName(skipTestStep.getStepName())
+                        .setType(session.currentStep().getType())
+                        .setResult(StepResult.SKIPPED)
+                        .build()));
     }
 
     private static StepRunReport buildErrorReport(StepRun stepRun, Throwable e) {

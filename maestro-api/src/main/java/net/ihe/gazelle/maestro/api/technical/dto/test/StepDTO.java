@@ -42,6 +42,7 @@ import java.util.Map;
         "type",
         "timeout",
         "acceptUnsolicitedEvidence",
+        "isSkippable",
         "properties",
         "outputMappings"
 })
@@ -91,19 +92,6 @@ public class StepDTO implements DTO<Step> {
     }
 
     @Schema(
-            name = "acceptUnsolicitedEvidence",
-            type = SchemaType.BOOLEAN
-    )
-    @JsonProperty("acceptUnsolicitedEvidence")
-    public boolean getAcceptUnsolicitedEvidence() {
-        return step.isAcceptUnsolicitedEvidence();
-    }
-
-    public void setAcceptUnsolicitedEvidence(boolean acceptUnsolicitedEvidence) {
-        step.setAcceptUnsolicitedEvidence(acceptUnsolicitedEvidence);
-    }
-
-    @Schema(
             name = "timeout",
             type = SchemaType.NUMBER,
             description = "The maximum time in milliseconds to let the execution running.",
@@ -116,6 +104,34 @@ public class StepDTO implements DTO<Step> {
 
     public void setTimeout(Long timeout) {
         step.setTimeout(timeout);
+    }
+
+    @Schema(
+            name = "acceptUnsolicitedEvidence",
+            type = SchemaType.BOOLEAN,
+            description = "Whether the step can accept unsolicited evidence."
+    )
+    @JsonProperty("acceptUnsolicitedEvidence")
+    public boolean getAcceptUnsolicitedEvidence() {
+        return step.isAcceptUnsolicitedEvidence();
+    }
+
+    public void setAcceptUnsolicitedEvidence(boolean acceptUnsolicitedEvidence) {
+        step.setAcceptUnsolicitedEvidence(acceptUnsolicitedEvidence);
+    }
+
+    @Schema(
+            name = "isSkippable",
+            type = SchemaType.BOOLEAN,
+            description = "Whether the step can be skipped during execution."
+    )
+    @JsonProperty("isSkippable")
+    public boolean getSkippable() {
+        return step.isSkippable();
+    }
+
+    public void setSkippable(boolean isSkippable) {
+        step.setSkippable(isSkippable);
     }
 
     @Schema(

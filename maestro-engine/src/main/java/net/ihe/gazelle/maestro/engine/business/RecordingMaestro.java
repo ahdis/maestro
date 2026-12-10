@@ -82,6 +82,11 @@ public class RecordingMaestro implements Maestro {
         maestro.abortExecution(abortExecution);
     }
 
+    @Override
+    public void skipTestStep(SkipTestStep skipTestStep) {
+        maestro.skipTestStep(skipTestStep);
+    }
+
     private class RecordObserver implements MaestroObserver {
 
         private final MaestroObserver delegate;

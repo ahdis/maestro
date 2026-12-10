@@ -92,6 +92,11 @@ public class WorkflowEventBroker
     }
 
     @Override
+    public void command(SkipTestStep skipTestStep) {
+        executorService.submit(() -> stepRunner.skip(skipTestStep));
+    }
+
+    @Override
     public void notify(TestSuiteRunFinished testSuiteRunFinished) {
         executorService.submit(() -> maestro.listen(testSuiteRunFinished));
     }

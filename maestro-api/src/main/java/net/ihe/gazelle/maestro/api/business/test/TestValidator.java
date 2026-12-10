@@ -80,10 +80,10 @@ public class TestValidator extends AbstractValidator<Test> {
                         actualValueSupplier("steps.outputMappings", this::getDuplicateOutputAliases))
                 .addRule(Test::automatedTestShallNotHaveGradingStep,
                         "Automated tests must not have a grading step",
-                        actualValueSupplier("name", this::getGradingStepNames))
+                        actualValueSupplier("steps", this::getGradingStepNames))
                 .addRule(Test::monitoredTestShallHaveGradingStepAsLast,
-                        "Monitored tests must have a grading step as their last step",
-                        actualValueSupplier("type", this::getLastStepType))
+                        "Monitored and self assessed tests must have a grading step as their last step",
+                        actualValueSupplier("steps.type", this::getLastStepType))
                 .addRule(Test::referencePropertiesShallPointExistingInput,
                         "Every reference property in the configured steps must point to an existing supported input",
                         actualValueSupplier("steps.properties", this::getInvalidReferences))

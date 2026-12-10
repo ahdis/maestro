@@ -17,6 +17,7 @@
 package net.ihe.gazelle.maestro.api.business;
 
 import net.ihe.gazelle.maestro.api.business.message.AbortExecution;
+import net.ihe.gazelle.maestro.api.business.message.SkipTestStep;
 import net.ihe.gazelle.maestro.api.business.message.StartTestRun;
 import net.ihe.gazelle.maestro.api.business.message.StartTestSuiteRun;
 
@@ -48,4 +49,10 @@ public interface Maestro {
      */
     void abortExecution(AbortExecution abortExecution);
 
+    /**
+     * Skips the specified test step in an ongoing execution.
+     *
+     * @param skipTestStep the request identifying the session, run, test, and step to skip
+     */
+    void skipTestStep(SkipTestStep skipTestStep);
 }

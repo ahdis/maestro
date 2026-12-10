@@ -16,10 +16,7 @@
 
 package net.ihe.gazelle.maestro.api.business;
 
-import net.ihe.gazelle.maestro.api.business.message.AbortExecution;
-import net.ihe.gazelle.maestro.api.business.message.ExecutionFinished;
-import net.ihe.gazelle.maestro.api.business.message.StartTestRun;
-import net.ihe.gazelle.maestro.api.business.message.StartTestSuiteRun;
+import net.ihe.gazelle.maestro.api.business.message.*;
 import net.ihe.gazelle.maestro.api.business.test.GradingMethod;
 import net.ihe.gazelle.maestro.api.business.test.Step;
 import net.ihe.gazelle.maestro.api.business.test.TestReference;
@@ -102,6 +99,11 @@ class SynchronousMaestroTest {
         public void abortExecution(AbortExecution abortExecution) {
             // Not needed for this test
         }
+
+        @Override
+        public void skipTestStep(SkipTestStep skipTestStep) {
+            // Not needed for this test
+        }
     }
 
     private TestSuiteRun getTestSuiteRun() {
@@ -154,6 +156,11 @@ class SynchronousMaestroTest {
 
         @Override
         public void abortExecution(AbortExecution abortExecution) {
+            // Not needed for this test
+        }
+
+        @Override
+        public void skipTestStep(SkipTestStep skipTestStep) {
             // Not needed for this test
         }
     }

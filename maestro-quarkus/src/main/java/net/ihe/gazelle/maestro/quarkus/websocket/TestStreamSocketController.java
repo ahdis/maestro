@@ -192,6 +192,10 @@ public class TestStreamSocketController {
                     maestro.abortExecution(abortExecution.getBusinessObject());
                     maestroCaller.abortExecution();
                 }
+                case SkipTestStepDTO skipTestStep -> {
+                    maestro.skipTestStep(skipTestStep.getBusinessObject());
+                    maestroCaller.abortExecution();
+                }
                 case GradingCompletedDTO gradingCompleted ->
                         maestroCaller.completeGrading(gradingCompleted.getBusinessObject());
                 default -> {

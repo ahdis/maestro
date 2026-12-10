@@ -49,6 +49,10 @@ public class StartTestRunDTO extends MessageDTO<StartTestRun> implements Secured
         this(new StartTestRun(), "");
     }
 
+    public StartTestRunDTO(StartTestRun startTestRun) {
+        this(startTestRun, "");
+    }
+
     public StartTestRunDTO(StartTestRun startTestRun, String authorization) {
         super(startTestRun);
         this.authorization = authorization;

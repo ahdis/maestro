@@ -56,6 +56,11 @@ public class Step implements Serializable {
     private boolean acceptUnsolicitedEvidence = false;
 
     /**
+     * Whether the step can be skipped.
+     */
+    private boolean isSkippable = false;
+
+    /**
      * The properties of the step.
      */
     // The base Map interface is not serializable, so we declare properties as ConcurrentHashMap.
@@ -178,6 +183,26 @@ public class Step implements Serializable {
      */
     public Step setAcceptUnsolicitedEvidence(boolean acceptUnsolicitedEvidence) {
         this.acceptUnsolicitedEvidence = acceptUnsolicitedEvidence;
+        return this;
+    }
+
+    /**
+     * Indicates whether this step can be skipped.
+     *
+     * @return {@code true} if this step is skippable; {@code false} otherwise
+     */
+    public boolean isSkippable() {
+        return isSkippable;
+    }
+
+    /**
+     * Sets whether this step can be skipped.
+     *
+     * @param skippable {@code true} to allow skipping this step; {@code false} otherwise
+     * @return the current {@code Step} instance
+     */
+    public Step setSkippable(boolean skippable) {
+        isSkippable = skippable;
         return this;
     }
 

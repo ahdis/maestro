@@ -61,6 +61,11 @@ public class MaestroEventController implements MaestroEventProducer {
         messageEvent.fireAsync(abortExecution);
     }
 
+    @Override
+    public void command(SkipTestStep skipTestStep) {
+        messageEvent.fireAsync(skipTestStep);
+    }
+
     /**
      * Handles asynchronously a {@link StartTestRun} event.
      *
