@@ -88,6 +88,11 @@ public class TestSuiteRunner {
         }
     }
 
+    /**
+     * Aborts the execution by canceling all futures and closing the session.
+     *
+     * @param abortExecution the abort execution event
+     */
     public void abort(AbortExecution abortExecution) {
         sessionStore.removeSession(abortExecution.getSessionId());
     }

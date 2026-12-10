@@ -80,6 +80,12 @@ public enum StepResult {
      */
     public static final String RESULT_UNDEFINED = "UNDEFINED";
 
+    /**
+     * Converts a {@link StepResult} to a {@link Result}.
+     *
+     * @param stepResult the step result
+     * @return the corresponding result
+     */
     public static Result toResult(StepResult stepResult) {
         Result result = Result.UNDEFINED;
         switch (stepResult) {

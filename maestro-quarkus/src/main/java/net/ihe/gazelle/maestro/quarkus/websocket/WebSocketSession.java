@@ -227,6 +227,12 @@ public class WebSocketSession implements MaestroObserver, RecordedOutputsObserve
         return gradingFuture;
     }
 
+    /**
+     * Cancels any pending asynchronous operations associated with this WebSocket session.
+     * <p>
+     * Cancels the interaction, transaction, and grading futures when they have been
+     * initialized. Cancellation is requested with interruption enabled for running tasks.
+     */
     public void cancelFutures() {
         if (interactionFuture != null) {
             interactionFuture.cancel(true);
@@ -239,6 +245,9 @@ public class WebSocketSession implements MaestroObserver, RecordedOutputsObserve
         }
     }
 
+    /**
+     * Aborts the execution by canceling all futures and closing the session.
+     */
     public void abortExecution() {
         cancelFutures();
         closeSession();

@@ -50,6 +50,13 @@ public class SkipTestStep implements Message {
     private String stepName;
 
     /**
+     * Default constructor.
+     */
+    public SkipTestStep() {
+        // Default constructor
+    }
+
+    /**
      * Retrieves the session identifier associated with this skip test step message.
      *
      * @return the session identifier.

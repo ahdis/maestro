@@ -35,36 +35,41 @@ import net.ihe.gazelle.maestro.engine.business.StepRunner;
 @RequestScoped
 public class StepRunnerEventController implements StepRunEventProducer {
 
-   private final StepRunner stepRunner;
-   private final Event<Message> messageEvent;
+    private final StepRunner stepRunner;
+    private final Event<Message> messageEvent;
 
-   /**
-    * Creates a new {@code StepRunnerEventController} with the specified {@link StepRunner} and event dispatcher.
-    *
-    * @param stepRunner   the {@link StepRunner} used to execute steps
-    * @param messageEvent the CDI event used to fire step events asynchronously
-    */
-   @Inject
-   public StepRunnerEventController(StepRunner stepRunner, Event<Message> messageEvent) {
-      this.stepRunner = stepRunner;
-      this.messageEvent = messageEvent;
-   }
+    /**
+     * Creates a new {@code StepRunnerEventController} with the specified {@link StepRunner} and event dispatcher.
+     *
+     * @param stepRunner   the {@link StepRunner} used to execute steps
+     * @param messageEvent the CDI event used to fire step events asynchronously
+     */
+    @Inject
+    public StepRunnerEventController(StepRunner stepRunner, Event<Message> messageEvent) {
+        this.stepRunner = stepRunner;
+        this.messageEvent = messageEvent;
+    }
 
-   /**
-    * Handles asynchronously a {@link StartStepRun} event by delegating execution to {@link StepRunner}.
-    *
-    * @param startStepRun the start step run event
-    */
-   public void onStartStepRun(@ObservesAsync StartStepRun startStepRun) {
-      stepRunner.run(startStepRun);
-   }
+    /**
+     * Handles asynchronously a {@link StartStepRun} event by delegating execution to {@link StepRunner}.
+     *
+     * @param startStepRun the start step run event
+     */
+    public void onStartStepRun(@ObservesAsync StartStepRun startStepRun) {
+        stepRunner.run(startStepRun);
+    }
 
-   public void onSkipTestStep(@ObservesAsync SkipTestStep skipTestStep) {
-       stepRunner.skip(skipTestStep);
-   }
+    /**
+     * Handles asynchronously a {@link SkipTestStep} event by delegating execution to {@link StepRunner}.
+     *
+     * @param skipTestStep the skip test step event
+     */
+    public void onSkipTestStep(@ObservesAsync SkipTestStep skipTestStep) {
+        stepRunner.skip(skipTestStep);
+    }
 
-   @Override
-   public void notify(StepRunFinished stepRunFinished) {
-      messageEvent.fireAsync(stepRunFinished);
-   }
+    @Override
+    public void notify(StepRunFinished stepRunFinished) {
+        messageEvent.fireAsync(stepRunFinished);
+    }
 }

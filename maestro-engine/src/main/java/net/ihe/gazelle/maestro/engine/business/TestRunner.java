@@ -91,6 +91,11 @@ public class TestRunner {
         }
     }
 
+    /**
+     * Aborts the execution by canceling all futures and closing the session.
+     *
+     * @param abortExecution the abort execution event
+     */
     public void abort(AbortExecution abortExecution) {
         TestRunSession session = sessionStore.getSession(abortExecution.getSessionId());
         session.closeEvidence();
@@ -188,7 +193,8 @@ public class TestRunner {
 
     private boolean isPreviousStepSuccessful(StepRunFinished stepRunFinished) {
         return StepResult.PASSED.equals(stepRunFinished.getStepRunReport().getResult())
-                || StepResult.DONE.equals(stepRunFinished.getStepRunReport().getResult());
+                || StepResult.DONE.equals(stepRunFinished.getStepRunReport().getResult())
+                || StepResult.SKIPPED.equals(stepRunFinished.getStepRunReport().getResult());
     }
 
     private static List<Property> mapOutputs(Step step, StepRunReport stepRunReport) {

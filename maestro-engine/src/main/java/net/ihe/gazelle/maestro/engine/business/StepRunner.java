@@ -56,6 +56,7 @@ public class StepRunner {
      *
      * @param stepExecutorProvider the provider used to obtain {@link StepExecutor} instances for executing steps
      * @param stepRunEventProducer the producer used to notify step run events
+     * @param testSessionStore     the store used to obtain {@link TestRunSession} instances for the current session
      */
     public StepRunner(StepExecutorProvider stepExecutorProvider, StepRunEventProducer stepRunEventProducer, SessionStore<TestRunSession> testSessionStore) {
         this.stepExecutorProvider = stepExecutorProvider;
@@ -114,6 +115,11 @@ public class StepRunner {
         }
     }
 
+    /**
+     * Handles asynchronously a {@link SkipTestStep} event by delegating execution to {@link StepRunner}.
+     *
+     * @param skipTestStep the skip test step event
+     */
     public void skip(SkipTestStep skipTestStep) {
         TestRunSession session = testSessionStore.getSession(skipTestStep.getSessionId());
         stepRunEventProducer.notify(new StepRunFinished(
