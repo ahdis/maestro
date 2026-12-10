@@ -43,8 +43,10 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
+import static org.awaitility.Awaitility.await;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -58,6 +60,7 @@ class MaestroEngineTest {
     private HardWiredEventBroker broker;
     private ScriptedStepExecutorProvider stepExecutorProvider;
     private InMemoryTestReportRecordingService reportRecordService;
+    private SessionStoreCache<TestRunSession> testRunSessionStore;
 
     @BeforeAll
     static void setUpClass() {
@@ -73,7 +76,7 @@ class MaestroEngineTest {
         SessionStoreCache<MaestroObserver> testRunObserverStore = new SessionStoreCache<>();
         SessionStoreCache<MaestroObserver> testSuiteRunObserverStore = new SessionStoreCache<>();
         SessionStoreCache<TestSuiteSession> suiteSessionStore = new SessionStoreCache<>();
-        SessionStoreCache<TestRunSession> testRunSessionStore = new SessionStoreCache<>();
+        testRunSessionStore = new SessionStoreCache<>();
 
         TestSuiteRunner testSuiteRunner = new TestSuiteRunner(suiteSessionStore, broker);
         TestRunner testRunner = new TestRunner(testRunSessionStore, broker);
@@ -136,6 +139,99 @@ class MaestroEngineTest {
         assertThat(report.getTestSessionId(), equalTo(TEST_SESSION_ID));
         assertThat(report.getTestRunReports(), hasSize(1));
         assertThat(report.getUnexpectedErrors(), empty());
+    }
+
+    @org.junit.jupiter.api.Test
+    void executeTestCanSkipStepAndContinueRun() throws InterruptedException {
+        RecordingMaestroObserver observer = new RecordingMaestroObserver();
+        Test test = createTest("test-skip", "step-to-skip", "step-after-skip");
+        TestRun testRun = new TestRun()
+                .setTest(test)
+                .setAccessControlList(new AccessControlList().setPublic(true));
+        CountDownLatch stepStarted = new CountDownLatch(1);
+        CountDownLatch allowStepToFinish = new CountDownLatch(1);
+        stepExecutorProvider
+                .withExecutor("step-to-skip", stepRun -> {
+                    try {
+                        stepStarted.countDown();
+                        allowStepToFinish.await();
+                        return passedReport("step-to-skip");
+                    } catch (InterruptedException e) {
+                        throw new RuntimeException(e);
+                    }
+                })
+                .returnsReport("step-after-skip", passedReport("step-after-skip"));
+
+        StartTestRun startTestRun = new StartTestRun()
+                .setTestSessionId(TEST_SESSION_ID)
+                .setTestRun(testRun)
+                .setPersist(true);
+        maestro.executeTest(startTestRun, observer);
+        try {
+            assertThat(stepStarted.await(5, TimeUnit.SECONDS), is(true));
+            maestro.skipTestStep(new SkipTestStep()
+                    .setSessionId(startTestRun.getSessionId())
+                    .setTestId(test.getId())
+                    .setStepName("step-to-skip"));
+
+            ExecutionFinished finished = observer.awaitSuiteFinished(Duration.ofSeconds(5));
+            TestRunReport runReport = reportRecordService.getRecordedReports().getFirst()
+                    .getTestRunReports().getFirst();
+            assertThat(finished.getReport().getTestRunReports(), hasSize(1));
+            assertThat(runReport.getStepRunReports(), hasSize(2));
+            assertThat(runReport.getStepRunReports().getFirst(), allOf(
+                    hasProperty("stepName", equalTo("step-to-skip")),
+                    hasProperty("type", equalTo(Instrumented4TestStepDefinition.TYPE)),
+                    hasProperty("result", equalTo(StepResult.SKIPPED))));
+            assertThat(runReport.getStepRunReports().get(1).getStepName(), equalTo("step-after-skip"));
+        } finally {
+            allowStepToFinish.countDown();
+        }
+    }
+
+    @org.junit.jupiter.api.Test
+    void executeTestCanBeAbortedWhileStepIsRunning() throws InterruptedException {
+        RecordingMaestroObserver observer = new RecordingMaestroObserver();
+        Test test = createTest("test-abort", "step-running", "step-after-abort");
+        TestRun testRun = new TestRun()
+                .setTest(test)
+                .setAccessControlList(new AccessControlList().setPublic(true));
+        CountDownLatch stepStarted = new CountDownLatch(1);
+        CountDownLatch allowStepToFinish = new CountDownLatch(1);
+        AtomicBoolean secondStepExecuted = new AtomicBoolean(false);
+        stepExecutorProvider
+                .withExecutor("step-running", stepRun -> {
+                    try {
+                        stepStarted.countDown();
+                        allowStepToFinish.await();
+                        return passedReport("step-running");
+                    } catch (InterruptedException e) {
+                        throw new RuntimeException(e);
+                    }
+                })
+                .withExecutor("step-after-abort", stepRun -> {
+                    secondStepExecuted.set(true);
+                    return passedReport("step-after-abort");
+                });
+
+        StartTestRun startTestRun = new StartTestRun()
+                .setTestSessionId(TEST_SESSION_ID)
+                .setTestRun(testRun)
+                .setPersist(true);
+        maestro.executeTest(startTestRun, observer);
+        try {
+            assertThat(stepStarted.await(5, TimeUnit.SECONDS), is(true));
+            maestro.abortExecution(new AbortExecution().setSessionId(startTestRun.getSessionId()));
+            await().atMost(Duration.ofSeconds(2))
+                    .until(() -> testRunSessionStore.getSession(startTestRun.getSessionId()) == null);
+        } finally {
+            allowStepToFinish.countDown();
+        }
+
+        await().during(Duration.ofMillis(200)).atMost(Duration.ofSeconds(2))
+                .until(() -> !secondStepExecuted.get());
+        assertThat(observer.getTestRunFinishedEvents(), empty());
+        assertThat(reportRecordService.getRecordedReports(), empty());
     }
 
     @org.junit.jupiter.api.Test

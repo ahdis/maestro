@@ -24,15 +24,14 @@ import jakarta.websocket.ContainerProvider;
 import jakarta.websocket.DeploymentException;
 import jakarta.websocket.Session;
 import net.ihe.gazelle.maestro.api.business.message.AbortExecution;
+import net.ihe.gazelle.maestro.api.business.message.SkipTestStep;
 import net.ihe.gazelle.maestro.api.business.message.StartTestRun;
 import net.ihe.gazelle.maestro.api.business.message.StartTestSuiteRun;
 import net.ihe.gazelle.maestro.api.business.testreport.Result;
+import net.ihe.gazelle.maestro.api.business.testreport.StepResult;
 import net.ihe.gazelle.maestro.api.business.testreport.TestReport;
-import net.ihe.gazelle.maestro.api.technical.dto.message.AbortExecutionDTO;
-import net.ihe.gazelle.maestro.api.technical.dto.message.StartTestRunDTO;
-import net.ihe.gazelle.maestro.api.technical.dto.message.StartTestSuiteRunDTO;
-import net.ihe.gazelle.maestro.api.technical.dto.message.UserInteractionCompletedDTO;
-import net.ihe.gazelle.maestro.quarkus.dao.TestRunSessionDAO;
+import net.ihe.gazelle.maestro.api.business.testrun.TestRun;
+import net.ihe.gazelle.maestro.api.technical.dto.message.*;
 import net.ihe.gazelle.maestro.quarkus.utils.ObjectFactory;
 import net.ihe.gazelle.modelmarshaller.technical.jackson.JacksonSerDes;
 import net.ihe.gazelle.modelmarshaller.technical.serialization.TextSerDes;
@@ -44,9 +43,7 @@ import org.junit.jupiter.api.TestInstance;
 import java.io.IOException;
 import java.net.URI;
 import java.time.Instant;
-import java.util.concurrent.TimeUnit;
 
-import static org.awaitility.Awaitility.await;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.*;
@@ -61,8 +58,6 @@ class TestStreamSocketControllerTest {
 
     @Inject
     TestWebSocketClient client;
-    @Inject
-    TestRunSessionDAO testRunSessionDAO;
 
     private final TextSerDes serDes = new JacksonSerDes();
 
@@ -124,6 +119,35 @@ class TestStreamSocketControllerTest {
 
             String closeReason = client.getError(session.getId());
             assertNotNull(closeReason);
+        }
+    }
+
+    @Test
+    void should_skip_test_run_step() throws DeploymentException, IOException {
+        try (Session session = ContainerProvider
+                .getWebSocketContainer()
+                .connectToServer(client, uri)) {
+            TestRun testRun = ObjectFactory.createTestRun();
+            testRun.getTest().getSteps().getFirst()
+                    .setName("skip");
+            StartTestRun startTestRun = new StartTestRun()
+                    .setTestRun(testRun);
+            String token = OIDCJWTGenerator.getValidJwt();
+            StartTestRunDTO message = new StartTestRunDTO(startTestRun, token);
+            message.setPersist(false);
+            session.getAsyncRemote().sendText(serDes.serializeAsString(message));
+
+            String maestroSessionId = client.getMaestroSessionId(session.getId());
+            SkipTestStep skip = new SkipTestStep()
+                    .setSessionId(maestroSessionId)
+                    .setTestId("test-1")
+                    .setStepName("step");
+            session.getAsyncRemote().sendText(serDes.serializeAsString(new SkipTestStepDTO(skip, token)));
+
+            TestReport report = client.getTestReport(session.getId());
+            assertEquals(StepResult.SKIPPED, report.getTestRunReports().getFirst()
+                    .getStepRunReports().getFirst().getResult());
+            TestWebSocketClient.clear(session.getId());
         }
     }
 
@@ -196,6 +220,4 @@ class TestStreamSocketControllerTest {
             TestWebSocketClient.clear(session.getId());
         }
     }
-
-
 }

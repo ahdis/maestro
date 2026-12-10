@@ -36,6 +36,9 @@ public class Instrumented4TestStepExecutor implements StepExecutor {
             if (stepRun.getName().contains("timeout")) {
                 await().during(10, TimeUnit.MILLISECONDS);
             }
+            if (stepRun.getName().contains("skip")) {
+                await().during(100, TimeUnit.MILLISECONDS);
+            }
             stepRun.getPropertyValue(Instrumented4TestStepDefinition.REQUIRED_INPUT);
 
             StepResult result = PASSED;

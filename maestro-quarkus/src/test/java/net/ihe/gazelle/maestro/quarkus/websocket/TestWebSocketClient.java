@@ -43,12 +43,14 @@ public class TestWebSocketClient {
     private final TextSerDes serDes = new JacksonSerDes();
     private static final Map<String, CompletableFuture<String>> MAESTRO_SESSION_IDS = new ConcurrentHashMap<>();
     private static final Map<String, CompletableFuture<ExecutionFinished>> EXECUTIONS = new ConcurrentHashMap<>();
+    private static final Map<String, CompletableFuture<Void>> INTERACTIONS = new ConcurrentHashMap<>();
     private static final Map<String, CompletableFuture<String>> ERRORS = new ConcurrentHashMap<>();
 
     @OnOpen
     public void onOpen(Session session) {
         MAESTRO_SESSION_IDS.put(session.getId(), new CompletableFuture<>());
         EXECUTIONS.put(session.getId(), new CompletableFuture<>());
+        INTERACTIONS.put(session.getId(), new CompletableFuture<>());
         ERRORS.put(session.getId(), new CompletableFuture<>());
     }
 
@@ -58,6 +60,9 @@ public class TestWebSocketClient {
             MessageDTO<?> message = serDes.deserialize(msg, MessageDTO.class);
             if (message instanceof TestRunStartedDTO started) {
                 maestroSessionFuture(session.getId()).complete(started.getMaestroSessionId());
+            }
+            if (message instanceof InteractWithUserDTO) {
+                interactionFuture(session.getId()).complete(null);
             }
             if (message instanceof ExecutionFinishedDTO executionFinishedDTO) {
                 executionFuture(session.getId()).complete(executionFinishedDTO.getBusinessObject());
@@ -124,6 +129,18 @@ public class TestWebSocketClient {
         }
     }
 
+    public void awaitInteraction(String sessionId) {
+        try {
+            interactionFuture(sessionId).get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+        } catch (TimeoutException e) {
+            throw new TimeoutRuntimeException(e);
+        } catch (ExecutionException e) {
+            throw new ExecutionRuntimeException(e);
+        } catch (InterruptedException _) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
     public TestReport getTestReport(String sessionId) {
         try {
             return executionFuture(sessionId).get(TIMEOUT_SECONDS, TimeUnit.SECONDS).getReport();
@@ -153,11 +170,16 @@ public class TestWebSocketClient {
     public static void clear(String sessionId) {
         MAESTRO_SESSION_IDS.remove(sessionId);
         EXECUTIONS.remove(sessionId);
+        INTERACTIONS.remove(sessionId);
         ERRORS.remove(sessionId);
     }
 
     private static CompletableFuture<String> maestroSessionFuture(String sessionId) {
         return MAESTRO_SESSION_IDS.computeIfAbsent(sessionId, ignored -> new CompletableFuture<>());
+    }
+
+    private static CompletableFuture<Void> interactionFuture(String sessionId) {
+        return INTERACTIONS.computeIfAbsent(sessionId, ignored -> new CompletableFuture<>());
     }
 
     private static CompletableFuture<ExecutionFinished> executionFuture(String sessionId) {
