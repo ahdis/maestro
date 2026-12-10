@@ -72,7 +72,8 @@ class StepRunnerTest {
         stepRunner.run(new StartStepRun(
                 "123456", "abc123", 4,
                 new StepRun(step, step.getProperties()))
-                .setExpirationTimestamp(Instant.now().plusSeconds(60)));
+                .setExpirationTimestamp(Instant.now().plusSeconds(60))
+        );
 
         StepRunFinished finished = eventProducer.awaitFinishedEvent(Duration.ofSeconds(2));
         assertEquals("Step 1", finished.getStepName());
@@ -86,10 +87,18 @@ class StepRunnerTest {
         step.setTimeout(50L);
         executorProvider.withExecutor("Step 1", stepRun -> {
             assertEquals(50L, stepRun.getTimeout());
-            return new StepRunReport().setStepName("Step 1").setType("SIMULATION").setResult(StepResult.PASSED);
+            return new StepRunReport()
+                    .setStepName("Step 1")
+                    .setType("SIMULATION")
+                    .setResult(StepResult.PASSED);
         });
 
-        stepRunner.run(new StartStepRun("session-timeout", "test", 0, new StepRun(step, step.getProperties())));
+        stepRunner.run(new StartStepRun(
+                "session-timeout",
+                "test",
+                0,
+                new StepRun(step, step.getProperties())
+        ));
 
         StepRunFinished finished = eventProducer.awaitFinishedEvent(Duration.ofSeconds(2));
         assertEquals(StepResult.PASSED, finished.getStepRunReport().getResult());

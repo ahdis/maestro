@@ -94,8 +94,13 @@ public class StepRunner {
             // User error, due to bad test definition
             LOG.atDebug().setCause(e).log("Unable to run step");
             stepRunEventProducer.notify(
-                    new StepRunFinished(startStepRun.getSessionId(), startStepRun.getTestId(), stepRun.getName(),
-                            stepRun, buildErrorReport(stepRun, e))
+                    new StepRunFinished(
+                            startStepRun.getSessionId(),
+                            startStepRun.getTestId(),
+                            stepRun.getName(),
+                            stepRun,
+                            buildErrorReport(stepRun, e)
+                    )
             );
         } catch (Exception e) {
             // Unexpected error
@@ -115,7 +120,7 @@ public class StepRunner {
                 skipTestStep.getSessionId(),
                 skipTestStep.getTestId(),
                 skipTestStep.getStepName(),
-                null,
+                new StepRun(session.currentStep(), session.getContext()),
                 new StepRunReportBuilder()
                         .setStepName(skipTestStep.getStepName())
                         .setType(session.currentStep().getType())

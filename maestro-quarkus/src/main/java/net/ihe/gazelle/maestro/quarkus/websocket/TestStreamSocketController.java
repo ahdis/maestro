@@ -194,7 +194,7 @@ public class TestStreamSocketController {
                 }
                 case SkipTestStepDTO skipTestStep -> {
                     maestro.skipTestStep(skipTestStep.getBusinessObject());
-                    maestroCaller.abortExecution();
+                    maestroCaller.cancelFutures();
                 }
                 case GradingCompletedDTO gradingCompleted ->
                         maestroCaller.completeGrading(gradingCompleted.getBusinessObject());
