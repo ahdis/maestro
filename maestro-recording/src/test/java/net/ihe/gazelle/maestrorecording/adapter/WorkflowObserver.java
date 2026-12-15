@@ -18,16 +18,19 @@ package net.ihe.gazelle.maestrorecording.adapter;
 
 import net.ihe.gazelle.maestro.api.business.MaestroObserver;
 import net.ihe.gazelle.maestro.api.business.message.*;
+import net.ihe.gazelle.maestro.api.business.message.Error;
 import net.ihe.gazelle.maestro.engine.business.RecordedOutputsObserver;
 
 import java.util.concurrent.CompletableFuture;
 
 final class WorkflowObserver implements MaestroObserver, RecordedOutputsObserver {
+
     final CompletableFuture<InteractWithUser> interaction = new CompletableFuture<>();
     final CompletableFuture<UserInteractionCompleted> answer = new CompletableFuture<>();
     final CompletableFuture<TransactionCompleted> transaction = new CompletableFuture<>();
     final CompletableFuture<StepRunFinished> recorded = new CompletableFuture<>();
     final CompletableFuture<ExecutionFinished> finished = new CompletableFuture<>();
+    final CompletableFuture<Error> error = new CompletableFuture<>();
 
     @Override
     public CompletableFuture<UserInteractionCompleted> interactWithUser(InteractWithUser request) {
@@ -55,5 +58,10 @@ final class WorkflowObserver implements MaestroObserver, RecordedOutputsObserver
     public CompletableFuture<GradingCompleted> askGrading(AskGrading request) {
         return CompletableFuture.failedFuture(
                 new UnsupportedOperationException("No grading in this scenario"));
+    }
+
+    @Override
+    public void onError(Error error) {
+        this.error.complete(error);
     }
 }

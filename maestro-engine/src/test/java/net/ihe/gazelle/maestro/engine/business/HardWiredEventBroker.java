@@ -17,6 +17,7 @@
 package net.ihe.gazelle.maestro.engine.business;
 
 import net.ihe.gazelle.maestro.api.business.message.*;
+import net.ihe.gazelle.maestro.api.business.message.Error;
 
 import java.util.concurrent.ExecutorService;
 
@@ -65,6 +66,11 @@ public class HardWiredEventBroker implements MaestroEventProducer, TestSuiteEven
     }
 
     @Override
+    public void notify(Error error) {
+        executorService.submit(() -> maestro.listen(error));
+    }
+
+    @Override
     public void notify(TestRunFinished testRunFinished) {
         executorService.submit(() -> testSuiteRunner.listen(testRunFinished));
         executorService.submit(() -> maestro.listen(testRunFinished));
@@ -74,6 +80,11 @@ public class HardWiredEventBroker implements MaestroEventProducer, TestSuiteEven
     public void command(StartTestRun startTestRun) {
         executorService.submit(() -> testRunner.run(startTestRun));
         executorService.submit(() -> maestro.listen(startTestRun));
+    }
+
+    @Override
+    public void command(RestoreTestRun restoreTestRun) {
+        executorService.submit(() -> testRunner.restore(restoreTestRun));
     }
 
     @Override

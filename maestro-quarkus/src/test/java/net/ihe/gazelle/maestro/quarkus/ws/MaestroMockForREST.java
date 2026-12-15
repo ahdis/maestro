@@ -20,6 +20,7 @@ import net.ihe.gazelle.maestro.api.business.Maestro;
 import net.ihe.gazelle.maestro.api.business.MaestroObserver;
 import net.ihe.gazelle.maestro.api.business.message.*;
 import net.ihe.gazelle.maestro.api.business.testreport.TestReport;
+import net.ihe.gazelle.maestro.api.business.testrun.TestRun;
 
 import java.io.Serializable;
 import java.util.HexFormat;
@@ -70,6 +71,14 @@ public class MaestroMockForREST implements Maestro {
               10, TimeUnit.MILLISECONDS
       );
    }
+
+    @Override
+    public void restoreTestRun(RestoreTestRun restoreTestRun, MaestroObserver observer) {
+        scheduledExecutor.schedule(
+                () -> pushExecutionFinished(new TestRun(), true, observer),
+                10, TimeUnit.MILLISECONDS
+        );
+    }
 
     @Override
     public void abortExecution(AbortExecution abortExecution) {

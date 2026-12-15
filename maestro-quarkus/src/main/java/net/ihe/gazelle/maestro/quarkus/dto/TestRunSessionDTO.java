@@ -38,6 +38,7 @@ import java.util.List;
 @JsonPropertyOrder({
         "testSessionId",
         "testRun",
+        "liveOutputs",
         "context",
         "stepCursor",
         "stepReports",
@@ -101,6 +102,25 @@ public class TestRunSessionDTO implements DTO<TestRunSession> {
      */
     public void setTestRun(TestRunDTO testRun) {
         testRunSession.setTestRun(testRun.getBusinessObject());
+    }
+
+    /**
+     * Indicates whether live outputs are enabled for this test run session.
+     *
+     * @return {@code true} if live outputs are enabled, {@code false} otherwise
+     */
+    @JsonProperty("liveOutputs")
+    public boolean getLiveOutputs() {
+        return testRunSession.isLiveOutputs();
+    }
+
+    /**
+     * Sets whether live outputs are enabled for this test run session.
+     *
+     * @param liveOutputs {@code true} to enable live outputs, {@code false} to disable it
+     */
+    public void setLiveOutputs(boolean liveOutputs) {
+        testRunSession.setLiveOutputs(liveOutputs);
     }
 
     /**

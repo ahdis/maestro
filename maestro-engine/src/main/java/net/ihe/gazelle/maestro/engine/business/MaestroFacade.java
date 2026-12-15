@@ -19,6 +19,7 @@ package net.ihe.gazelle.maestro.engine.business;
 import net.ihe.gazelle.errorhandling.business.UnexpectedError;
 import net.ihe.gazelle.maestro.api.business.MaestroObserver;
 import net.ihe.gazelle.maestro.api.business.message.*;
+import net.ihe.gazelle.maestro.api.business.message.Error;
 import net.ihe.gazelle.maestro.api.business.test.GradingMethod;
 import net.ihe.gazelle.maestro.api.business.testreport.*;
 import net.ihe.gazelle.maestro.api.business.testrun.TestRun;
@@ -106,6 +107,15 @@ public class MaestroFacade {
         );
     }
 
+    public void restoreTestRun(RestoreTestRun restoreTestRun, MaestroObserver observer) {
+        testRunObserverStore.putSession(
+                restoreTestRun.getSessionId(),
+                observer,
+                restoreTestRun.getExpirationTimestamp().plusSeconds(30)
+        );
+        maestroEventProducer.command(restoreTestRun);
+    }
+
     /**
      * Aborts the execution for the session identified by the given command, removes any registered
      * test run and test suite run observers for that session, and sends the abort command to Maestro.
@@ -187,6 +197,16 @@ public class MaestroFacade {
                     observer.onExecutionFinished(asExecutionFinished(testSuiteRunFinished));
                     testSuiteRunObserverStore.removeSession(testSuiteRunFinished.getSessionId());
                 });
+    }
+
+    /**
+     * Notifies observers that a {@link Error} event has occurred.
+     *
+     * @param error the restore error event
+     */
+    public void listen(Error error) {
+        getObserver(error.getSessionId())
+                .ifPresent(observer -> observer.onError(error));
     }
 
     /**

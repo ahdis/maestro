@@ -19,6 +19,7 @@ package net.ihe.gazelle.maestro.engine.business;
 import net.ihe.gazelle.errorhandling.business.UnexpectedErrorBuilder;
 import net.ihe.gazelle.maestro.api.business.InvalidTestRunException;
 import net.ihe.gazelle.maestro.api.business.message.*;
+import net.ihe.gazelle.maestro.api.business.message.Error;
 import net.ihe.gazelle.maestro.api.business.property.Property;
 import net.ihe.gazelle.maestro.api.business.test.Step;
 import net.ihe.gazelle.maestro.api.business.test.Test;
@@ -72,10 +73,7 @@ public class TestRunner {
         TestRun testRun = startTestRun.getTestRun();
         try {
             testRunValidator.validate(testRun).orThrow(InvalidTestRunException::new);
-            TestRunSession testRunSession = new TestRunSession(testRun)
-                    .setTestSessionId(startTestRun.getTestSessionId())
-                    .setExpirationTimestamp(startTestRun.getExpirationTimestamp());
-            sessionStore.putSession(sessionId, testRunSession, startTestRun.getExpirationTimestamp());
+            TestRunSession testRunSession = getOrCreateTestRunSession(startTestRun);
             runNextStep(testRunSession, sessionId, testRun.getTest().getId());
         } catch (Exception e) {
             Test test = testRun.getTest();
@@ -88,6 +86,29 @@ public class TestRunner {
                                     .build()
                     ).setTestSessionId(startTestRun.getTestSessionId())
             );
+        }
+    }
+
+    /**
+     * Restores execution for an existing test run session by retrieving the session state and
+     * producing a {@link StartStepRun} command for the session's current step.
+     *
+     * @param restoreTestRun the restore command containing the session identifier of the test run to restore
+     */
+    public void restore(RestoreTestRun restoreTestRun) {
+        TestRunSession session = sessionStore.getSession(restoreTestRun.getSessionId());
+        if (session != null) {
+            testRunEventProducer.command(new StartStepRun(
+                    restoreTestRun.getSessionId(),
+                    session.getTestRun().getTest().getId(),
+                    session.currentStepIndex(),
+                    new StepRun(session.currentStep(), session.getContext())
+            ).setExpirationTimestamp(session.getExpirationTimestamp()));
+        } else {
+            LOG.atError().log("Tried to restore a test run but could not find the persisted session linked to that run {}", restoreTestRun.getSessionId());
+            testRunEventProducer.notify(new Error()
+                    .setSessionId(restoreTestRun.getSessionId())
+                    .setErrorMessage("Tried to restore a test run but could not find the persisted session linked to that run " + restoreTestRun.getSessionId()));
         }
     }
 
@@ -136,6 +157,17 @@ public class TestRunner {
                 );
             }
         }
+    }
+
+    private TestRunSession getOrCreateTestRunSession(StartTestRun startTestRun) {
+        if (sessionStore.hasSession(startTestRun.getSessionId())) {
+            return sessionStore.getSession(startTestRun.getSessionId());
+        }
+        TestRunSession testRunSession = new TestRunSession(startTestRun.getTestRun())
+                .setTestSessionId(startTestRun.getTestSessionId())
+                .setExpirationTimestamp(startTestRun.getExpirationTimestamp());
+        sessionStore.putSession(startTestRun.getSessionId(), testRunSession, startTestRun.getExpirationTimestamp());
+        return testRunSession;
     }
 
     private void finishTest(String sessionId, TestRunSession testRunSession) {

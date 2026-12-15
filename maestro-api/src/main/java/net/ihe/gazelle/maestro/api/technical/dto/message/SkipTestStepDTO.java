@@ -30,7 +30,6 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 @JsonPropertyOrder({
         "type",
         "maestroSessionId",
-        "runId",
         "testId",
         "stepName"
 })
@@ -65,19 +64,6 @@ public class SkipTestStepDTO extends MessageDTO<SkipTestStep> implements Secured
 
     public void setMaestroSessionId(String sessionId) {
         message.setSessionId(sessionId);
-    }
-
-    @Schema(
-            name = "runId",
-            description = "The id of the test run execution where this step is skipped."
-    )
-    @JsonProperty("runId")
-    public Integer getRunId() {
-        return message.getRunId();
-    }
-
-    public void setRunId(Integer runId) {
-        message.setRunId(runId);
     }
 
     @Schema(

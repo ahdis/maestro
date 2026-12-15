@@ -21,6 +21,7 @@ import jakarta.enterprise.event.Event;
 import jakarta.enterprise.event.ObservesAsync;
 import jakarta.inject.Inject;
 import net.ihe.gazelle.maestro.api.business.message.*;
+import net.ihe.gazelle.maestro.api.business.message.Error;
 import net.ihe.gazelle.maestro.engine.business.MaestroEventProducer;
 import net.ihe.gazelle.maestro.engine.business.MaestroFacade;
 
@@ -54,6 +55,11 @@ public class MaestroEventController implements MaestroEventProducer {
     @Override
     public void command(StartTestRun startTestRun) {
         messageEvent.fireAsync(startTestRun);
+    }
+
+    @Override
+    public void command(RestoreTestRun restoreTestRun) {
+        messageEvent.fireAsync(restoreTestRun);
     }
 
     @Override
@@ -109,5 +115,14 @@ public class MaestroEventController implements MaestroEventProducer {
      */
     public void onTestSuiteRunFinished(@ObservesAsync TestSuiteRunFinished testSuiteRunFinished) {
         maestroFacade.listen(testSuiteRunFinished);
+    }
+
+    /**
+     * Handles asynchronously a {@link Error} event.
+     *
+     * @param error the restore error event
+     */
+    public void onRestoreError(@ObservesAsync Error error) {
+        maestroFacade.listen(error);
     }
 }

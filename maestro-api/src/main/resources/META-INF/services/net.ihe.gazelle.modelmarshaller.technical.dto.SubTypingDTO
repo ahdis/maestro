@@ -49,3 +49,5 @@ net.ihe.gazelle.maestro.api.technical.dto.message.GradingCompletedDTO
 net.ihe.gazelle.maestro.api.technical.dto.message.StepOutputsAvailableDTO
 net.ihe.gazelle.maestro.api.technical.dto.message.AbortExecutionDTO
 net.ihe.gazelle.maestro.api.technical.dto.message.SkipTestStepDTO
+net.ihe.gazelle.maestro.api.technical.dto.message.RestoreTestRunDTO
+net.ihe.gazelle.maestro.api.technical.dto.message.ErrorDTO

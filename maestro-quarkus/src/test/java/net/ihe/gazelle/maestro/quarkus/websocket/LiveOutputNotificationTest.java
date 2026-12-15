@@ -21,15 +21,23 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.websocket.RemoteEndpoint;
 import jakarta.websocket.Session;
 import net.ihe.gazelle.maestro.api.business.message.StepRunFinished;
+import net.ihe.gazelle.maestro.api.business.message.StartTestRun;
 import net.ihe.gazelle.maestro.api.business.property.ByteArrayItemProperty;
+import net.ihe.gazelle.maestro.api.technical.dto.message.StartTestRunDTO;
 import net.ihe.gazelle.maestro.api.business.testreport.StepRunReport;
+import net.ihe.gazelle.maestro.api.business.Maestro;
+import net.ihe.gazelle.modelmarshaller.technical.jackson.JacksonSerDes;
+import net.ihe.gazelle.security.business.Authz;
+import net.ihe.gazelle.maestro.quarkus.utils.ObjectFactory;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
+import java.time.Instant;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -40,7 +48,7 @@ class LiveOutputNotificationTest {
     @ParameterizedTest
     @CsvSource({"false,false,false", "false,true,false", "true,false,false", "true,true,true"})
     void requiresBothDeploymentEnablementAndClientOptIn(
-            boolean enabled, boolean optedIn, boolean expected) {
+            boolean enabled, boolean optedIn, boolean expected) throws IOException {
         Session session = mock(Session.class);
         RemoteEndpoint.Async remote = mock(RemoteEndpoint.Async.class);
         when(session.getId()).thenReturn("socket");
@@ -48,9 +56,15 @@ class LiveOutputNotificationTest {
         when(session.getRequestParameterMap())
                 .thenReturn(optedIn ? Map.of("liveOutputs", List.of("true")) : Map.of());
         WebSocketSessionService sessions = mock(WebSocketSessionService.class);
-        TestStreamSocketController controller = new TestStreamSocketController(null, null, null, null, sessions, null);
+        TestStreamSocketController controller = new TestStreamSocketController(
+                null, null, mock(Authz.class), mock(Maestro.class), sessions, null);
         controller.liveOutputsEnabled = enabled;
-        controller.onOpen(session);
+        StartTestRun startTestRun = new StartTestRun()
+                .setTestRun(ObjectFactory.createTestRun())
+                .setExpirationTimestamp(Instant.now().plusSeconds(60))
+                .setLiveOutputs(optedIn);
+        String messageString = new JacksonSerDes().serializeAsString(new StartTestRunDTO(startTestRun));
+        controller.onMessage(session, messageString);
         ArgumentCaptor<WebSocketSession> caller = ArgumentCaptor.forClass(WebSocketSession.class);
         verify(sessions).addSession(eq("socket"), caller.capture());
         StepRunReport report =

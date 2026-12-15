@@ -38,6 +38,7 @@ public class TestRunSession {
 
     private String testSessionId;
     private TestRun testRun;
+    private boolean liveOutputs;
     private List<Property> context;
     private StepCursor stepCursor;
     private List<StepRunReport> stepReports;
@@ -104,6 +105,26 @@ public class TestRunSession {
      */
     public TestRunSession setTestRun(TestRun testRun) {
         this.testRun = testRun;
+        return this;
+    }
+
+    /**
+     * Indicates whether live output is enabled for this test run session.
+     *
+     * @return {@code true} if live output is enabled, {@code false} otherwise
+     */
+    public boolean isLiveOutputs() {
+        return liveOutputs;
+    }
+
+    /**
+     * Sets whether live output is enabled for this test run session.
+     *
+     * @param liveOutputs {@code true} to enable live output, {@code false} to disable it
+     * @return the current {@code TestRunSession} instance for method chaining
+     */
+    public TestRunSession setLiveOutputs(boolean liveOutputs) {
+        this.liveOutputs = liveOutputs;
         return this;
     }
 

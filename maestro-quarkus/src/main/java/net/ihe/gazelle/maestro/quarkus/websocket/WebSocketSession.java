@@ -20,6 +20,7 @@ import jakarta.websocket.Session;
 import net.ihe.gazelle.lang.IORuntimeException;
 import net.ihe.gazelle.maestro.api.business.MaestroObserver;
 import net.ihe.gazelle.maestro.api.business.message.*;
+import net.ihe.gazelle.maestro.api.business.message.Error;
 import net.ihe.gazelle.maestro.api.technical.dto.message.*;
 import net.ihe.gazelle.maestro.engine.business.RecordedOutputsObserver;
 import net.ihe.gazelle.modelmarshaller.technical.jackson.JacksonSerDes;
@@ -186,19 +187,16 @@ public class WebSocketSession implements MaestroObserver, RecordedOutputsObserve
 
     @Override
     public void onOutputsRecorded(StepRunFinished recorded) {
-        if (!liveOutputsEnabled || recorded.getStepRunReport().getOutputs().isEmpty()) {
-            return;
+        if (liveOutputsEnabled && !recorded.getStepRunReport().getOutputs().isEmpty()) {
+            this.session.getAsyncRemote().sendText(
+                    serDes.serializeAsString(new StepOutputsAvailableDTO(new StepOutputsAvailable(
+                            recorded.getTestId(),
+                            recorded.getStepName(),
+                            recorded.getStepRunReport().getDateTime(),
+                            recorded.getStepRunReport().getOutputs()
+                    )))
+            );
         }
-        this.session
-                .getAsyncRemote()
-                .sendText(
-                        serDes.serializeAsString(
-                                new StepOutputsAvailableDTO(
-                                        new StepOutputsAvailable(
-                                                recorded.getTestId(),
-                                                recorded.getStepName(),
-                                                recorded.getStepRunReport().getDateTime(),
-                                                recorded.getStepRunReport().getOutputs()))));
     }
 
     @Override
@@ -225,6 +223,14 @@ public class WebSocketSession implements MaestroObserver, RecordedOutputsObserve
         this.session.getAsyncRemote().sendText(message);
         this.gradingFuture = new CompletableFuture<>();
         return gradingFuture;
+    }
+
+    @Override
+    public void onError(Error error) {
+        String message = serDes.serializeAsString(new ErrorDTO(error));
+        LOG.debug("Error: {}", message);
+        this.session.getAsyncRemote().sendText(message);
+        abortExecution();
     }
 
     /**

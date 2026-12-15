@@ -35,11 +35,13 @@ import net.ihe.gazelle.maestro.engine.business.stub.Instrumented4TestStepDefinit
 import net.ihe.gazelle.maestro.engine.technical.dao.SessionStoreCache;
 import net.ihe.gazelle.maestro.userinteraction.step.business.UserInteractionStepExecutor;
 import net.ihe.gazelle.security.business.acl.AccessControlList;
+import net.ihe.gazelle.maestro.api.business.message.Error;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.*;
@@ -139,6 +141,62 @@ class MaestroEngineTest {
         assertThat(report.getTestSessionId(), equalTo(TEST_SESSION_ID));
         assertThat(report.getTestRunReports(), hasSize(1));
         assertThat(report.getUnexpectedErrors(), empty());
+    }
+
+    @org.junit.jupiter.api.Test
+    void restoreTestRunResumesExecutionThroughEngine() throws InterruptedException {
+        RecordingMaestroObserver observer = new RecordingMaestroObserver();
+        Test test = createTest("test-restore", "step-running", "step-after-restore");
+        TestRun testRun = new TestRun()
+                .setTest(test)
+                .setAccessControlList(new AccessControlList().setPublic(true));
+        CountDownLatch stepStarted = new CountDownLatch(1);
+        CountDownLatch allowStepToFinish = new CountDownLatch(1);
+        stepExecutorProvider.withExecutor("step-running", stepRun -> {
+            try {
+                stepStarted.countDown();
+                allowStepToFinish.await();
+                return passedReport("step-running");
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        });
+
+        StartTestRun startTestRun = new StartTestRun()
+                .setTestSessionId(TEST_SESSION_ID)
+                .setTestRun(testRun)
+                .setPersist(true);
+        maestro.executeTest(startTestRun, observer);
+        try {
+            assertThat(stepStarted.await(5, TimeUnit.SECONDS), is(true));
+            await().atMost(Duration.ofSeconds(2))
+                    .until(() -> testRunSessionStore.hasSession(startTestRun.getSessionId()));
+
+            maestro.restoreTestRun(new RestoreTestRun()
+                    .setSessionId(startTestRun.getSessionId())
+                    .setExpirationTimestamp(Instant.now().plusSeconds(120)), observer);
+
+            await().atMost(Duration.ofSeconds(5))
+                    .until(() -> observer.getStepRunStartedEvents().size() >= 2);
+            assertThat(observer.getStepRunStartedEvents().get(1).getStepName(), equalTo("step-running"));
+        } finally {
+            maestro.abortExecution(new AbortExecution().setSessionId(startTestRun.getSessionId()));
+            allowStepToFinish.countDown();
+        }
+    }
+
+    @org.junit.jupiter.api.Test
+    void restoreUnknownTestRunReportsErrorThroughEngine() {
+        RecordingMaestroObserver observer = new RecordingMaestroObserver();
+        String unknownSessionId = "unknown-restore-session";
+
+        maestro.restoreTestRun(new RestoreTestRun()
+                .setSessionId(unknownSessionId)
+                .setExpirationTimestamp(Instant.now().plusSeconds(120)), observer);
+
+        Error error = observer.awaitError(Duration.ofSeconds(5));
+        assertThat(error.getSessionId(), equalTo(unknownSessionId));
+        assertThat(error.getErrorMessage(), containsString("could not find the persisted session"));
     }
 
     @org.junit.jupiter.api.Test

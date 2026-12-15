@@ -96,6 +96,11 @@ class SynchronousMaestroTest {
         }
 
         @Override
+        public void restoreTestRun(RestoreTestRun restoreTestRun, MaestroObserver observer) {
+            // Not needed for this test
+        }
+
+        @Override
         public void abortExecution(AbortExecution abortExecution) {
             // Not needed for this test
         }
@@ -151,6 +156,11 @@ class SynchronousMaestroTest {
 
         @Override
         public void executeTest(StartTestRun startTestRun, MaestroObserver observer) {
+            // Not needed for this test
+        }
+
+        @Override
+        public void restoreTestRun(RestoreTestRun restoreTestRun, MaestroObserver observer) {
             // Not needed for this test
         }
 

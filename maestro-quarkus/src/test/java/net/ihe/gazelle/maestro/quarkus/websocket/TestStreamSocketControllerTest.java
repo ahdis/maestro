@@ -24,6 +24,7 @@ import jakarta.websocket.ContainerProvider;
 import jakarta.websocket.DeploymentException;
 import jakarta.websocket.Session;
 import net.ihe.gazelle.maestro.api.business.message.AbortExecution;
+import net.ihe.gazelle.maestro.api.business.message.RestoreTestRun;
 import net.ihe.gazelle.maestro.api.business.message.SkipTestStep;
 import net.ihe.gazelle.maestro.api.business.message.StartTestRun;
 import net.ihe.gazelle.maestro.api.business.message.StartTestSuiteRun;
@@ -145,6 +146,62 @@ class TestStreamSocketControllerTest {
             TestReport report = client.getTestReport(session.getId());
             assertEquals(StepResult.SKIPPED, report.getTestRunReports().getFirst()
                     .getStepRunReports().get(1).getResult());
+            TestWebSocketClient.clear(session.getId());
+        }
+    }
+
+    @Test
+    void should_restore_test_run_after_reconnecting() throws DeploymentException, IOException {
+        String maestroSessionId;
+        String originalSocketSessionId = null;
+        Instant expiration = Instant.now().plusSeconds(120);
+        try (Session originalSession = ContainerProvider
+                .getWebSocketContainer()
+                .connectToServer(client, uri)) {
+            originalSocketSessionId = originalSession.getId();
+            client.holdTransactionResponses(originalSession.getId());
+            StartTestRun startTestRun = new StartTestRun()
+                    .setTestRun(ObjectFactory.createTestRun())
+                    .setExpirationTimestamp(expiration);
+            StartTestRunDTO message = new StartTestRunDTO(startTestRun, OIDCJWTGenerator.getValidJwt());
+            String messageString = serDes.serializeAsString(message);
+            originalSession.getAsyncRemote().sendText(messageString);
+
+            maestroSessionId = client.getMaestroSessionId(originalSession.getId());
+            client.awaitTransactionRequest(originalSession.getId());
+        }
+
+        try (Session restoredSession = ContainerProvider
+                .getWebSocketContainer()
+                .connectToServer(client, uri)) {
+            RestoreTestRun restoreTestRun = new RestoreTestRun()
+                    .setSessionId(maestroSessionId)
+                    .setExpirationTimestamp(expiration);
+            restoredSession.getAsyncRemote().sendText(serDes.serializeAsString(
+                    new RestoreTestRunDTO(restoreTestRun, OIDCJWTGenerator.getValidJwt())));
+
+            TestReport report = client.getTestReport(restoredSession.getId());
+            assertEquals(Result.PASSED, report.getResult());
+            TestWebSocketClient.clear(restoredSession.getId());
+        } finally {
+            TestWebSocketClient.clear(originalSocketSessionId);
+        }
+    }
+
+    @Test
+    void should_return_error_when_restoring_unknown_test_run() throws DeploymentException, IOException {
+        try (Session session = ContainerProvider
+                .getWebSocketContainer()
+                .connectToServer(client, uri)) {
+            RestoreTestRun restoreTestRun = new RestoreTestRun()
+                    .setSessionId("unknown-session")
+                    .setExpirationTimestamp(Instant.now().plusSeconds(120));
+            session.getAsyncRemote().sendText(serDes.serializeAsString(
+                    new RestoreTestRunDTO(restoreTestRun, OIDCJWTGenerator.getValidJwt())));
+
+            String error = client.getError(session.getId());
+            assertNotNull(error);
+            assertThat(error, containsString("could not find the persisted session"));
             TestWebSocketClient.clear(session.getId());
         }
     }

@@ -16,10 +16,7 @@
 
 package net.ihe.gazelle.maestro.api.business;
 
-import net.ihe.gazelle.maestro.api.business.message.AbortExecution;
-import net.ihe.gazelle.maestro.api.business.message.SkipTestStep;
-import net.ihe.gazelle.maestro.api.business.message.StartTestRun;
-import net.ihe.gazelle.maestro.api.business.message.StartTestSuiteRun;
+import net.ihe.gazelle.maestro.api.business.message.*;
 
 /**
  * Maestro execution engine. It is used to run automated tests.
@@ -41,6 +38,14 @@ public interface Maestro {
      * @param observer      the observer that will receive execution updates
      */
     void executeTest(StartTestRun startTestRun, MaestroObserver observer);
+
+    /**
+     * Restores the specified test runs and resumes execution updates through the provided observer.
+     *
+     * @param restoreTestRun the information to restore the test run
+     * @param observer the observer that will receive execution updates and interaction requests
+     */
+    void restoreTestRun(RestoreTestRun restoreTestRun, MaestroObserver observer);
 
     /**
      * Aborts an ongoing execution identified by the provided abort request.

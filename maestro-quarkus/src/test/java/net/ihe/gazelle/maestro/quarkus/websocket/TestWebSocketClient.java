@@ -66,6 +66,9 @@ public class TestWebSocketClient {
             if (message instanceof ExecutionFinishedDTO executionFinishedDTO) {
                 executionFuture(session.getId()).complete(executionFinishedDTO.getBusinessObject());
             }
+            if (message instanceof ErrorDTO errorDTO) {
+                errorFuture(session.getId()).complete(errorDTO.getErrorMessage());
+            }
             if (message instanceof AskTransactionDTO) {
                 if (HELD_TRANSACTION_RESPONSES.contains(session.getId())) {
                     transactionRequestFuture(session.getId()).complete(null);

@@ -17,6 +17,7 @@
 package net.ihe.gazelle.maestro.api.business;
 
 import net.ihe.gazelle.maestro.api.business.message.*;
+import net.ihe.gazelle.maestro.api.business.message.Error;
 import net.ihe.gazelle.maestro.api.business.property.Property;
 
 import java.util.concurrent.CompletableFuture;
@@ -112,4 +113,11 @@ public interface MaestroObserver {
      * when the grading result is available
      */
     CompletableFuture<GradingCompleted> askGrading(AskGrading askGrading);
+
+    /**
+     * Called when an error occurs during test execution.
+     *
+     * @param error the restore error event
+     */
+    void onError(Error error);
 }

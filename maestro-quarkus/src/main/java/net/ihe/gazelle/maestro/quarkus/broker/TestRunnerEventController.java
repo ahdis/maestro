@@ -21,6 +21,7 @@ import jakarta.enterprise.event.Event;
 import jakarta.enterprise.event.ObservesAsync;
 import jakarta.inject.Inject;
 import net.ihe.gazelle.maestro.api.business.message.*;
+import net.ihe.gazelle.maestro.api.business.message.Error;
 import net.ihe.gazelle.maestro.engine.business.TestRunEventProducer;
 import net.ihe.gazelle.maestro.engine.business.TestRunner;
 
@@ -55,6 +56,10 @@ public class TestRunnerEventController implements TestRunEventProducer {
         testRunner.run(startTestRun);
     }
 
+    public void onRestoreTestRun(@ObservesAsync RestoreTestRun restoreTestRun) {
+        testRunner.restore(restoreTestRun);
+    }
+
     /**
      * Handles asynchronously a {@link StepRunFinished} event by delegating to {@link TestRunner} for processing.
      *
@@ -76,6 +81,11 @@ public class TestRunnerEventController implements TestRunEventProducer {
     @Override
     public void command(StartStepRun startStepRun) {
         messageEvent.fireAsync(startStepRun);
+    }
+
+    @Override
+    public void notify(Error error) {
+        messageEvent.fireAsync(error);
     }
 
     @Override

@@ -20,6 +20,7 @@ import net.ihe.gazelle.errorhandling.business.UnexpectedErrorBuilder;
 import net.ihe.gazelle.maestro.api.business.Maestro;
 import net.ihe.gazelle.maestro.api.business.MaestroObserver;
 import net.ihe.gazelle.maestro.api.business.message.*;
+import net.ihe.gazelle.maestro.api.business.message.Error;
 import net.ihe.gazelle.maestro.api.business.property.Property;
 import net.ihe.gazelle.maestro.api.business.test.Test;
 import net.ihe.gazelle.maestro.api.business.testrun.TestRun;
@@ -75,6 +76,11 @@ public class RecordingMaestro implements Maestro {
                     testRun::getInputs);
         }
         maestro.executeTest(startTestRun, observer);
+    }
+
+    @Override
+    public void restoreTestRun(RestoreTestRun restoreTestRun, MaestroObserver observer) {
+        maestro.restoreTestRun(restoreTestRun, observer);
     }
 
     @Override
@@ -169,6 +175,11 @@ public class RecordingMaestro implements Maestro {
         @Override
         public CompletableFuture<GradingCompleted> askGrading(AskGrading askGrading) {
             return delegate.askGrading(askGrading);
+        }
+
+        @Override
+        public void onError(Error error) {
+            delegate.onError(error);
         }
     }
 }

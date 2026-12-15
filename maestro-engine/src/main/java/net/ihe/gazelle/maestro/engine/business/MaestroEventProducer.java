@@ -16,10 +16,7 @@
 
 package net.ihe.gazelle.maestro.engine.business;
 
-import net.ihe.gazelle.maestro.api.business.message.AbortExecution;
-import net.ihe.gazelle.maestro.api.business.message.SkipTestStep;
-import net.ihe.gazelle.maestro.api.business.message.StartTestRun;
-import net.ihe.gazelle.maestro.api.business.message.StartTestSuiteRun;
+import net.ihe.gazelle.maestro.api.business.message.*;
 import net.ihe.gazelle.maestro.api.business.test.Step;
 import net.ihe.gazelle.maestro.api.business.test.Test;
 import net.ihe.gazelle.maestro.api.business.test.TestSuite;
@@ -43,6 +40,13 @@ public interface MaestroEventProducer {
      * @param startTestRun the event representing the start of a test run
      */
     void command(final StartTestRun startTestRun);
+
+    /**
+     * Sends a command to restore test runs for an execution session.
+     *
+     * @param restoreTestRun the event representing the request to restore test runs
+     */
+    void command(final RestoreTestRun restoreTestRun);
 
     /**
      * Sends a command to abort a {@link TestRun}.

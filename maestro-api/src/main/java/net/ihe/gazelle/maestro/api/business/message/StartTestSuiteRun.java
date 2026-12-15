@@ -51,7 +51,12 @@ public class StartTestSuiteRun implements Message {
     /**
      * Whether to persist the test suite run execution or not
      */
-    private boolean persist;
+    private boolean persist = false;
+
+    /**
+     * Whether to persist step outputs in real time or not
+     */
+    private boolean liveOutputs = false;
 
     /**
      * The expiration timestamp for the test suite run execution
@@ -153,6 +158,26 @@ public class StartTestSuiteRun implements Message {
      */
     public StartTestSuiteRun setPersist(boolean persist) {
         this.persist = persist;
+        return this;
+    }
+
+    /**
+     * Indicates whether live outputs are enabled for the test run execution.
+     *
+     * @return true if live outputs are enabled, false otherwise.
+     */
+    public boolean isLiveOutputs() {
+        return liveOutputs;
+    }
+
+    /**
+     * Sets whether live outputs are enabled for the current test run configuration.
+     *
+     * @param liveOutputs a boolean indicating whether live outputs should be enabled (true) or disabled (false).
+     * @return the current instance of {@code StartTestSuiteRun} for method chaining.
+     */
+    public StartTestSuiteRun setLiveOutputs(boolean liveOutputs) {
+        this.liveOutputs = liveOutputs;
         return this;
     }
 

@@ -16,11 +16,27 @@
 
 package net.ihe.gazelle.maestro.api.business.message;
 
+import net.ihe.gazelle.maestro.api.business.test.Test;
+
 import java.io.Serializable;
+import java.time.Instant;
 
 /**
  * Marker interface for all messages used by Maestro.
  */
 public interface Message extends Serializable {
 
+    /**
+     * Calculates the timeout instant based on the provided timeout duration.
+     *
+     * @param timeoutSeconds the timeout duration in seconds, or {@code null} to use the default timeout
+     * @return the instant at which the timeout occurs
+     */
+    static Instant getTimeout(Long timeoutSeconds) {
+        if (timeoutSeconds != null) {
+            return Instant.now().plusSeconds(timeoutSeconds);
+        } else {
+            return Instant.now().plusMillis(Test.TEST_DEFAULT_TIMEOUT_MILLIS);
+        }
+    }
 }

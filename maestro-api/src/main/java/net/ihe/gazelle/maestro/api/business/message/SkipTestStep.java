@@ -35,11 +35,6 @@ public class SkipTestStep implements Message {
     private String sessionId;
 
     /**
-     * The run identifier associated with this message.
-     */
-    private Integer runId;
-
-    /**
      * The id of the test associated with this message.
      */
     private String testId;
@@ -73,26 +68,6 @@ public class SkipTestStep implements Message {
      */
     public SkipTestStep setSessionId(String sessionId) {
         this.sessionId = sessionId;
-        return this;
-    }
-
-    /**
-     * Retrieves the run identifier associated with this skip test step message.
-     *
-     * @return the run identifier.
-     */
-    public Integer getRunId() {
-        return runId;
-    }
-
-    /**
-     * Sets the run identifier associated with this skip test step message.
-     *
-     * @param runId the run identifier.
-     * @return this skip test step message.
-     */
-    public SkipTestStep setRunId(Integer runId) {
-        this.runId = runId;
         return this;
     }
 

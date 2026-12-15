@@ -18,6 +18,7 @@ package net.ihe.gazelle.maestro.engine.business.mock;
 
 import net.ihe.gazelle.maestro.api.business.MaestroObserver;
 import net.ihe.gazelle.maestro.api.business.message.*;
+import net.ihe.gazelle.maestro.api.business.message.Error;
 
 import java.time.Duration;
 import java.util.List;
@@ -32,6 +33,7 @@ public class RecordingMaestroObserver implements MaestroObserver {
     private final List<StepRunFinished> stepRunFinishedEvents = new CopyOnWriteArrayList<>();
     private final List<TestRunFinished> testRunFinishedEvents = new CopyOnWriteArrayList<>();
     private final CompletableFuture<ExecutionFinished> future = new CompletableFuture<>();
+    private final CompletableFuture<Error> error = new CompletableFuture<>();
 
     @Override
     public void onTestRunStarted(TestRunStarted testRunStarted) {
@@ -75,11 +77,24 @@ public class RecordingMaestroObserver implements MaestroObserver {
                 .setResult(GradingResult.PASSED));
     }
 
+    @Override
+    public void onError(Error error) {
+        this.error.complete(error);
+    }
+
     public ExecutionFinished awaitSuiteFinished(Duration timeout) {
         try {
             return future.get(timeout.toMillis(), TimeUnit.MILLISECONDS);
         } catch (Exception e) {
             throw new AssertionError("Test suite did not finish in time", e);
+        }
+    }
+
+    public Error awaitError(Duration timeout) {
+        try {
+            return error.get(timeout.toMillis(), TimeUnit.MILLISECONDS);
+        } catch (Exception e) {
+            throw new AssertionError("Observer did not receive an error in time", e);
         }
     }
 

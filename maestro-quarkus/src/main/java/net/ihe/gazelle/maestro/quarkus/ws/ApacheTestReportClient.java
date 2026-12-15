@@ -20,6 +20,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.ws.rs.core.HttpHeaders;
 import net.ihe.gazelle.maestro.api.business.MaestroObserver;
 import net.ihe.gazelle.maestro.api.business.message.*;
+import net.ihe.gazelle.maestro.api.business.message.Error;
 import net.ihe.gazelle.maestro.api.business.testreport.TestReport;
 import net.ihe.gazelle.maestro.api.technical.dto.report.TestReportDTO;
 import net.ihe.gazelle.modelmarshaller.technical.jackson.JacksonSerDes;
@@ -86,6 +87,11 @@ public class ApacheTestReportClient implements MaestroObserver {
     @Override
     public CompletableFuture<GradingCompleted> askGrading(AskGrading askGrading) {
         throw new UnsupportedOperationException("Manual grading is not supported via REST API.");
+    }
+
+    @Override
+    public void onError(Error error) {
+        throw new UnsupportedOperationException("Restoring test run is not supported via REST API.");
     }
 
     private void sendTestReport(TestReport testReport, String reportLocation) {
