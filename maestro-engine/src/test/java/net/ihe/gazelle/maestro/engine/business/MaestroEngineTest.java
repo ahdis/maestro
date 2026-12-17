@@ -17,7 +17,9 @@
 package net.ihe.gazelle.maestro.engine.business;
 
 import net.ihe.gazelle.maestro.api.business.MaestroObserver;
+import net.ihe.gazelle.maestro.api.business.manual.stub.UserInteractionHandlerStub;
 import net.ihe.gazelle.maestro.api.business.message.*;
+import net.ihe.gazelle.maestro.api.business.message.Error;
 import net.ihe.gazelle.maestro.api.business.property.StringProperty;
 import net.ihe.gazelle.maestro.api.business.property.SupportedInputsProperty;
 import net.ihe.gazelle.maestro.api.business.test.*;
@@ -25,7 +27,6 @@ import net.ihe.gazelle.maestro.api.business.test.Test;
 import net.ihe.gazelle.maestro.api.business.testreport.*;
 import net.ihe.gazelle.maestro.api.business.testrun.TestRun;
 import net.ihe.gazelle.maestro.api.business.testrun.TestSuiteRun;
-import net.ihe.gazelle.maestro.api.business.manual.stub.UserInteractionHandlerStub;
 import net.ihe.gazelle.maestro.engine.business.context.TestRunSession;
 import net.ihe.gazelle.maestro.engine.business.context.TestSuiteSession;
 import net.ihe.gazelle.maestro.engine.business.mock.InMemoryTestReportRecordingService;
@@ -35,7 +36,6 @@ import net.ihe.gazelle.maestro.engine.business.stub.Instrumented4TestStepDefinit
 import net.ihe.gazelle.maestro.engine.technical.dao.SessionStoreCache;
 import net.ihe.gazelle.maestro.userinteraction.step.business.UserInteractionStepExecutor;
 import net.ihe.gazelle.security.business.acl.AccessControlList;
-import net.ihe.gazelle.maestro.api.business.message.Error;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -174,7 +174,8 @@ class MaestroEngineTest {
 
             maestro.restoreTestRun(new RestoreTestRun()
                     .setSessionId(startTestRun.getSessionId())
-                    .setExpirationTimestamp(Instant.now().plusSeconds(120)), observer);
+                    .setExpirationTimestamp(Instant.now().plusSeconds(120))
+                    .setTestRun(testRun), observer);
 
             await().atMost(Duration.ofSeconds(5))
                     .until(() -> observer.getStepRunStartedEvents().size() >= 2);
@@ -189,10 +190,15 @@ class MaestroEngineTest {
     void restoreUnknownTestRunReportsErrorThroughEngine() {
         RecordingMaestroObserver observer = new RecordingMaestroObserver();
         String unknownSessionId = "unknown-restore-session";
+        Test test = createTest("test-restore", "step-running", "step-after-restore");
+        TestRun testRun = new TestRun()
+                .setTest(test)
+                .setAccessControlList(new AccessControlList().setPublic(true));
 
         maestro.restoreTestRun(new RestoreTestRun()
                 .setSessionId(unknownSessionId)
-                .setExpirationTimestamp(Instant.now().plusSeconds(120)), observer);
+                .setExpirationTimestamp(Instant.now().plusSeconds(120))
+                .setTestRun(testRun), observer);
 
         Error error = observer.awaitError(Duration.ofSeconds(5));
         assertThat(error.getSessionId(), equalTo(unknownSessionId));
