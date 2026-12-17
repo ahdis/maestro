@@ -19,6 +19,7 @@ package net.ihe.gazelle.maestro.quarkus.websocket;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.websocket.RemoteEndpoint;
+import jakarta.websocket.SendHandler;
 import jakarta.websocket.Session;
 import net.ihe.gazelle.maestro.api.business.message.StepRunFinished;
 import net.ihe.gazelle.maestro.api.business.message.StartTestRun;
@@ -77,7 +78,7 @@ class LiveOutputNotificationTest {
                 .onOutputsRecorded(
                         new StepRunFinished("session", "test", "Validate", null, report));
         if (expected) {
-            verify(remote).sendText(anyString());
+            verify(remote).sendText(anyString(), any(SendHandler.class));
         } else {
             verifyNoInteractions(remote);
         }
@@ -99,7 +100,7 @@ class LiveOutputNotificationTest {
                 .onOutputsRecorded(
                         new StepRunFinished("session", "test", "Validate", null, report));
         ArgumentCaptor<String> json = ArgumentCaptor.forClass(String.class);
-        verify(remote).sendText(json.capture());
+        verify(remote).sendText(json.capture(), any(SendHandler.class));
         JsonNode payload = new ObjectMapper().readTree(json.getValue());
         assertEquals("STEP_OUTPUTS_AVAILABLE", payload.path("type").asText());
         assertEquals("Validate", payload.path("stepName").asText());

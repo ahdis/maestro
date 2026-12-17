@@ -107,6 +107,14 @@ public class MaestroFacade {
         );
     }
 
+    /**
+     * Restores a test run by registering the observer for the restore session and sending the restore
+     * command to Maestro.
+     *
+     * @param restoreTestRun the restore command containing the session identifier, expiration timestamp,
+     *                       and test run to restore
+     * @param observer the observer to register for events related to the restored test run
+     */
     public void restoreTestRun(RestoreTestRun restoreTestRun, MaestroObserver observer) {
         testRunObserverStore.putSession(
                 restoreTestRun.getSessionId(),

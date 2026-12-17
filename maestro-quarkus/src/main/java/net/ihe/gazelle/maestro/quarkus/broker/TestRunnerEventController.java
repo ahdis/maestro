@@ -56,6 +56,11 @@ public class TestRunnerEventController implements TestRunEventProducer {
         testRunner.run(startTestRun);
     }
 
+    /**
+     * Handles asynchronously a {@link RestoreTestRun} event by delegating execution to {@link TestRunner}.
+     *
+     * @param restoreTestRun the restore test run event
+     */
     public void onRestoreTestRun(@ObservesAsync RestoreTestRun restoreTestRun) {
         testRunner.restore(restoreTestRun);
     }
