@@ -37,6 +37,7 @@ import java.time.Instant;
         "testSessionId",
         "timeoutSeconds",
         "persist",
+        "liveOutputs"
 })
 public class StartTestRunDTO extends MessageDTO<StartTestRun> implements SecuredMessageDTO {
 
@@ -47,6 +48,10 @@ public class StartTestRunDTO extends MessageDTO<StartTestRun> implements Secured
 
     public StartTestRunDTO() {
         this(new StartTestRun(), "");
+    }
+
+    public StartTestRunDTO(StartTestRun startTestRun) {
+        this(startTestRun, "");
     }
 
     public StartTestRunDTO(StartTestRun startTestRun, String authorization) {
@@ -104,6 +109,19 @@ public class StartTestRunDTO extends MessageDTO<StartTestRun> implements Secured
 
     public void setPersist(boolean persist) {
         message.setPersist(persist);
+    }
+
+    @Schema(
+            name = "liveOutputs",
+            description = "Whether to persist step outputs in real time or not."
+    )
+    @JsonProperty("liveOutputs")
+    public boolean isLiveOutputs() {
+        return message.isLiveOutputs();
+    }
+
+    public void setLiveOutputs(boolean liveOutputs) {
+        message.setLiveOutputs(liveOutputs);
     }
 
     @Override

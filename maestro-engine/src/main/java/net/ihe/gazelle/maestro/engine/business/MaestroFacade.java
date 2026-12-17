@@ -16,8 +16,11 @@
 
 package net.ihe.gazelle.maestro.engine.business;
 
+import net.ihe.gazelle.errorhandling.business.UnexpectedError;
 import net.ihe.gazelle.maestro.api.business.MaestroObserver;
 import net.ihe.gazelle.maestro.api.business.message.*;
+import net.ihe.gazelle.maestro.api.business.message.Error;
+import net.ihe.gazelle.maestro.api.business.test.GradingMethod;
 import net.ihe.gazelle.maestro.api.business.testreport.*;
 import net.ihe.gazelle.maestro.api.business.testrun.TestRun;
 import net.ihe.gazelle.maestro.api.business.testrun.TestRunValidator;
@@ -105,6 +108,44 @@ public class MaestroFacade {
     }
 
     /**
+     * Restores a test run by registering the observer for the restore session and sending the restore
+     * command to Maestro.
+     *
+     * @param restoreTestRun the restore command containing the session identifier, expiration timestamp,
+     *                       and test run to restore
+     * @param observer the observer to register for events related to the restored test run
+     */
+    public void restoreTestRun(RestoreTestRun restoreTestRun, MaestroObserver observer) {
+        testRunObserverStore.putSession(
+                restoreTestRun.getSessionId(),
+                observer,
+                restoreTestRun.getExpirationTimestamp().plusSeconds(30)
+        );
+        maestroEventProducer.command(restoreTestRun);
+    }
+
+    /**
+     * Aborts the execution for the session identified by the given command, removes any registered
+     * test run and test suite run observers for that session, and sends the abort command to Maestro.
+     *
+     * @param abortExecution the command containing the session identifier of the execution to abort
+     */
+    public void abortExecution(AbortExecution abortExecution) {
+        testRunObserverStore.removeSession(abortExecution.getSessionId());
+        testSuiteRunObserverStore.removeSession(abortExecution.getSessionId());
+        maestroEventProducer.command(abortExecution);
+    }
+
+    /**
+     * Notifies observers that a {@link SkipTestStep} event has occurred.
+     *
+     * @param skipTestStep the skip test step event
+     */
+    public void skipTestStep(SkipTestStep skipTestStep) {
+        maestroEventProducer.command(skipTestStep);
+    }
+
+    /**
      * Notifies observers that a {@link StartTestRun} event has occurred.
      *
      * @param startTestRun the start test run event
@@ -166,7 +207,22 @@ public class MaestroFacade {
                 });
     }
 
-    /** Returns the active observer for evidence recording in an existing session. */
+    /**
+     * Notifies observers that a {@link Error} event has occurred.
+     *
+     * @param error the restore error event
+     */
+    public void listen(Error error) {
+        getObserver(error.getSessionId())
+                .ifPresent(observer -> observer.onError(error));
+    }
+
+    /**
+     * Returns the active observer for evidence recording in an existing session.
+     *
+     * @param sessionId the session identifier
+     * @return the active observer for evidence recording in an existing session
+     */
     public Optional<MaestroObserver> evidenceObserver(String sessionId) {
         return getObserver(sessionId);
     }
@@ -183,9 +239,23 @@ public class MaestroFacade {
                         .map(SystemUnderTestBuilder::new)
                         .toList());
         testReportBuilder.setTestSuiteName(testRun.getTest().getName());
+        addOnlyDONEResultError(testRun, testRunFinished.getTestRunReport());
         testReportBuilder.addTestRunReport(testRunFinished.getTestRunReport());
         TestReport testReport = testReportBuilder.build();
         return new ExecutionFinished(testRunFinished.getSessionId(), testRunFinished.getTestRun(), testReport);
+    }
+
+    private void addOnlyDONEResultError(TestRun testRun, TestRunReport testRunReport) {
+        if (GradingMethod.AUTOMATED.equals(testRun.getTest().getGradingMethod())) {
+            for (StepRunReport stepRunReport : testRunReport.getStepRunReports()) {
+                if (!StepResult.DONE.equals(stepRunReport.getResult())) {
+                    return;
+                }
+            }
+            testRunReport.addUnexpectedError(new UnexpectedError()
+                    .setName("Test with only DONE results error")
+                    .setMessage("This test does not contain any step with a result from which a PASSED or FAILED conclusion can be drawn."));
+        }
     }
 
     private ExecutionFinished asExecutionFinished(TestSuiteRunFinished testSuiteRunFinished) {

@@ -75,9 +75,8 @@ public class StoreFactory {
     public SessionStore<TestRunSession> getTestRunSessionStore() {
         if (isDatabaseAvailable()) {
             return testRunSessionDAO;
-        } else {
-            return new SessionStoreCache<>();
         }
+        return new SessionStoreCache<>();
     }
 
     /**

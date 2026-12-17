@@ -220,7 +220,12 @@ public class TestSuiteRun implements Serializable {
       return true;
    }
 
-   /** Checks each referenced test against suite inputs and that reference's additional inputs. */
+    /**
+     * Checks if the output aliases of this test suite run are disjoint from the inputs.
+     *
+     * @return {@code true} if the output aliases are disjoint from the inputs,
+     *         {@code false} otherwise.
+     */
    public boolean areOutputAliasesDisjointFromInputs() {
       if (!areAllReferencedTestsAttached()) {
          return true;

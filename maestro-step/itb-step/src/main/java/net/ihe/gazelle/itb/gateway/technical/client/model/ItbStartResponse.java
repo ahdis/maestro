@@ -26,14 +26,32 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ItbStartResponse {
 
-   private List<ItbSessionCreationInformation> createdSessions;
+    private List<ItbSessionCreationInformation> createdSessions;
 
-   public List<ItbSessionCreationInformation> getCreatedSessions() {
-      return createdSessions;
-   }
+    /**
+     * Default constructor.
+     */
+    public ItbStartResponse() {
+        // Default constructor.
+    }
 
-   public ItbStartResponse setCreatedSessions(List<ItbSessionCreationInformation> createdSessions) {
-      this.createdSessions = createdSessions;
-      return this;
-   }
+    /**
+     * Returns the ITB sessions created by the start response.
+     *
+     * @return the list of created ITB session creation information
+     */
+    public List<ItbSessionCreationInformation> getCreatedSessions() {
+        return createdSessions;
+    }
+
+    /**
+     * Sets the ITB sessions created by the start response.
+     *
+     * @param createdSessions the list of created ITB session creation information
+     * @return this start response instance
+     */
+    public ItbStartResponse setCreatedSessions(List<ItbSessionCreationInformation> createdSessions) {
+        this.createdSessions = createdSessions;
+        return this;
+    }
 }

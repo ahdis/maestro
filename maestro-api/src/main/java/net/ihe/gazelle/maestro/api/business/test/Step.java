@@ -51,9 +51,14 @@ public class Step implements Serializable {
     private long timeout = Test.TEST_DEFAULT_TIMEOUT_MILLIS;
 
     /**
-     * Whether the step is optional.
+     * Whether the step accepts unsolicited evidence.
      */
-    private boolean optional = false;
+    private boolean acceptUnsolicitedEvidence = false;
+
+    /**
+     * Whether the step can be skipped.
+     */
+    private boolean isSkippable = false;
 
     /**
      * The properties of the step.
@@ -167,22 +172,42 @@ public class Step implements Serializable {
     }
 
     /**
-     * Whether the step is optional.
+     * Indicates whether this step accepts unsolicited evidence.
      *
-     * @return true if the step is optional, false otherwise
+     * @return {@code true} if unsolicited evidence is accepted; {@code false} otherwise
      */
-    public boolean isOptional() {
-        return optional;
+    public boolean isAcceptUnsolicitedEvidence() {
+        return acceptUnsolicitedEvidence;
     }
 
     /**
-     * Sets whether the step is optional.
+     * Sets whether this step accepts unsolicited evidence and returns the current instance for method chaining.
      *
-     * @param optional true if the step is optional, false otherwise
+     * @param acceptUnsolicitedEvidence {@code true} to accept unsolicited evidence; {@code false} otherwise
      * @return the current {@code Step} instance
      */
-    public Step setOptional(boolean optional) {
-        this.optional = optional;
+    public Step setAcceptUnsolicitedEvidence(boolean acceptUnsolicitedEvidence) {
+        this.acceptUnsolicitedEvidence = acceptUnsolicitedEvidence;
+        return this;
+    }
+
+    /**
+     * Indicates whether this step can be skipped.
+     *
+     * @return {@code true} if this step is skippable; {@code false} otherwise
+     */
+    public boolean isSkippable() {
+        return isSkippable;
+    }
+
+    /**
+     * Sets whether this step can be skipped.
+     *
+     * @param skippable {@code true} to allow skipping this step; {@code false} otherwise
+     * @return the current {@code Step} instance
+     */
+    public Step setSkippable(boolean skippable) {
+        isSkippable = skippable;
         return this;
     }
 
@@ -252,26 +277,6 @@ public class Step implements Serializable {
      */
     public synchronized <T extends Serializable> T getPropertyValue(String name) {
         return getProperty(name).getValue();
-    }
-
-    /**
-     * Whether the step accepts unsolicited evidence.
-     *
-     * @return true if the step accepts unsolicited evidence, false otherwise
-     */
-    public boolean isAcceptUnsolicitedEvidence() {
-        return acceptUnsolicitedEvidence;
-    }
-
-    /**
-     * Sets whether the step accepts unsolicited evidence.
-     *
-     * @param acceptUnsolicitedEvidence true if the step should accept unsolicited evidence, false otherwise
-     * @return the current step instance
-     */
-    public Step setAcceptUnsolicitedEvidence(boolean acceptUnsolicitedEvidence) {
-        this.acceptUnsolicitedEvidence = acceptUnsolicitedEvidence;
-        return this;
     }
 
     /**

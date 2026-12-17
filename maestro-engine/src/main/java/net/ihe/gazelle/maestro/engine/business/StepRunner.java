@@ -18,6 +18,7 @@ package net.ihe.gazelle.maestro.engine.business;
 
 import net.ihe.gazelle.errorhandling.business.UnexpectedErrorBuilder;
 import net.ihe.gazelle.lang.TimeoutRuntimeException;
+import net.ihe.gazelle.maestro.api.business.message.SkipTestStep;
 import net.ihe.gazelle.maestro.api.business.message.StartStepRun;
 import net.ihe.gazelle.maestro.api.business.message.StepRunFinished;
 import net.ihe.gazelle.maestro.api.business.property.MissingPropertyException;
@@ -25,12 +26,16 @@ import net.ihe.gazelle.maestro.api.business.testreport.StepResult;
 import net.ihe.gazelle.maestro.api.business.testreport.StepRunReport;
 import net.ihe.gazelle.maestro.api.business.testreport.StepRunReportBuilder;
 import net.ihe.gazelle.maestro.api.business.testreport.validator.StepRunReportValidator;
+import net.ihe.gazelle.maestro.engine.business.context.SessionStore;
+import net.ihe.gazelle.maestro.engine.business.context.TestRunSession;
 import net.ihe.gazelle.maestro.spi.business.StepExecutor;
 import net.ihe.gazelle.maestro.spi.business.StepRun;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
@@ -39,10 +44,11 @@ import java.util.concurrent.TimeoutException;
  */
 public class StepRunner {
 
-    private static final Logger logger = org.slf4j.LoggerFactory.getLogger(StepRunner.class);
+    private static final Logger LOG = LoggerFactory.getLogger(StepRunner.class);
 
     private final StepExecutorProvider stepExecutorProvider;
     private final StepRunEventProducer stepRunEventProducer;
+    private final SessionStore<TestRunSession> testSessionStore;
     private final StepRunReportValidator stepRunReportValidator = new StepRunReportValidator();
 
     /**
@@ -50,10 +56,12 @@ public class StepRunner {
      *
      * @param stepExecutorProvider the provider used to obtain {@link StepExecutor} instances for executing steps
      * @param stepRunEventProducer the producer used to notify step run events
+     * @param testSessionStore     the store used to obtain {@link TestRunSession} instances for the current session
      */
-    public StepRunner(StepExecutorProvider stepExecutorProvider, StepRunEventProducer stepRunEventProducer) {
+    public StepRunner(StepExecutorProvider stepExecutorProvider, StepRunEventProducer stepRunEventProducer, SessionStore<TestRunSession> testSessionStore) {
         this.stepExecutorProvider = stepExecutorProvider;
         this.stepRunEventProducer = stepRunEventProducer;
+        this.testSessionStore = testSessionStore;
     }
 
     /**
@@ -81,16 +89,23 @@ public class StepRunner {
                     new StepRunFinished(startStepRun.getSessionId(), startStepRun.getTestId(), stepRun.getName(),
                             stepRun, report)
             );
+        } catch (CancellationException _) {
+            LOG.atDebug().log("Step {} execution cancelled", startStepRun.getStepRun().getName());
         } catch (UnknownStepException | MissingPropertyException | ClassCastException e) {
             // User error, due to bad test definition
-            logger.atDebug().setCause(e).log("Unable to run step");
+            LOG.atDebug().setCause(e).log("Unable to run step");
             stepRunEventProducer.notify(
-                    new StepRunFinished(startStepRun.getSessionId(), startStepRun.getTestId(), stepRun.getName(),
-                            stepRun, buildErrorReport(stepRun, e))
+                    new StepRunFinished(
+                            startStepRun.getSessionId(),
+                            startStepRun.getTestId(),
+                            stepRun.getName(),
+                            stepRun,
+                            buildErrorReport(stepRun, e)
+                    )
             );
         } catch (Exception e) {
             // Unexpected error
-            logger.error("Unexpected error while running step: sessionId={}, testId={}, stepIndex={}, elapsedMs={}",
+            LOG.error("Unexpected error while running step: sessionId={}, testId={}, stepIndex={}, elapsedMs={}",
                     startStepRun.getSessionId(), startStepRun.getTestId(), startStepRun.getStepIndex(),
                     TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started), e);
             stepRunEventProducer.notify(
@@ -98,6 +113,25 @@ public class StepRunner {
                             stepRun, buildErrorReport(stepRun, e))
             );
         }
+    }
+
+    /**
+     * Handles asynchronously a {@link SkipTestStep} event by delegating execution to {@link StepRunner}.
+     *
+     * @param skipTestStep the skip test step event
+     */
+    public void skip(SkipTestStep skipTestStep) {
+        TestRunSession session = testSessionStore.getSession(skipTestStep.getSessionId());
+        stepRunEventProducer.notify(new StepRunFinished(
+                skipTestStep.getSessionId(),
+                skipTestStep.getTestId(),
+                skipTestStep.getStepName(),
+                new StepRun(session.currentStep(), session.getContext()),
+                new StepRunReportBuilder()
+                        .setStepName(skipTestStep.getStepName())
+                        .setType(session.currentStep().getType())
+                        .setResult(StepResult.SKIPPED)
+                        .build()));
     }
 
     private static StepRunReport buildErrorReport(StepRun stepRun, Throwable e) {

@@ -18,6 +18,7 @@ package net.ihe.gazelle.maestro.api.business;
 
 import net.ihe.gazelle.lang.ExecutionRuntimeException;
 import net.ihe.gazelle.maestro.api.business.message.*;
+import net.ihe.gazelle.maestro.api.business.message.Error;
 import net.ihe.gazelle.maestro.api.business.testreport.LocalizedTestReport;
 import net.ihe.gazelle.maestro.api.business.testreport.TestReport;
 import net.ihe.gazelle.maestro.api.business.testrun.TestRunValidator;
@@ -123,6 +124,11 @@ public class SynchronousMaestro {
         }
 
         @Override
+        public CompletableFuture<TransactionCompleted> askTransaction(AskTransaction transaction) {
+            throw new UnsupportedOperationException("Transaction is not supported via REST API.");
+        }
+
+        @Override
         public void onExecutionFinished(ExecutionFinished executionFinished) {
             LocalizedTestReport localizedTestReport = new LocalizedTestReport(executionFinished.getReport(), executionFinished.getReportLocation());
             future.complete(localizedTestReport);
@@ -131,6 +137,11 @@ public class SynchronousMaestro {
         @Override
         public CompletableFuture<GradingCompleted> askGrading(AskGrading askGrading) {
             throw new UnsupportedOperationException("Manual grading is not supported via REST API.");
+        }
+
+        @Override
+        public void onError(Error error) {
+            throw new UnsupportedOperationException("Restoring test run is not supported via REST API.");
         }
     }
 

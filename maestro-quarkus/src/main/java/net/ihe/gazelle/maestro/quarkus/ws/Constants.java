@@ -353,4 +353,55 @@ public class Constants {
    ]
 }
 """;
+
+    /**
+     * Test case validation example
+     */
+    static final String TEST_CASE_JSON = """
+{
+  "id": "validationTest",
+  "name": "Validation Test Name",
+  "steps": [
+    {
+      "name": "Validation Step",
+      "type": "VALIDATION",
+      "properties": [
+        {
+          "name": "validationService",
+          "type": "STRING",
+          "value": "MyValidator"
+        },
+        {
+          "name": "validationProfile",
+          "type": "STRING",
+          "value": "MyValidationProfile"
+        },
+        {
+          "name": "contentToValidate",
+          "type": "BYTE_ARRAY",
+          "value": "${inputFile1}"
+        }
+      ]
+    }
+  ]
+}
+""";
+
+    static final String TEST_CASE_YAML = """
+id: validationTest
+name: Validation Test Name
+steps:
+- name: Validation Step
+  type: VALIDATION
+  properties:
+  - name: validationService
+    type: STRING
+    value: MyValidator
+  - name: validationProfile
+    type: STRING
+    value: MyValidationProfile
+  - name: contentToValidate
+    type: BYTE_ARRAY
+    value: "${inputFile1}"
+""";
 }

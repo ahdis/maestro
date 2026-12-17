@@ -18,14 +18,25 @@ package net.ihe.gazelle.maestro.spi.technical.stub;
 
 import net.ihe.gazelle.maestro.spi.technical.ConfigProvider;
 
+import java.util.Objects;
+
+/**
+ * Stub implementation of the ConfigProvider interface.
+ */
 public class ConfigProviderStub implements ConfigProvider {
+
+    /**
+     * Default constructor.
+     */
+    public ConfigProviderStub() {
+        // Default constructor
+    }
 
     @Override
     public String getConfig(String key) {
-        return switch (key) {
-            case "gzl.maestro.url" -> "http://localhost/maestro";
-            case "gzl.grading.default.timeout.minutes" -> "1";
-            default -> "";
-        };
+        if (Objects.equals(key, "gzl.maestro.url")) {
+            return "http://localhost/maestro";
+        }
+        return "";
     }
 }

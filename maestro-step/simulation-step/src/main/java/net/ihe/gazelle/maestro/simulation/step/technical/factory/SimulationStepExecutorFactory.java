@@ -18,7 +18,7 @@ package net.ihe.gazelle.maestro.simulation.step.technical.factory;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import net.ihe.gazelle.maestro.api.business.test.Step;
-import net.ihe.gazelle.maestro.api.business.userinteract.UserInteractionHandler;
+import net.ihe.gazelle.maestro.api.business.manual.UserInteractionHandler;
 import net.ihe.gazelle.maestro.simulation.step.business.SimulationHandler;
 import net.ihe.gazelle.maestro.simulation.step.business.SimulationStepDefinition;
 import net.ihe.gazelle.maestro.simulation.step.business.SimulationStepExecutor;

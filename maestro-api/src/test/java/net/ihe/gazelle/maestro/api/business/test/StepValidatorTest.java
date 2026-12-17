@@ -34,7 +34,7 @@ class StepValidatorTest {
    void testStepMustHaveName() {
       Step step = new Step().setName(null).setType("ACTION");
       StepValidator validator = new StepValidator();
-      assertInvalid(validator.validate(step), "Step Name must be set and not empty => invalid");
+      assertInvalid(validator.validate(step), "Step.name Name must be set and not empty - Actual values : {name=null} -  => invalid");
 
    }
 
@@ -42,7 +42,7 @@ class StepValidatorTest {
    void testStepMustHaveType() {
       Step step = new Step().setName("First Step").setType(null);
       StepValidator validator = new StepValidator();
-      assertInvalid(validator.validate(step), "Step Type must be set and not empty => invalid");
+      assertInvalid(validator.validate(step), "Step.type Type must be set and not empty - Actual values : {type=null} -  => invalid");
    }
 
    @Test
@@ -59,13 +59,13 @@ class StepValidatorTest {
             .setName("Step with empty output name")
             .setType("ACTION")
             .setOutputMappings(mappings1);
-      assertInvalid(validator.validate(step), "Both key and value of an OutputMapping must be defined if present => invalid");
+      assertInvalid(validator.validate(step), "Step.outputMappings Both key and value of an OutputMapping must be defined if present - Actual values : {outputMappings={keyOnly=, validKey=validValue}} -  => invalid");
 
       step = new Step()
             .setName("Step with empty property name")
             .setType("ACTION")
             .setOutputMappings(mappings2);
-      assertInvalid(validator.validate(step), "Both key and value of an OutputMapping must be defined if present => invalid");
+      assertInvalid(validator.validate(step), "Step.outputMappings Both key and value of an OutputMapping must be defined if present - Actual values : {outputMappings={=valueOnly, validKey=validValue}} -  => invalid");
    }
 
    @Test
@@ -78,7 +78,7 @@ class StepValidatorTest {
                   new StringProperty("prop2", "value2")
             ));
       StepValidator validator = new StepValidator();
-      assertInvalid(validator.validate(step), "Step.properties[0] Name must be set and not empty => invalid");
+      assertInvalid(validator.validate(step), "Step.properties[0].name Name must be set and not empty - Actual values : {name=  } -  => invalid");
    }
 
    private static void assertInvalid(ObjectResult report, String expectedMessage) {

@@ -16,6 +16,7 @@
 
 package net.ihe.gazelle.maestrorecording.adapter;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kereval.gazelle.datahouse.api.business.record.Item;
 import net.ihe.gazelle.maestro.api.business.message.PutEvidence;
@@ -25,6 +26,8 @@ import net.ihe.gazelle.maestro.api.business.testreport.StepRunReport;
 import net.ihe.gazelle.maestro.api.business.testreport.TestReport;
 import net.ihe.gazelle.maestro.api.business.testreport.TestRunReport;
 import net.ihe.gazelle.maestro.api.technical.dto.message.EvidenceRecordedDTO;
+import net.ihe.gazelle.maestro.engine.business.ExecutionRecordingResult;
+import net.ihe.gazelle.maestro.engine.business.ExecutionRecordingSession;
 import net.ihe.gazelle.maestro.engine.business.TestReportRecordingException;
 import net.ihe.gazelle.modelmarshaller.technical.jackson.JacksonSerDes;
 import net.ihe.gazelle.security.business.acl.AccessControlList;
@@ -45,9 +48,9 @@ class EvidenceRecordingTest {
 
     @Test
     void recordedEventContainsOnlyTheReferenceAndItsAcceptedRevision() {
-        var file = new ByteArrayItemProperty(file()).setReference("/items/owner/attachments/file");
+        ByteArrayItemProperty file = new ByteArrayItemProperty(file()).setReference("/items/owner/attachments/file");
         file.setValue(null);
-        var event =
+        EvidenceRecordedDTO event =
                 new EvidenceRecordedDTO(
                         new PutEvidence()
                                 .setRunId(1)
@@ -88,9 +91,9 @@ class EvidenceRecordingTest {
 
     @Test
     void liveEvidenceHasAnOwnerAndIsReusedAfterCachedStepRecording() throws Exception {
-        var definition =
+        net.ihe.gazelle.maestro.api.business.test.Test definition =
                 new net.ihe.gazelle.maestro.api.business.test.Test().setId("test").setName("Test");
-        var session = recorder.openSession(List.of(definition), () -> acl, List::of);
+        ExecutionRecordingSession session = recorder.openSession(List.of(definition), () -> acl, List::of);
         StepRunReport step = step(List.of());
         session.recordStep(new StepRunFinished("session", "test", "step", null, step));
         ByteArrayProperty file = file();
@@ -100,7 +103,7 @@ class EvidenceRecordingTest {
         assertArrayEquals(new byte[] {1, 2, 3}, file.getValue());
         Item owner = (Item) client.recordedItems.getFirst();
         assertEquals("TEST_EVIDENCE", owner.getType());
-        var ownerContent = new ObjectMapper().readTree(owner.getContent());
+        JsonNode ownerContent = new ObjectMapper().readTree(owner.getContent());
         assertTrue(ownerContent.isObject());
         assertEquals(
                 "/attachments/att-1",
@@ -109,18 +112,17 @@ class EvidenceRecordingTest {
         assertSame(acl, owner.getAccessControlList());
         assertEquals("att-1", owner.getReferences().getFirst().getValue());
         step.setEvidences(List.of(live));
-        var saved = session.finish(report(step));
+        ExecutionRecordingResult saved = session.finish(report(step));
         assertEquals(1, client.uploadAttempts);
         assertEquals(2, client.recordedItems.size());
         assertNull(
-                ((ByteArrayItemProperty)
-                                saved.report()
-                                        .getTestRunReports()
-                                        .getFirst()
-                                        .getStepRunReports()
-                                        .getFirst()
-                                        .getEvidences()
-                                        .getFirst())
+                saved.report()
+                        .getTestRunReports()
+                        .getFirst()
+                        .getStepRunReports()
+                        .getFirst()
+                        .getEvidences()
+                        .getFirst()
                         .getValue());
         assertEquals(
                 "att-1",
@@ -129,10 +131,10 @@ class EvidenceRecordingTest {
 
     @Test
     void finalizationDoesNotResurrectReplacedOrDeletedLiveFiles() {
-        var session = recorder.openSession(List.of(), () -> acl, List::of);
+        ExecutionRecordingSession session = recorder.openSession(List.of(), () -> acl, List::of);
         Property deleted = session.recordEvidence(file());
         Property replacement = new StringProperty("proof", "replacement note");
-        var result = session.finish(report(step(List.of(replacement))));
+        ExecutionRecordingResult result = session.finish(report(step(List.of(replacement))));
         assertEquals(1, client.uploadAttempts);
         assertTrue(((Item) client.recordedItems.getLast()).getReferences().isEmpty());
         assertEquals(
@@ -150,7 +152,7 @@ class EvidenceRecordingTest {
 
     @Test
     void uncertainUploadFailureIsNotRetriedAtFinalization() {
-        var session = recorder.openSession(List.of(), () -> acl, List::of);
+        ExecutionRecordingSession session = recorder.openSession(List.of(), () -> acl, List::of);
         client.loseUploadAcknowledgement = true;
         ByteArrayProperty file = file();
         TestReport finalReport = report(step(List.of(file)));

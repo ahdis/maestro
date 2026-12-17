@@ -20,6 +20,7 @@ import net.ihe.gazelle.errorhandling.business.UnexpectedErrorBuilder;
 import net.ihe.gazelle.maestro.api.business.Maestro;
 import net.ihe.gazelle.maestro.api.business.MaestroObserver;
 import net.ihe.gazelle.maestro.api.business.message.*;
+import net.ihe.gazelle.maestro.api.business.message.Error;
 import net.ihe.gazelle.maestro.api.business.property.Property;
 import net.ihe.gazelle.maestro.api.business.test.Test;
 import net.ihe.gazelle.maestro.api.business.testrun.TestRun;
@@ -45,8 +46,7 @@ public class RecordingMaestro implements Maestro {
      * @param maestro                    the {@link MaestroFacade} used for executing tests
      * @param testReportRecordingService the service used to record test reports
      */
-    public RecordingMaestro(
-            MaestroFacade maestro, TestReportRecordingService testReportRecordingService) {
+    public RecordingMaestro(MaestroFacade maestro, TestReportRecordingService testReportRecordingService) {
         this.maestro = maestro;
         this.testReportRecordingService = testReportRecordingService;
     }
@@ -75,6 +75,27 @@ public class RecordingMaestro implements Maestro {
                     testRun::getInputs);
         }
         maestro.executeTest(startTestRun, observer);
+    }
+
+    @Override
+    public void restoreTestRun(RestoreTestRun restoreTestRun, MaestroObserver observer) {
+        TestRun testRun = restoreTestRun.getTestRun();
+        observer = new RecordObserver(
+                observer,
+                testRun.getTest() == null ? List.of() : List.of(testRun.getTest()),
+                testRun::getAccessControlList,
+                testRun::getInputs);
+        maestro.restoreTestRun(restoreTestRun, observer);
+    }
+
+    @Override
+    public void abortExecution(AbortExecution abortExecution) {
+        maestro.abortExecution(abortExecution);
+    }
+
+    @Override
+    public void skipTestStep(SkipTestStep skipTestStep) {
+        maestro.skipTestStep(skipTestStep);
     }
 
     private class RecordObserver implements MaestroObserver {
@@ -116,9 +137,13 @@ public class RecordingMaestro implements Maestro {
         }
 
         @Override
-        public CompletableFuture<UserInteractionCompleted> interactWithUser(
-                InteractWithUser interactWithUser) {
+        public CompletableFuture<UserInteractionCompleted> interactWithUser(InteractWithUser interactWithUser) {
             return delegate.interactWithUser(interactWithUser);
+        }
+
+        @Override
+        public CompletableFuture<TransactionCompleted> askTransaction(AskTransaction transaction) {
+            return delegate.askTransaction(transaction);
         }
 
         @Override
@@ -154,6 +179,11 @@ public class RecordingMaestro implements Maestro {
         @Override
         public CompletableFuture<GradingCompleted> askGrading(AskGrading askGrading) {
             return delegate.askGrading(askGrading);
+        }
+
+        @Override
+        public void onError(Error error) {
+            delegate.onError(error);
         }
     }
 }

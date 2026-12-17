@@ -16,10 +16,12 @@
 
 package net.ihe.gazelle.maestro.quarkus.websocket;
 
+import jakarta.websocket.SendResult;
 import jakarta.websocket.Session;
 import net.ihe.gazelle.lang.IORuntimeException;
 import net.ihe.gazelle.maestro.api.business.MaestroObserver;
 import net.ihe.gazelle.maestro.api.business.message.*;
+import net.ihe.gazelle.maestro.api.business.message.Error;
 import net.ihe.gazelle.maestro.api.technical.dto.message.*;
 import net.ihe.gazelle.maestro.engine.business.RecordedOutputsObserver;
 import net.ihe.gazelle.modelmarshaller.technical.jackson.JacksonSerDes;
@@ -47,6 +49,7 @@ public class WebSocketSession implements MaestroObserver, RecordedOutputsObserve
     private final boolean liveOutputsEnabled;
     private final Set<String> evidenceSessions = ConcurrentHashMap.newKeySet();
     private CompletableFuture<UserInteractionCompleted> interactionFuture;
+    private CompletableFuture<TransactionCompleted> transactionFuture;
     private CompletableFuture<GradingCompleted> gradingFuture;
 
     /**
@@ -101,6 +104,17 @@ public class WebSocketSession implements MaestroObserver, RecordedOutputsObserve
     }
 
     /**
+     * Completes a pending transaction asynchronously by completing the associated future.
+     *
+     * @param transactionCompleted the result of the transaction
+     */
+    public void completeTransaction(TransactionCompleted transactionCompleted) {
+        if (transactionFuture != null && !transactionFuture.isDone()) {
+            transactionFuture.complete(transactionCompleted);
+        }
+    }
+
+    /**
      * Completes the grading process by resolving the associated future with the specified grading result.
      *
      * @param gradingCompleted an instance of {@code GradingCompleted} that contains the details
@@ -118,31 +132,39 @@ public class WebSocketSession implements MaestroObserver, RecordedOutputsObserve
         evidenceSessions.add(testRunStarted.getSessionId());
         String message = serDes.serializeAsString(new TestRunStartedDTO(testRunStarted));
         LOG.debug("Test Run Started: {}", message);
-        this.session.getAsyncRemote().sendText(message);
+        this.session.getAsyncRemote().sendText(message, this::pauseExecution);
     }
 
     @Override
     public void onStepRunStarted(StepRunStarted stepRunStarted) {
         String message = serDes.serializeAsString(new StepRunStartedDTO(stepRunStarted));
         LOG.debug("Step Run Started: {}", message);
-        this.session.getAsyncRemote().sendText(message);
+        this.session.getAsyncRemote().sendText(message, this::pauseExecution);
     }
 
     @Override
-    public CompletableFuture<UserInteractionCompleted> interactWithUser(
-            InteractWithUser interactWithUser) {
+    public CompletableFuture<UserInteractionCompleted> interactWithUser(InteractWithUser interactWithUser) {
+        this.interactionFuture = new CompletableFuture<>();
         String message = serDes.serializeAsString(new InteractWithUserDTO(interactWithUser));
         LOG.debug("Interact with user: {}", message);
-        this.session.getAsyncRemote().sendText(message);
-        this.interactionFuture = new CompletableFuture<>();
+        this.session.getAsyncRemote().sendText(message, this::pauseExecution);
         return interactionFuture;
+    }
+
+    @Override
+    public CompletableFuture<TransactionCompleted> askTransaction(AskTransaction askTransaction) {
+        this.transactionFuture = new CompletableFuture<>();
+        String message = serDes.serializeAsString(new AskTransactionDTO(askTransaction));
+        LOG.debug("Transaction: {}", message);
+        this.session.getAsyncRemote().sendText(message, this::pauseExecution);
+        return transactionFuture;
     }
 
     @Override
     public void onStepRunFinished(StepRunFinished stepRunFinished) {
         String message = serDes.serializeAsString(new StepRunFinishedDTO(stepRunFinished));
         LOG.debug("Step Run Finished: {}", message);
-        this.session.getAsyncRemote().sendText(message);
+        this.session.getAsyncRemote().sendText(message, this::pauseExecution);
     }
 
     /**
@@ -159,52 +181,90 @@ public class WebSocketSession implements MaestroObserver, RecordedOutputsObserve
 
     @Override
     public void onEvidenceRecorded(PutEvidence evidence) {
-        this.session
-                .getAsyncRemote()
-                .sendText(serDes.serializeAsString(new EvidenceRecordedDTO(evidence)));
+        this.session.getAsyncRemote().sendText(
+                serDes.serializeAsString(new EvidenceRecordedDTO(evidence)),
+                this::pauseExecution
+        );
     }
 
     @Override
     public void onOutputsRecorded(StepRunFinished recorded) {
-        if (!liveOutputsEnabled || recorded.getStepRunReport().getOutputs().isEmpty()) {
-            return;
+        if (liveOutputsEnabled && !recorded.getStepRunReport().getOutputs().isEmpty()) {
+            this.session.getAsyncRemote().sendText(
+                    serDes.serializeAsString(new StepOutputsAvailableDTO(new StepOutputsAvailable(
+                            recorded.getTestId(),
+                            recorded.getStepName(),
+                            recorded.getStepRunReport().getDateTime(),
+                            recorded.getStepRunReport().getOutputs()
+                    ))),
+                    this::pauseExecution
+            );
         }
-        this.session
-                .getAsyncRemote()
-                .sendText(
-                        serDes.serializeAsString(
-                                new StepOutputsAvailableDTO(
-                                        new StepOutputsAvailable(
-                                                recorded.getTestId(),
-                                                recorded.getStepName(),
-                                                recorded.getStepRunReport().getDateTime(),
-                                                recorded.getStepRunReport().getOutputs()))));
     }
 
     @Override
     public void onTestRunFinished(TestRunFinished testRunFinished) {
         String message = serDes.serializeAsString(new TestRunFinishedDTO(testRunFinished));
         LOG.debug("Test Run Finished: {}", message);
-        this.session.getAsyncRemote().sendText(message);
+        this.session.getAsyncRemote().sendText(message, this::pauseExecution);
     }
 
     @Override
     public void onExecutionFinished(ExecutionFinished executionFinished) {
         String message = serDes.serializeAsString(new ExecutionFinishedDTO(executionFinished));
         LOG.debug("Execution Finished: {}", message);
-        this.session.getAsyncRemote().sendText(message, result -> {
-            if (!result.isOK()) LOG.error("Cannot deliver persisted execution result to session {}", session.getId(), result.getException());
-            closeSession();
-        });
+        this.session.getAsyncRemote().sendText(message, this::pauseExecution);
+        closeSession();
     }
 
     @Override
     public CompletableFuture<GradingCompleted> askGrading(AskGrading askGrading) {
+        this.gradingFuture = new CompletableFuture<>();
         String message = serDes.serializeAsString(new AskGradingDTO(askGrading));
         LOG.debug("Ask grading: {}", message);
-        this.session.getAsyncRemote().sendText(message);
-        this.gradingFuture = new CompletableFuture<>();
+        this.session.getAsyncRemote().sendText(message, this::pauseExecution);
         return gradingFuture;
+    }
+
+    @Override
+    public void onError(Error error) {
+        String message = serDes.serializeAsString(new ErrorDTO(error));
+        LOG.debug("Error: {}", message);
+        this.session.getAsyncRemote().sendText(message, this::pauseExecution);
+        abortExecution();
+    }
+
+    private void pauseExecution(SendResult result) {
+        if (!result.isOK()) {
+            LOG.debug("Cannot send message to session {}", session.getId(), result.getException());
+            abortExecution();
+        }
+    }
+
+    /**
+     * Aborts the execution by canceling all futures and closing the session.
+     */
+    public void abortExecution() {
+        cancelFutures();
+        closeSession();
+    }
+
+    /**
+     * Cancels any pending asynchronous operations associated with this WebSocket session.
+     * <p>
+     * Cancels the interaction, transaction, and grading futures when they have been
+     * initialized. Cancellation is requested with interruption enabled for running tasks.
+     */
+    public void cancelFutures() {
+        if (interactionFuture != null) {
+            interactionFuture.cancel(true);
+        }
+        if (transactionFuture != null) {
+            transactionFuture.cancel(true);
+        }
+        if (gradingFuture != null) {
+            gradingFuture.cancel(true);
+        }
     }
 
     private void closeSession() {

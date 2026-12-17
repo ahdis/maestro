@@ -18,8 +18,7 @@ package net.ihe.gazelle.maestro.engine.business;
 
 import net.ihe.gazelle.maestro.api.business.Maestro;
 import net.ihe.gazelle.maestro.api.business.MaestroObserver;
-import net.ihe.gazelle.maestro.api.business.message.StartTestRun;
-import net.ihe.gazelle.maestro.api.business.message.StartTestSuiteRun;
+import net.ihe.gazelle.maestro.api.business.message.*;
 
 /**
  * Standalone implementation of {@link Maestro} that executes tests without persisting results.
@@ -53,5 +52,20 @@ public class StandaloneMaestro implements Maestro {
       }
       maestroFacade.executeTest(startTestRun, observer);
    }
+
+    @Override
+    public void restoreTestRun(RestoreTestRun restoreTestRun, MaestroObserver observer) {
+        maestroFacade.restoreTestRun(restoreTestRun, observer);
+    }
+
+    @Override
+    public void abortExecution(AbortExecution abortExecution) {
+        maestroFacade.abortExecution(abortExecution);
+    }
+
+    @Override
+    public void skipTestStep(SkipTestStep skipTestStep) {
+        maestroFacade.skipTestStep(skipTestStep);
+    }
 
 }

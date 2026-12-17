@@ -17,7 +17,6 @@
 package net.ihe.gazelle.maestrorecording.adapter;
 
 import com.kereval.gazelle.datahouse.api.business.record.Item;
-
 import net.ihe.gazelle.maestro.validation.step.business.ValidationStepDefinition;
 
 import java.util.concurrent.CountDownLatch;

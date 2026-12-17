@@ -29,7 +29,14 @@ import java.util.function.Supplier;
  */
 public interface TestReportRecordingService {
 
-    /** Opens incremental recording with access to the validated execution inputs. */
+    /**
+     * Opens an isolated recording session for a test execution.
+     *
+     * @param definitions the test definitions used to resolve recorded execution data
+     * @param acl supplies the access control list to apply to recorded artifacts
+     * @param inputs supplies the execution input properties; ignored by the default implementation
+     * @return the recording session for the execution
+     */
     default ExecutionRecordingSession openSession(
             List<Test> definitions,
             Supplier<AccessControlList> acl,
@@ -37,7 +44,13 @@ public interface TestReportRecordingService {
         return openSession(definitions, acl);
     }
 
-    /** Opens isolated recording state; legacy implementations retain final-only recording. */
+    /**
+     * Opens an isolated recording session for a test execution.
+     *
+     * @param definitions the test definitions used to resolve recorded execution data
+     * @param acl supplies the access control list to apply to recorded artifacts
+     * @return the recording session for the execution
+     */
     default ExecutionRecordingSession openSession(
             List<Test> definitions, Supplier<AccessControlList> acl) {
         return new FinalReportRecordingSession(this, definitions);
@@ -55,6 +68,13 @@ public interface TestReportRecordingService {
         return recordTestReport(report, List.of());
     }
 
-    /** Records using the original test definitions to resolve producer output aliases. */
+    /**
+     * Records a TestReport and its references using the original test definitions to resolve producer output aliases.
+     *
+     * @param report the TestReport to record
+     * @param testDefinitions the test definitions used to resolve producer output aliases
+     * @return the location of the recorded TestReport
+     * @throws TestReportRecordingException if it can't record the TestReport
+     */
     String recordTestReport(TestReport report, List<Test> testDefinitions);
 }

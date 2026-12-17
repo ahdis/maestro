@@ -26,11 +26,11 @@ class ByteArrayItemPropertyTest {
     @Test
     void copyPreservesRecordedReferenceSubtypeAndMetadata() {
         Instant date = Instant.parse("2026-11-03T12:00:00Z");
-        var original = new ByteArrayItemProperty("report", null, "reviewer", date)
+        ByteArrayItemProperty original = new ByteArrayItemProperty("report", null, "reviewer", date)
                 .setItemType("VALIDATION_REPORT").setReference("/items/report-1");
         original.setFileName("validation.json");
         original.setMimeType("application/json");
-        var copy = assertInstanceOf(ByteArrayItemProperty.class, original.copy());
+        ByteArrayItemProperty copy = assertInstanceOf(ByteArrayItemProperty.class, original.copy());
         assertNotSame(original, copy);
         assertNull(copy.getValue());
         assertEquals(original.getReference(), copy.getReference());

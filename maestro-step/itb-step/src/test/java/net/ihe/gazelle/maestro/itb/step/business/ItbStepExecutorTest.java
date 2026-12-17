@@ -112,7 +112,7 @@ class ItbStepExecutorTest {
         assertNotNull(handler.getLastStartAndWaitRequest().getInputMapping());
         assertEquals(1, handler.getLastStartAndWaitRequest().getInputMapping().size());
 
-        var mappedInput = handler.getLastStartAndWaitRequest().getInputMapping().getFirst().getInput();
+        ItbInput mappedInput = handler.getLastStartAndWaitRequest().getInputMapping().getFirst().getInput();
         assertEquals("userInput", mappedInput.getName());
         assertEquals("map", mappedInput.getType());
         assertNotNull(mappedInput.getItem());

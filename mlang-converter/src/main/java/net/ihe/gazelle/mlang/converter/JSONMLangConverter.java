@@ -47,11 +47,11 @@ public class JSONMLangConverter extends ToMLangConverter {
     private MTest buildTest(TestCaseDTO testDTO) throws ConverterException {
         MTest test = new MTest(testDTO.getName());
         test.setDescription(testDTO.getDescription());
-        for (var inputDTO : testDTO.getInputs()) {
+        for (InputDTO inputDTO : testDTO.getInputs()) {
             convertInputDTO(test, inputDTO);
         }
 
-        for (var stepDTO : testDTO.getSteps()) {
+        for (StepDTO stepDTO : testDTO.getSteps()) {
             convertStepDTO(test, stepDTO);
         }
 

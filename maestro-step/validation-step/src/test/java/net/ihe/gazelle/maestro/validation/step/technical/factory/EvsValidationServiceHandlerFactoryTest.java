@@ -58,7 +58,7 @@ class EvsValidationServiceHandlerFactoryTest {
    void shouldCreateHandlerWhenHttpBindingIsPresent() {
       ProvidedInterface providedInterface = httpProvidedInterface("http://localhost:8080/rest");
 
-      Handler handler = factory.createHandler(handlerContext, providedInterface, null);
+      Handler handler = factory.createHandler(handlerContext, providedInterface, null, null);
 
       assertInstanceOf(EvsValidationHandler.class, handler);
    }
@@ -66,7 +66,7 @@ class EvsValidationServiceHandlerFactoryTest {
    @Test
    void shouldFailWhenProvidedInterfaceIsNull() {
       IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-            () -> factory.createHandler(handlerContext, null, null));
+            () -> factory.createHandler(handlerContext, null, null, null));
       assertEquals("ProvidedInterface cannot be null", exception.getMessage());
    }
 
@@ -75,7 +75,7 @@ class EvsValidationServiceHandlerFactoryTest {
       ProvidedInterface providedInterface = new ProvidedInterface();
 
       IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-            () -> factory.createHandler(handlerContext, providedInterface, null));
+            () -> factory.createHandler(handlerContext, providedInterface, null, null));
       assertEquals("Provided interface has no bindings configured", exception.getMessage());
    }
 
@@ -84,7 +84,7 @@ class EvsValidationServiceHandlerFactoryTest {
       ProvidedInterface providedInterface = httpProvidedInterface("   ");
 
       IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-            () -> factory.createHandler(handlerContext, providedInterface, null));
+            () -> factory.createHandler(handlerContext, providedInterface, null, null));
       assertEquals("Provided interface has no valid service URL", exception.getMessage());
    }
 
@@ -94,7 +94,7 @@ class EvsValidationServiceHandlerFactoryTest {
       providedInterface.addBinding(new WebBinding());
 
       IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-            () -> factory.createHandler(handlerContext, providedInterface, null));
+            () -> factory.createHandler(handlerContext, providedInterface, null, null));
       assertEquals("First binding is not an HttpRestBinding", exception.getMessage());
    }
 

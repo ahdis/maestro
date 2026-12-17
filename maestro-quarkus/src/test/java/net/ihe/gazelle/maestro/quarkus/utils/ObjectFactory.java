@@ -16,16 +16,19 @@
 
 package net.ihe.gazelle.maestro.quarkus.utils;
 
+import net.ihe.gazelle.maestro.api.business.property.BooleanProperty;
 import net.ihe.gazelle.maestro.api.business.property.StringListProperty;
 import net.ihe.gazelle.maestro.api.business.property.StringProperty;
+import net.ihe.gazelle.maestro.api.business.property.SupportedInputsProperty;
 import net.ihe.gazelle.maestro.api.business.test.*;
 import net.ihe.gazelle.maestro.api.business.test.Test;
 import net.ihe.gazelle.maestro.api.business.testreport.*;
 import net.ihe.gazelle.maestro.api.business.testrun.TestRun;
 import net.ihe.gazelle.maestro.api.business.testrun.TestSuiteRun;
 import net.ihe.gazelle.maestro.engine.business.stub.Instrumented4TestStepDefinition;
-import net.ihe.gazelle.maestro.grading.step.business.GradingStepDefinition;
+import net.ihe.gazelle.maestro.api.business.grading.GradingStepDefinition;
 import net.ihe.gazelle.maestro.spi.business.StepRun;
+import net.ihe.gazelle.maestro.transaction.step.business.TransactionStepDefinition;
 import net.ihe.gazelle.security.business.acl.AccessControlList;
 
 import java.util.List;
@@ -53,12 +56,33 @@ public class ObjectFactory {
                 ));
     }
 
+    public static Step createTransactionStep() {
+        return new Step()
+                .setName("transaction")
+                .setType(TransactionStepDefinition.TYPE)
+                .setProperties(List.of(
+                        new StringProperty(TransactionStepDefinition.FROM, "Sender"),
+                        new StringProperty(TransactionStepDefinition.TO, "Receiver"),
+                        new StringProperty(TransactionStepDefinition.TRANSACTION_ID, "ITI-103"),
+                        new StringProperty(TransactionStepDefinition.OPERATION_ID, "push"),
+                        new StringProperty(TransactionStepDefinition.REQUEST, "request"),
+                        new StringProperty(TransactionStepDefinition.RESPONSE, "response"),
+                        new SupportedInputsProperty(TransactionStepDefinition.TRANSACTION_INPUTS, List.of(
+                                new SupportedFileInput()
+                                        .setId("file")
+                                        .setLabel("File")
+                        )),
+                        new BooleanProperty(TransactionStepDefinition.IS_SECURED, false)
+                ));
+    }
+
     public static Test createTest4Run() {
         return new Test()
                 .setId(TEST_ID)
                 .setName("Sample test")
-                .setGradingMethod(GradingMethod.AUTOMATED)
+                .setGradingMethod(GradingMethod.MONITORED)
                 .addStep(createStep())
+                .addStep(createTransactionStep())
                 .addStep(createGradingStep());
     }
 
@@ -132,7 +156,8 @@ public class ObjectFactory {
                 .setRunId("run-42")
                 .setTest(new TestBuilder()
                         .setId("test-1")
-                        .setName("Sample test"))
+                        .setName("Sample test")
+                        .setGradingMethod(GradingMethod.AUTOMATED))
                 .addStepRunReport(stepRunReportBuilder);
 
         TestReportBuilder builder = new TestReportBuilder()

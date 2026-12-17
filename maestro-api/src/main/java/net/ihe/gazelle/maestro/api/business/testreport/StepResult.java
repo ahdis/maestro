@@ -26,39 +26,75 @@ package net.ihe.gazelle.maestro.api.business.testreport;
  */
 public enum StepResult {
 
-   /**
-    * Indicates that the process or operation has completed successfully,
-    * without further qualification of success or failure.
-    */
-   DONE,
+    /**
+     * Indicates that the process or operation has completed successfully,
+     * without further qualification of success or failure.
+     */
+    DONE,
 
-   /**
-    * Indicates that the process or operation has passed validation
-    * or met the required criteria.
-    */
-   PASSED,
+    /**
+     * Indicates that the process or operation has been skipped.
+     */
+    SKIPPED,
 
-   /**
-    * Indicates that the process or operation has failed validation
-    * or did not meet the required criteria.
-    */
-   FAILED,
+    /**
+     * Indicates that the process or operation has passed validation
+     * or met the required criteria.
+     */
+    PASSED,
 
-   /**
-    * Indicates that the outcome of the process or operation
-    * could not be determined.
-    */
-   UNDEFINED;
+    /**
+     * Indicates that the process or operation has failed validation
+     * or did not meet the required criteria.
+     */
+    FAILED,
 
-   /** String constant for {@link #DONE}. */
-   public static final String RESULT_DONE = "DONE";
+    /**
+     * Indicates that the outcome of the process or operation
+     * could not be determined.
+     */
+    UNDEFINED;
 
-   /** String constant for {@link #PASSED}. */
-   public static final String RESULT_PASSED = "PASSED";
+    /**
+     * String constant for {@link #DONE}.
+     */
+    public static final String RESULT_DONE = "DONE";
 
-   /** String constant for {@link #FAILED}. */
-   public static final String RESULT_FAILED = "FAILED";
+    /**
+     * String constant for {@link #SKIPPED}.
+     */
+    public static final String RESULT_SKIPPED = "SKIPPED";
 
-   /** String constant for {@link #UNDEFINED}. */
-   public static final String RESULT_UNDEFINED = "UNDEFINED";
+    /**
+     * String constant for {@link #PASSED}.
+     */
+    public static final String RESULT_PASSED = "PASSED";
+
+    /**
+     * String constant for {@link #FAILED}.
+     */
+    public static final String RESULT_FAILED = "FAILED";
+
+    /**
+     * String constant for {@link #UNDEFINED}.
+     */
+    public static final String RESULT_UNDEFINED = "UNDEFINED";
+
+    /**
+     * Converts a {@link StepResult} to a {@link Result}.
+     *
+     * @param stepResult the step result
+     * @return the corresponding result
+     */
+    public static Result toResult(StepResult stepResult) {
+        Result result = Result.UNDEFINED;
+        switch (stepResult) {
+            case PASSED -> result = Result.PASSED;
+            case FAILED -> result = Result.FAILED;
+            case DONE, SKIPPED, UNDEFINED -> {
+                // Let UNDEFINED
+            }
+        }
+        return result;
+    }
 }

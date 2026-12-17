@@ -16,6 +16,7 @@
 
 package net.ihe.gazelle.maestro.engine.business;
 
+import net.ihe.gazelle.maestro.api.business.MaestroObserver;
 import net.ihe.gazelle.maestro.api.business.MaestroSessionService;
 import net.ihe.gazelle.maestro.api.business.message.DeleteEvidence;
 import net.ihe.gazelle.maestro.api.business.message.PutEvidence;
@@ -23,16 +24,30 @@ import net.ihe.gazelle.maestro.api.business.property.ByteArrayItemProperty;
 import net.ihe.gazelle.maestro.engine.business.context.SessionStore;
 import net.ihe.gazelle.maestro.engine.business.context.TestRunSession;
 
+/**
+ * Implementation of the MaestroSessionService interface.
+ */
 public class MaestroSessionServiceImpl implements MaestroSessionService {
 
     private final SessionStore<TestRunSession> sessionStore;
 
     private final MaestroFacade maestro;
 
+    /**
+     * Constructor for MaestroSessionServiceImpl.
+     *
+     * @param sessionStore The session store to use.
+     */
     public MaestroSessionServiceImpl(SessionStore<TestRunSession> sessionStore) {
         this(sessionStore, null);
     }
 
+    /**
+     * Constructor for MaestroSessionServiceImpl.
+     *
+     * @param sessionStore The session store to use.
+     * @param maestro      The MaestroFacade to use.
+     */
     public MaestroSessionServiceImpl(SessionStore<TestRunSession> sessionStore, MaestroFacade maestro) {
         this.sessionStore = sessionStore;
         this.maestro = maestro;
@@ -55,7 +70,7 @@ public class MaestroSessionServiceImpl implements MaestroSessionService {
         }
         synchronized (session) {
             session.assertAcceptingEvidence();
-            var observer =
+            MaestroObserver observer =
                     maestro == null
                             ? null
                             : maestro.evidenceObserver(putEvidence.getSessionId()).orElse(null);
@@ -63,7 +78,7 @@ public class MaestroSessionServiceImpl implements MaestroSessionService {
                 throw new TestReportRecordingException(
                         "Evidence recording observer is no longer active");
             }
-            var accepted =
+            PutEvidence accepted =
                     new PutEvidence()
                             .setSessionId(putEvidence.getSessionId())
                             .setRunId(putEvidence.getRunId())

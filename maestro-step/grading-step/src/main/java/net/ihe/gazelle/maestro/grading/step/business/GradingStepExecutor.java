@@ -16,11 +16,12 @@
 
 package net.ihe.gazelle.maestro.grading.step.business;
 
+import net.ihe.gazelle.maestro.api.business.grading.GradingStepDefinition;
 import net.ihe.gazelle.maestro.api.business.message.GradingCompleted;
 import net.ihe.gazelle.maestro.api.business.property.StringProperty;
 import net.ihe.gazelle.maestro.api.business.testreport.StepRunReport;
 import net.ihe.gazelle.maestro.api.business.testreport.StepRunReportBuilder;
-import net.ihe.gazelle.maestro.api.business.userinteract.GradingHandler;
+import net.ihe.gazelle.maestro.api.business.grading.GradingHandler;
 import net.ihe.gazelle.maestro.spi.business.StepExecutor;
 import net.ihe.gazelle.maestro.spi.business.StepRun;
 
@@ -47,7 +48,7 @@ public class GradingStepExecutor implements StepExecutor {
     public StepRunReport execute(StepRun stepRun) {
         List<String> criteria = stepRun.getPropertyValue(GradingStepDefinition.CRITERIA);
 
-        GradingCompleted gradingCompleted = gradingHandler.displayMessage(criteria, stepRun.getTimeout());
+        GradingCompleted gradingCompleted = gradingHandler.askGrading(criteria, stepRun.getTimeout());
         return buildStepRunReport(stepRun, gradingCompleted);
     }
 

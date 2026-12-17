@@ -18,10 +18,9 @@ package net.ihe.gazelle.maestro.quarkus.ws;
 
 import net.ihe.gazelle.maestro.api.business.Maestro;
 import net.ihe.gazelle.maestro.api.business.MaestroObserver;
-import net.ihe.gazelle.maestro.api.business.message.ExecutionFinished;
-import net.ihe.gazelle.maestro.api.business.message.StartTestRun;
-import net.ihe.gazelle.maestro.api.business.message.StartTestSuiteRun;
+import net.ihe.gazelle.maestro.api.business.message.*;
 import net.ihe.gazelle.maestro.api.business.testreport.TestReport;
+import net.ihe.gazelle.maestro.api.business.testrun.TestRun;
 
 import java.io.Serializable;
 import java.util.HexFormat;
@@ -73,7 +72,25 @@ public class MaestroMockForREST implements Maestro {
       );
    }
 
-   private void pushExecutionFinished(Serializable run, boolean persist, MaestroObserver observer) {
+    @Override
+    public void restoreTestRun(RestoreTestRun restoreTestRun, MaestroObserver observer) {
+        scheduledExecutor.schedule(
+                () -> pushExecutionFinished(new TestRun(), true, observer),
+                10, TimeUnit.MILLISECONDS
+        );
+    }
+
+    @Override
+    public void abortExecution(AbortExecution abortExecution) {
+        scheduledExecutor.shutdown();
+    }
+
+    @Override
+    public void skipTestStep(SkipTestStep skipTestStep) {
+        scheduledExecutor.shutdown();
+    }
+
+    private void pushExecutionFinished(Serializable run, boolean persist, MaestroObserver observer) {
       observer.onExecutionFinished(
             new ExecutionFinished()
                   .setSessionId(UUID.randomUUID().toString())

@@ -26,14 +26,32 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ItbStatusResponse {
 
-   private List<ItbSessionStatusInformation> sessions;
+    private List<ItbSessionStatusInformation> sessions;
 
-   public List<ItbSessionStatusInformation> getSessions() {
-      return sessions;
-   }
+    /**
+     * Default constructor.
+     */
+    public ItbStatusResponse() {
+        // Default constructor.
+    }
 
-   public ItbStatusResponse setSessions(List<ItbSessionStatusInformation> sessions) {
-      this.sessions = sessions;
-      return this;
-   }
+    /**
+     * Returns the status information for the ITB sessions included in this response.
+     *
+     * @return the list of ITB session status information, or {@code null} if none is available
+     */
+    public List<ItbSessionStatusInformation> getSessions() {
+        return sessions;
+    }
+
+    /**
+     * Sets the status information for the ITB sessions included in this response.
+     *
+     * @param sessions the list of ITB session status information, or {@code null} if none is available
+     * @return this response instance
+     */
+    public ItbStatusResponse setSessions(List<ItbSessionStatusInformation> sessions) {
+        this.sessions = sessions;
+        return this;
+    }
 }

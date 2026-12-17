@@ -16,6 +16,7 @@
 
 package net.ihe.gazelle.maestro.grading.step.business;
 
+import net.ihe.gazelle.maestro.api.business.grading.GradingStepDefinition;
 import net.ihe.gazelle.maestro.api.business.message.GradingCompleted;
 import net.ihe.gazelle.maestro.api.business.message.GradingResult;
 import net.ihe.gazelle.maestro.api.business.property.Property;
@@ -25,9 +26,12 @@ import net.ihe.gazelle.maestro.api.business.testreport.CriterionResult;
 import net.ihe.gazelle.maestro.api.business.testreport.GradingCriterion;
 import net.ihe.gazelle.maestro.api.business.testreport.StepResult;
 import net.ihe.gazelle.maestro.api.business.testreport.StepRunReport;
-import net.ihe.gazelle.maestro.api.business.userinteract.stub.GradingHandlerStub;
+import net.ihe.gazelle.maestro.api.business.grading.GradingHandlerStub;
 import net.ihe.gazelle.maestro.spi.business.StepRun;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.Instant;
 import java.util.List;
@@ -52,7 +56,7 @@ class GradingStepExecutorTest {
         Instant assessmentTime = Instant.parse("2026-11-02T12:00:00Z");
         GradingStepExecutor executor = new GradingStepExecutor(new GradingHandlerStub() {
             @Override
-            public GradingCompleted displayMessage(List<String> criteria, long timeout) {
+            public GradingCompleted askGrading(List<String> criteria, long timeout) {
                 assertEquals(List.of("Check A", "Check B"), criteria);
                 return new GradingCompleted()
                         .setResult(GradingResult.FAILED)
@@ -73,18 +77,18 @@ class GradingStepExecutorTest {
         assertEquals(assessmentTime, output.getDateTime());
     }
 
-    @org.junit.jupiter.params.ParameterizedTest
-    @org.junit.jupiter.params.provider.NullAndEmptySource
-    @org.junit.jupiter.params.provider.ValueSource(strings = {" ", "Reviewed"})
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" ", "Reviewed"})
     void optionalNoteProducesAnOutputOnlyWhenItHasContent(String note) {
-        var executor = new GradingStepExecutor(new GradingHandlerStub() {
+        GradingStepExecutor executor = new GradingStepExecutor(new GradingHandlerStub() {
             @Override
-            public GradingCompleted displayMessage(List<String> criteria, long timeout) {
+            public GradingCompleted askGrading(List<String> criteria, long timeout) {
                 return new GradingCompleted().setResult(GradingResult.PASSED).setNote(note)
                         .setUserId("reviewer").setDateTime(Instant.parse("2026-11-04T12:00:00Z"));
             }
         });
-        var report = executor.execute(stepRun());
+        StepRunReport report = executor.execute(stepRun());
         assertEquals(StepResult.PASSED, report.getResult());
         assertEquals(note != null && !note.isBlank() ? 1 : 0, report.getOutputs().size());
         if (note != null && !note.isBlank()) {

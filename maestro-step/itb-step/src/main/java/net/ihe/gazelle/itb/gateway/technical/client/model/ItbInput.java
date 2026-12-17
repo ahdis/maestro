@@ -26,54 +26,116 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ItbInput {
 
-   private String name;
-   private String type;
-   private String embeddingMethod;
-   private String value;
-   private List<ItbInput> item;
+    private String name;
+    private String type;
+    private String embeddingMethod;
+    private String value;
+    private List<ItbInput> item;
 
-   public String getName() {
-      return name;
-   }
+    /**
+     * Default constructor.
+     */
+    public ItbInput() {
+        // Default constructor
+    }
 
-   public ItbInput setName(String name) {
-      this.name = name;
-      return this;
-   }
+    /**
+     * Gets the name.
+     *
+     * @return the name
+     */
+    public String getName() {
+        return name;
+    }
 
-   public String getType() {
-      return type;
-   }
+    /**
+     * Sets the name.
+     *
+     * @param name the name to set
+     * @return this instance for method chaining
+     */
+    public ItbInput setName(String name) {
+        this.name = name;
+        return this;
+    }
 
-   public ItbInput setType(String type) {
-      this.type = type;
-      return this;
-   }
+    /**
+     * Gets the input type.
+     *
+     * @return the input type
+     */
+    public String getType() {
+        return type;
+    }
 
-   public String getEmbeddingMethod() {
-      return embeddingMethod;
-   }
+    /**
+     * Sets the input type.
+     *
+     * @param type the input type to set
+     * @return this instance for method chaining
+     */
+    public ItbInput setType(String type) {
+        this.type = type;
+        return this;
+    }
 
-   public ItbInput setEmbeddingMethod(String embeddingMethod) {
-      this.embeddingMethod = embeddingMethod;
-      return this;
-   }
+    /**
+     * Gets the embedding method.
+     *
+     * @return the embedding method
+     */
+    public String getEmbeddingMethod() {
+        return embeddingMethod;
+    }
 
-   public String getValue() {
-      return value;
-   }
+    /**
+     * Sets the embedding method.
+     *
+     * @param embeddingMethod the embedding method to set
+     * @return this instance for method chaining
+     */
+    public ItbInput setEmbeddingMethod(String embeddingMethod) {
+        this.embeddingMethod = embeddingMethod;
+        return this;
+    }
 
-   public ItbInput setValue(String value) {
-      this.value = value;
-      return this;
-   }
+    /**
+     * Gets the input value.
+     *
+     * @return the input value
+     */
+    public String getValue() {
+        return value;
+    }
 
-   public List<ItbInput> getItem() {
-      return item;
-   }
+    /**
+     * Sets the input value.
+     *
+     * @param value the input value to set
+     * @return this instance for method chaining
+     */
+    public ItbInput setValue(String value) {
+        this.value = value;
+        return this;
+    }
 
-   public ItbInput setItem(List<ItbInput> item) {
-      this.item = item;
-      return this;
-   }
+    /**
+     * Gets the nested input items.
+     *
+     * @return the nested input items
+     */
+    public List<ItbInput> getItem() {
+        return item;
+    }
+
+    /**
+     * Sets the nested input items.
+     *
+     * @param item the nested input items to set
+     * @return this instance for method chaining
+     */
+    public ItbInput setItem(List<ItbInput> item) {
+        this.item = item;
+        return this;
+    }
 }

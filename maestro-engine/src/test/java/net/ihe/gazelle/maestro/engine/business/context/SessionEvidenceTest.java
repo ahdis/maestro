@@ -39,19 +39,25 @@ class SessionEvidenceTest {
 
     @Test
     void removesOnlyEvidenceMatchingRunStepAndName() {
-        var session = new TestRunSession();
-        var store = new SessionStoreCache<TestRunSession>();
+        TestRunSession session = new TestRunSession();
+        SessionStore<TestRunSession> store = new SessionStoreCache<>();
         store.putSession("execution", session, Instant.now().plusSeconds(10));
-        var service = new MaestroSessionServiceImpl(store);
-        var matching = evidence(0, "first", "note");
+        MaestroSessionServiceImpl service = new MaestroSessionServiceImpl(store);
+        PutEvidence matching = evidence(0, "first", "note");
         service.putEvidence(matching);
         service.putEvidence(evidence(1, "first", "note"));
         service.putEvidence(evidence(0, "second", "note"));
         service.putEvidence(evidence(0, "first", "other"));
-        var deletion = new DeleteEvidence().setSessionId("execution").setRunId(0)
-                .setStepName("first").setEvidenceName("note");
-        var restored = new DeleteEvidence().setSessionId("execution").setRunId(0)
-                .setStepName("first").setEvidenceName("note");
+        DeleteEvidence deletion = new DeleteEvidence()
+                .setSessionId("execution")
+                .setRunId(0)
+                .setStepName("first")
+                .setEvidenceName("note");
+        DeleteEvidence restored = new DeleteEvidence()
+                .setSessionId("execution")
+                .setRunId(0)
+                .setStepName("first")
+                .setEvidenceName("note");
         assertEquals(deletion, restored);
         assertEquals(deletion.hashCode(), restored.hashCode());
         assertNotEquals(null, deletion);
@@ -65,13 +71,17 @@ class SessionEvidenceTest {
 
     @Test
     void restoredSessionKeepsPositionAndDefensivelyCopiesCollections() {
-        var first = new Step().setName("first");
-        var second = new Step().setName("second");
-        var run = new TestRun().setTest(new net.ihe.gazelle.maestro.api.business.test.Test()
+        Step first = new Step().setName("first");
+        Step second = new Step().setName("second");
+        TestRun run = new TestRun()
+                .setTest(new net.ihe.gazelle.maestro.api.business.test.Test()
                 .setSteps(List.of(first, second)));
-        var session = new TestRunSession().setTestRun(run).setTestSessionId("qualification")
+        TestRunSession session = new TestRunSession()
+                .setTestRun(run)
+                .setTestSessionId("qualification")
                 .setContext(List.of(new StringProperty("patient", "123")))
-                .setStepCursor(0).setStepReports(List.of(new StepRunReport().setStepName("first")))
+                .setStepCursor(0)
+                .setStepReports(List.of(new StepRunReport().setStepName("first")))
                 .setEvidences(List.of(evidence(0, "first", "note")));
         assertSame(run, session.getTestRun());
         assertEquals("qualification", session.getTestSessionId());
@@ -88,7 +98,7 @@ class SessionEvidenceTest {
         assertSame(second, session.nextStep());
         assertFalse(session.hasNextStep());
         assertThrows(java.util.NoSuchElementException.class, session::nextStep);
-        var empty = StepCursor.from(List.of());
+        StepCursor empty = StepCursor.from(List.of());
         assertFalse(empty.hasCurrent());
         assertThrows(IllegalStateException.class, empty::current);
     }

@@ -88,7 +88,13 @@ public class StepRunFinishedDTO extends MessageDTO<StepRunFinished> {
     @Schema(
             name = "result",
             description = "The result of the step.",
-            enumeration = {StepResult.RESULT_DONE, StepResult.RESULT_PASSED, StepResult.RESULT_FAILED, StepResult.RESULT_UNDEFINED}
+            enumeration = {
+                    StepResult.RESULT_DONE,
+                    StepResult.RESULT_SKIPPED,
+                    StepResult.RESULT_PASSED,
+                    StepResult.RESULT_FAILED,
+                    StepResult.RESULT_UNDEFINED
+            }
     )
     @JsonProperty("result")
     public String getResult() {

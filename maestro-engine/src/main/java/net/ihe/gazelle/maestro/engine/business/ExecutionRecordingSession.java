@@ -37,7 +37,13 @@ public interface ExecutionRecordingSession {
         return evidence.copy();
     }
 
-    /** Records detached step outputs; returns a detached event, or null when unsupported. */
+    /**
+     * Records a finished step event for the current execution session, storing any step outputs as needed
+     * and returning the recorded projection.
+     *
+     * @param finished the finished step event to record
+     * @return the recorded finished step event, typically detached from transient execution state
+     */
     StepRunFinished recordStep(StepRunFinished finished);
 
     /**

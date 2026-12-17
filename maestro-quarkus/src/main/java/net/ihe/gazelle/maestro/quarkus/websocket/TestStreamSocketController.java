@@ -23,8 +23,7 @@ import jakarta.websocket.*;
 import jakarta.websocket.server.ServerEndpoint;
 import net.ihe.gazelle.maestro.api.business.Maestro;
 import net.ihe.gazelle.maestro.api.business.MaestroSessionService;
-import net.ihe.gazelle.maestro.api.business.message.DeleteEvidence;
-import net.ihe.gazelle.maestro.api.business.message.PutEvidence;
+import net.ihe.gazelle.maestro.api.business.message.*;
 import net.ihe.gazelle.maestro.api.technical.dto.message.*;
 import net.ihe.gazelle.maestro.quarkus.configuration.MaestroPermissions;
 import net.ihe.gazelle.modelmarshaller.technical.jackson.JacksonSerDes;
@@ -39,9 +38,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
-import java.time.Duration;
 import java.time.Instant;
-import java.util.List;
 
 /**
  * WebSocket controller for handling test execution streams.
@@ -85,6 +82,7 @@ public class TestStreamSocketController {
      * Creates a new TestStreamSocketController instance.
      *
      * @param identity       the current Gazelle identity used to authenticate incoming WebSocket messages
+     * @param vertx          the Vert.x instance used to manage WebSocket connections
      * @param authz          the authorization service
      * @param maestro        the Maestro engine used to execute tests and test suites
      * @param sessionService the WebSocket session service used to manage WebSocket sessions
@@ -102,7 +100,7 @@ public class TestStreamSocketController {
         this.vertx = vertx;
         this.authz = authz;
         this.maestro = maestro;
-        this.sessionService = sessionService; // NOSONAR - CDI-managed service reference
+        this.sessionService = sessionService;
         this.maestroSessionService = maestroSessionService;
     }
 
@@ -114,14 +112,6 @@ public class TestStreamSocketController {
     @OnOpen
     public void onOpen(Session session) {
         LOG.info("Test Stream Socket Connected: {}", session.getId());
-        WebSocketSession maestroCaller =
-                new WebSocketSession(session,
-                liveOutputsEnabled
-                                && session.getRequestParameterMap()
-                                        .getOrDefault("liveOutputs", List.of())
-                                        .contains("true"))
-                        .setExpirationTime(Instant.now().plus(Duration.ofDays(7)));
-        sessionService.addSession(session.getId(), maestroCaller);
     }
 
     /**
@@ -155,18 +145,36 @@ public class TestStreamSocketController {
             MessageDTO<?> message = serDes.deserialize(messageString, MessageDTO.class);
             WebSocketSession maestroCaller = sessionService.getSession(session.getId());
             switch (message) {
-                case StartTestRunDTO startTestRun -> {
+                case StartTestRunDTO startTestRunDTO -> {
                     authz.assertAuthorizedForIdentityOrganization(identity, MaestroPermissions.TEST_RUN);
-                    maestroCaller.setExpirationTime(startTestRun.getBusinessObject().getExpirationTimestamp());
-                    maestro.executeTest(startTestRun.getBusinessObject(), maestroCaller);
+                    StartTestRun startTestRun = startTestRunDTO.getBusinessObject();
+                    WebSocketSession webSocketSession = initInternalSession(
+                            session,
+                            startTestRun.isLiveOutputs(),
+                            startTestRun.getExpirationTimestamp());
+                    maestro.executeTest(startTestRun, webSocketSession);
                 }
-                case StartTestSuiteRunDTO startTestSuiteRun -> {
+                case StartTestSuiteRunDTO startTestSuiteRunDTO -> {
                     authz.assertAuthorizedForIdentityOrganization(identity, MaestroPermissions.TEST_RUN);
-                    maestroCaller.setExpirationTime(startTestSuiteRun.getBusinessObject().getExpirationTimestamp());
-                    maestro.executeTestSuite(startTestSuiteRun.getBusinessObject(), maestroCaller);
+                    StartTestSuiteRun startTestSuiteRun = startTestSuiteRunDTO.getBusinessObject();
+                    WebSocketSession webSocketSession = initInternalSession(
+                            session,
+                            startTestSuiteRun.isLiveOutputs(),
+                            startTestSuiteRun.getExpirationTimestamp());
+                    maestro.executeTestSuite(startTestSuiteRun, webSocketSession);
+                }
+                case RestoreTestRunDTO restoreTestRuns -> {
+                    RestoreTestRun restoreTestRun = restoreTestRuns.getBusinessObject();
+                    WebSocketSession webSocketSession = initInternalSession(
+                            session,
+                            liveOutputsEnabled,
+                            restoreTestRun.getExpirationTimestamp());
+                    maestro.restoreTestRun(restoreTestRun, webSocketSession);
                 }
                 case UserInteractionCompletedDTO userInteractionCompleted ->
                         maestroCaller.completeInteraction(userInteractionCompleted.getBusinessObject());
+                case TransactionCompletedDTO transactionCompleted ->
+                        maestroCaller.completeTransaction(transactionCompleted.getBusinessObject());
                 case PutEvidenceDTO putEvidence -> {
                     PutEvidence evidence = putEvidence.getBusinessObject();
 
@@ -185,6 +193,14 @@ public class TestStreamSocketController {
                         return null;
                     }, true).onFailure(error -> closeOnUnexpectedError(session, error));
                 }
+                case AbortExecutionDTO abortExecution -> {
+                    maestro.abortExecution(abortExecution.getBusinessObject());
+                    maestroCaller.abortExecution();
+                }
+                case SkipTestStepDTO skipTestStep -> {
+                    maestro.skipTestStep(skipTestStep.getBusinessObject());
+                    maestroCaller.cancelFutures();
+                }
                 case GradingCompletedDTO gradingCompleted ->
                         maestroCaller.completeGrading(gradingCompleted.getBusinessObject());
                 default -> {
@@ -193,7 +209,7 @@ public class TestStreamSocketController {
                 }
             }
         } catch (DeserializationException e) {
-            LOG.debug("Unable to parse test run", e);
+            LOG.debug("Unable to parse test run", e.getCause());
             session.close(
                     new CloseReason(
                             CloseReason.CloseCodes.UNEXPECTED_CONDITION,
@@ -215,6 +231,15 @@ public class TestStreamSocketController {
                             CloseReason.CloseCodes.UNEXPECTED_CONDITION,
                             "Unexpected error, please contact an administrator."));
         }
+    }
+
+    private WebSocketSession initInternalSession(Session session, boolean liveOutputs, Instant expirationTime) {
+        WebSocketSession maestroCaller = new WebSocketSession(
+                session,
+                liveOutputsEnabled && liveOutputs
+        ).setExpirationTime(expirationTime);
+        sessionService.addSession(session.getId(), maestroCaller);
+        return maestroCaller;
     }
 
     private void closeOnUnexpectedError(Session session, Throwable error) {

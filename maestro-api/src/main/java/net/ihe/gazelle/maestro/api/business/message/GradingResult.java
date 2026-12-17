@@ -56,6 +56,12 @@ public enum GradingResult {
     /** String constant for {@link #FAILED}. */
     public static final String RESULT_FAILED = "FAILED";
 
+    /**
+     * Converts this grading result to the corresponding step result.
+     *
+     * @return {@link StepResult#UNDEFINED} when this result is {@link #REQUEST_EVIDENCE};
+     * otherwise, the {@link StepResult} with the same name as this grading result.
+     */
     public StepResult toStepResult() {
         if (this == REQUEST_EVIDENCE) {
             return StepResult.UNDEFINED;

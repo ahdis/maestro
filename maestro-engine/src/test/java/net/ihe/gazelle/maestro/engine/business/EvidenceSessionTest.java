@@ -85,7 +85,7 @@ class EvidenceSessionTest {
         when(facade.evidenceObserver("session")).thenReturn(Optional.of(observer));
         when(observer.recordEvidence(any()))
                 .thenThrow(new TestReportRecordingException("Storage failed"));
-        var service = new MaestroSessionServiceImpl(store, facade);
+        MaestroSessionServiceImpl service = new MaestroSessionServiceImpl(store, facade);
         PutEvidence replacement = evidence(1, "step", "replacement");
         assertThrows(TestReportRecordingException.class, () -> service.putEvidence(replacement));
         assertEquals("previous", session.getEvidences().getFirst().getContent().getValue());

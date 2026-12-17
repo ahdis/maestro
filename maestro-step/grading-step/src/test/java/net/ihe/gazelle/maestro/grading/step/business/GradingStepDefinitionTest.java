@@ -16,6 +16,7 @@
 
 package net.ihe.gazelle.maestro.grading.step.business;
 
+import net.ihe.gazelle.maestro.api.business.grading.GradingStepDefinition;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

@@ -59,10 +59,13 @@ public class StepValidator extends AbstractValidator<Step> {
    @SuppressWarnings("unchecked")
    protected void addRulesAndMembers(ValidatorBuilder<? extends Step> validatorBuilder) {
       validatorBuilder
-            .addRule(Step::isNameDefined, "Name must be set and not empty")
-            .addRule(Step::isTypeDefined, "Type must be set and not empty")
+            .addRule(Step::isNameDefined, "Name must be set and not empty",
+                    actualValueSupplier("name", Step::getName))
+            .addRule(Step::isTypeDefined, "Type must be set and not empty",
+                    actualValueSupplier("type", Step::getType))
             .addRule(Step::areOutputMappingsValid,
-                  "Both key and value of an OutputMapping must be defined if present")
+                  "Both key and value of an OutputMapping must be defined if present",
+                    actualValueSupplier("outputMappings", Step::getOutputMappings))
             .addMember("properties", Step::getProperties, propertyValidator::getAssembledValidatorBuilder);
    }
 }

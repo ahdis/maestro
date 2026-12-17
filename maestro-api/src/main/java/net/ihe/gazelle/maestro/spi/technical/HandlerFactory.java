@@ -16,6 +16,7 @@
 
 package net.ihe.gazelle.maestro.spi.technical;
 
+import net.ihe.gazelle.maestro.api.business.MaestroObserver;
 import net.ihe.gazelle.maestro.spi.business.Handler;
 import net.ihe.gazelle.servicemetadata.api.business.ConsumedInterface;
 import net.ihe.gazelle.servicemetadata.api.business.ProvidedInterface;
@@ -40,10 +41,15 @@ public interface HandlerFactory {
      * @param handlerContext the context for the handler
      * @param providedInterface the interface provided to the handler
      * @param configProvider the configuration provider
+     * @param observer the observer used by the handler to report execution events and request interactions
      * @return a new {@code Handler} instance
      * @throws IllegalArgumentException if any argument is invalid
      */
-    Handler createHandler(HandlerContext handlerContext, ProvidedInterface providedInterface, ConfigProvider configProvider) throws IllegalArgumentException;
+    Handler createHandler(HandlerContext handlerContext,
+                          ProvidedInterface providedInterface,
+                          ConfigProvider configProvider,
+                          MaestroObserver observer
+    ) throws IllegalArgumentException;
 
     /**
      * Returns the list of {@link ConsumedInterface} instances consumed by this handler factory.

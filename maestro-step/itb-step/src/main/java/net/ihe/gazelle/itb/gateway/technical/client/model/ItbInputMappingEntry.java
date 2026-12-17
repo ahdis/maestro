@@ -26,34 +26,74 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ItbInputMappingEntry {
 
-   private ItbInput input;
-   private List<String> testSuite;
-   private List<String> testCase;
+    private ItbInput input;
+    private List<String> testSuite;
+    private List<String> testCase;
 
-   public ItbInput getInput() {
-      return input;
-   }
+    /**
+     * Default constructor.
+     */
+    public ItbInputMappingEntry() {
+        // Default constructor
+    }
 
-   public ItbInputMappingEntry setInput(ItbInput input) {
-      this.input = input;
-      return this;
-   }
+    /**
+     * Gets the ITB input for the request/test suite/test case scoped input.
+     *
+     * @return the ITB input
+     */
+    public ItbInput getInput() {
+        return input;
+    }
 
-   public List<String> getTestSuite() {
-      return testSuite;
-   }
+    /**
+     * Sets the ITB input for the request/test suite/test case scoped input.
+     *
+     * @param input the ITB input
+     * @return the ItbInputMappingEntry instance for method chaining
+     */
+    public ItbInputMappingEntry setInput(ItbInput input) {
+        this.input = input;
+        return this;
+    }
 
-   public ItbInputMappingEntry setTestSuite(List<String> testSuite) {
-      this.testSuite = testSuite;
-      return this;
-   }
+    /**
+     * Gets the test suite identifiers to which the input mapping applies.
+     *
+     * @return the test suite identifiers
+     */
+    public List<String> getTestSuite() {
+        return testSuite;
+    }
 
-   public List<String> getTestCase() {
-      return testCase;
-   }
+    /**
+     * Sets the test suite identifiers to which the input mapping applies.
+     *
+     * @param testSuite the test suite identifiers
+     * @return the ItbInputMappingEntry instance for method chaining
+     */
+    public ItbInputMappingEntry setTestSuite(List<String> testSuite) {
+        this.testSuite = testSuite;
+        return this;
+    }
 
-   public ItbInputMappingEntry setTestCase(List<String> testCase) {
-      this.testCase = testCase;
-      return this;
-   }
+    /**
+     * Gets the test case identifiers to which the input mapping applies.
+     *
+     * @return the test case identifiers
+     */
+    public List<String> getTestCase() {
+        return testCase;
+    }
+
+    /**
+     * Sets the test case identifiers to which the input mapping applies.
+     *
+     * @param testCase the test case identifiers
+     * @return the ItbInputMappingEntry instance for method chaining
+     */
+    public ItbInputMappingEntry setTestCase(List<String> testCase) {
+        this.testCase = testCase;
+        return this;
+    }
 }

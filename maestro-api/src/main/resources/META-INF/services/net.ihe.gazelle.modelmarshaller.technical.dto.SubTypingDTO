@@ -37,6 +37,7 @@ net.ihe.gazelle.maestro.api.technical.dto.test.SupportedTextInputDTO
 net.ihe.gazelle.maestro.api.technical.dto.test.SupportedFileInputDTO
 net.ihe.gazelle.maestro.api.technical.dto.test.SupportedBooleanInputDTO
 net.ihe.gazelle.maestro.api.technical.dto.test.SupportedValueSetInputDTO
+net.ihe.gazelle.maestro.api.technical.dto.test.SupportedLinkInputDTO
 
 net.ihe.gazelle.maestro.api.technical.dto.message.StartTestSuiteRunDTO
 net.ihe.gazelle.maestro.api.technical.dto.message.StartTestRunDTO
@@ -44,6 +45,8 @@ net.ihe.gazelle.maestro.api.technical.dto.message.TestRunStartedDTO
 net.ihe.gazelle.maestro.api.technical.dto.message.StepRunStartedDTO
 net.ihe.gazelle.maestro.api.technical.dto.message.InteractWithUserDTO
 net.ihe.gazelle.maestro.api.technical.dto.message.UserInteractionCompletedDTO
+net.ihe.gazelle.maestro.api.technical.dto.message.AskTransactionDTO
+net.ihe.gazelle.maestro.api.technical.dto.message.TransactionCompletedDTO
 net.ihe.gazelle.maestro.api.technical.dto.message.StepRunFinishedDTO
 net.ihe.gazelle.maestro.api.technical.dto.message.TestRunFinishedDTO
 net.ihe.gazelle.maestro.api.technical.dto.message.ExecutionFinishedDTO
@@ -52,3 +55,7 @@ net.ihe.gazelle.maestro.api.technical.dto.message.DeleteEvidenceDTO
 net.ihe.gazelle.maestro.api.technical.dto.message.AskGradingDTO
 net.ihe.gazelle.maestro.api.technical.dto.message.GradingCompletedDTO
 net.ihe.gazelle.maestro.api.technical.dto.message.StepOutputsAvailableDTO
+net.ihe.gazelle.maestro.api.technical.dto.message.AbortExecutionDTO
+net.ihe.gazelle.maestro.api.technical.dto.message.SkipTestStepDTO
+net.ihe.gazelle.maestro.api.technical.dto.message.RestoreTestRunDTO
+net.ihe.gazelle.maestro.api.technical.dto.message.ErrorDTO

@@ -38,6 +38,7 @@ public class TestRunSession {
 
     private String testSessionId;
     private TestRun testRun;
+    private boolean liveOutputs;
     private List<Property> context;
     private StepCursor stepCursor;
     private List<StepRunReport> stepReports;
@@ -104,6 +105,26 @@ public class TestRunSession {
      */
     public TestRunSession setTestRun(TestRun testRun) {
         this.testRun = testRun;
+        return this;
+    }
+
+    /**
+     * Indicates whether live output is enabled for this test run session.
+     *
+     * @return {@code true} if live output is enabled, {@code false} otherwise
+     */
+    public boolean isLiveOutputs() {
+        return liveOutputs;
+    }
+
+    /**
+     * Sets whether live output is enabled for this test run session.
+     *
+     * @param liveOutputs {@code true} to enable live output, {@code false} to disable it
+     * @return the current {@code TestRunSession} instance for method chaining
+     */
+    public TestRunSession setLiveOutputs(boolean liveOutputs) {
+        this.liveOutputs = liveOutputs;
         return this;
     }
 
@@ -270,6 +291,8 @@ public class TestRunSession {
     }
 
     /**
+     * Verifies that this session is still accepting evidence updates.
+     *
      * @throws TestReportRecordingException after finalization
      */
     public synchronized void assertAcceptingEvidence() {
@@ -278,6 +301,12 @@ public class TestRunSession {
         }
     }
 
+    /**
+     * Removes evidence matching the run ID, step name, and evidence name specified by the delete request.
+     * Verifies that the session is still accepting evidence before modifying the evidence list.
+     *
+     * @param deleteEvidence the delete request containing the criteria used to identify the evidence to remove
+     */
     public synchronized void removeEvidence(DeleteEvidence deleteEvidence) {
         assertAcceptingEvidence();
         evidences.removeIf(
@@ -287,10 +316,21 @@ public class TestRunSession {
         );
     }
 
+    /**
+     * Retrieves the timestamp at which this test run session expires.
+     *
+     * @return the expiration timestamp for this session
+     */
     public Instant getExpirationTimestamp() {
         return expirationTimestamp;
     }
 
+    /**
+     * Sets the timestamp at which this test run session expires.
+     *
+     * @param expirationTimestamp the expiration timestamp to set for this session
+     * @return the current {@code TestRunSession} instance for method chaining
+     */
     public TestRunSession setExpirationTimestamp(Instant expirationTimestamp) {
         this.expirationTimestamp = expirationTimestamp;
         return this;

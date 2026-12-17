@@ -35,186 +35,194 @@ import java.util.function.UnaryOperator;
  */
 public class StepOutputPlan {
 
-   private final BiFunction<ReferencePlan, ItemObjectMutation<TestReport>, ItemPlan<TestReport>> addReferencePlanFunction;
+    private final BiFunction<ReferencePlan, ItemObjectMutation<TestReport>, ItemPlan<TestReport>> addReferencePlanFunction;
 
-   private final StepRunReport stepRunReport;
+    private final StepRunReport stepRunReport;
 
-   private final Map<String, String> outputAliases;
-   private final String datahouseUrl;
-   private final FutureReferenceCallbackRegistry callbackRegistry;
+    private final Map<String, String> outputAliases;
+    private final String datahouseUrl;
+    private final FutureReferenceCallbackRegistry callbackRegistry;
 
-   /**
-    * Creates a new output plan for a single step execution.
-    *
-    * @param rootReportPlan root report plan receiving future references
-    * @param stepRunReport step run report to mutate
-    * @param datahouseUrl base Datahouse URL used to build item references
-    * @param callbackRegistry registry used to subscribe to resolved future references
-    */
-   public StepOutputPlan(ItemPlan<TestReport> rootReportPlan,
-                         StepRunReport stepRunReport,
-                         String datahouseUrl,
-                         FutureReferenceCallbackRegistry callbackRegistry) {
-      this(rootReportPlan, stepRunReport, datahouseUrl, callbackRegistry, Map.of());
-   }
+    /**
+     * Creates a new output plan for a single step execution.
+     *
+     * @param rootReportPlan   root report plan receiving future references
+     * @param stepRunReport    step run report to mutate
+     * @param datahouseUrl     base Datahouse URL used to build item references
+     * @param callbackRegistry registry used to subscribe to resolved future references
+     */
+    public StepOutputPlan(ItemPlan<TestReport> rootReportPlan,
+                          StepRunReport stepRunReport,
+                          String datahouseUrl,
+                          FutureReferenceCallbackRegistry callbackRegistry) {
+        this(rootReportPlan, stepRunReport, datahouseUrl, callbackRegistry, Map.of());
+    }
 
-   /** Creates a plan using output aliases from the original step definition. */
-   public StepOutputPlan(ItemPlan<TestReport> rootReportPlan, StepRunReport stepRunReport,
-                         String datahouseUrl, FutureReferenceCallbackRegistry callbackRegistry,
-                         Map<String, String> outputAliases) {
-      this.outputAliases = Map.copyOf(outputAliases);
-      this.addReferencePlanFunction = rootReportPlan::addFutureReferencePlan;
-      this.stepRunReport = stepRunReport;
-      this.datahouseUrl = datahouseUrl;
-      this.callbackRegistry = callbackRegistry;
-   }
+    /**
+     * Creates a new output plan for a single step execution.
+     *
+     * @param rootReportPlan   root report plan receiving future references
+     * @param stepRunReport    step run report to mutate
+     * @param datahouseUrl     base Datahouse URL used to build item references
+     * @param callbackRegistry registry used to subscribe to resolved future references
+     * @param outputAliases    output aliases to use instead of the original step definition aliases
+     */
+    public StepOutputPlan(ItemPlan<TestReport> rootReportPlan, StepRunReport stepRunReport,
+                          String datahouseUrl, FutureReferenceCallbackRegistry callbackRegistry,
+                          Map<String, String> outputAliases) {
+        this.outputAliases = Map.copyOf(outputAliases);
+        this.addReferencePlanFunction = rootReportPlan::addFutureReferencePlan;
+        this.stepRunReport = stepRunReport;
+        this.datahouseUrl = datahouseUrl;
+        this.callbackRegistry = callbackRegistry;
+    }
 
-   /**
-    * Adds a reference plan and optionally mutates the step report once the reference is persisted.
-    *
-    * @param referencePlan reference definition to add
-    * @param mutation optional mutation callback
-    * @return current plan
-    */
-   public StepOutputPlan addReferencePlan(ReferencePlan referencePlan, ItemObjectMutation<StepRunReport> mutation) {
-      if (referencePlan == null) {
-         throw new IllegalArgumentException("referencePlan must not be null");
-      }
-      addReferencePlanFunction.apply(referencePlan,
-            (testReport, referenceName, referenceId) -> {
-               if (mutation != null) {
-                  mutation.mutateReference(stepRunReport, referenceName, referenceId);
-               }
-               notifyResolvedAttachment(referencePlan, referenceName, referenceId);
-            });
+    /**
+     * Adds a reference plan and optionally mutates the step report once the reference is persisted.
+     *
+     * @param referencePlan reference definition to add
+     * @param mutation      optional mutation callback
+     * @return current plan
+     */
+    public StepOutputPlan addReferencePlan(ReferencePlan referencePlan, ItemObjectMutation<StepRunReport> mutation) {
+        if (referencePlan == null) {
+            throw new IllegalArgumentException("referencePlan must not be null");
+        }
+        addReferencePlanFunction.apply(referencePlan,
+                (testReport, referenceName, referenceId) -> {
+                    if (mutation != null) {
+                        mutation.mutateReference(stepRunReport, referenceName, referenceId);
+                    }
+                    notifyResolvedAttachment(referencePlan, referenceName, referenceId);
+                });
 
-      return this;
-   }
+        return this;
+    }
 
-   /**
-    * Adds an item reference and attempts to replace a matching byte-array output with a reference output.
-    *
-    * @param outputName output property name
-    * @param itemPlan referenced item plan
-    * @return current plan
-    */
-   public StepOutputPlan addItemReferencePlan(String outputName, ItemPlan<?> itemPlan) {
-      if (outputName == null || outputName.isBlank() || itemPlan == null) {
-         throw new IllegalArgumentException("outputName and itemPlan must not be null or blank");
-      }
-      return addReferencePlan(
-            ReferencePlan.forItem(outputName, itemPlan.type(), itemPlan),
-            (currentStepReport, referenceName, itemId) ->
-                  replaceOutput(referenceName,
-                        output -> toItemOutputReference(output, itemPlan.type(), datahouseUrl + "/items/" + itemId),
-                        currentStepReport)
-      );
-   }
+    /**
+     * Adds an item reference and attempts to replace a matching byte-array output with a reference output.
+     *
+     * @param outputName output property name
+     * @param itemPlan   referenced item plan
+     * @return current plan
+     */
+    public StepOutputPlan addItemReferencePlan(String outputName, ItemPlan<?> itemPlan) {
+        if (outputName == null || outputName.isBlank() || itemPlan == null) {
+            throw new IllegalArgumentException("outputName and itemPlan must not be null or blank");
+        }
+        return addReferencePlan(
+                ReferencePlan.forItem(outputName, itemPlan.type(), itemPlan),
+                (currentStepReport, referenceName, itemId) ->
+                        replaceOutput(referenceName,
+                                output -> toItemOutputReference(output, itemPlan.type(), datahouseUrl + "/items/" + itemId),
+                                currentStepReport)
+        );
+    }
 
-   /**
-    * Adds an attachment reference and attempts to replace a matching byte-array output with a reference output.
-    *
-    * @param outputName output property name
-    * @param attachmentPlan attachment definition to persist
-    * @return current plan
-    */
-   public StepOutputPlan addAttachmentReferencePlan(String outputName, AttachmentPlan attachmentPlan) {
-      if (outputName == null || outputName.isBlank() || attachmentPlan == null) {
-         throw new IllegalArgumentException("outputName and attachmentPlan must not be null or blank");
-      }
-      return addReferencePlan(
-            ReferencePlan.forAttachment(outputName, attachmentPlan),
-            (currentStepReport, referenceName, attachmentId) ->
-                  replaceOutput(referenceName,
-                        output -> toAttachmentOutputReference(output, "/attachments/" + attachmentId),
-                        currentStepReport)
-      );
-   }
+    /**
+     * Adds an attachment reference and attempts to replace a matching byte-array output with a reference output.
+     *
+     * @param outputName     output property name
+     * @param attachmentPlan attachment definition to persist
+     * @return current plan
+     */
+    public StepOutputPlan addAttachmentReferencePlan(String outputName, AttachmentPlan attachmentPlan) {
+        if (outputName == null || outputName.isBlank() || attachmentPlan == null) {
+            throw new IllegalArgumentException("outputName and attachmentPlan must not be null or blank");
+        }
+        return addReferencePlan(
+                ReferencePlan.forAttachment(outputName, attachmentPlan),
+                (currentStepReport, referenceName, attachmentId) ->
+                        replaceOutput(referenceName,
+                                output -> toAttachmentOutputReference(output, "/attachments/" + attachmentId),
+                                currentStepReport)
+        );
+    }
 
-   /**
-    * Returns Datahouse base URL used when building references.
-    *
-    * @return Datahouse base URL
-    */
-   public String getDatahouseUrl() {
-      return datahouseUrl;
-   }
+    /**
+     * Returns Datahouse base URL used when building references.
+     *
+     * @return Datahouse base URL
+     */
+    public String getDatahouseUrl() {
+        return datahouseUrl;
+    }
 
-   /**
-    * Returns the step run report currently being transformed.
-    *
-    * @return mutable step run report
-    */
-   public StepRunReport getStepRunReport() {
-      return stepRunReport;
-   }
+    /**
+     * Returns the step run report currently being transformed.
+     *
+     * @return mutable step run report
+     */
+    public StepRunReport getStepRunReport() {
+        return stepRunReport;
+    }
 
-   /**
-    * Registers a callback to run when a future reference with the given name is resolved.
-    *
-    * @param referenceName logical reference name
-    * @param callback callback invoked with (referenceName, resolvedReferenceId)
-    */
-   public void onFutureReferenceResolved(String referenceName, BiConsumer<String, String> callback) {
-      if (referenceName == null || referenceName.isBlank() || callback == null) {
-         throw new IllegalArgumentException("referenceName and callback must not be null or blank");
-      }
-      callbackRegistry.registerCallback(referenceName, callback);
-   }
+    /**
+     * Registers a callback to run when a future reference with the given name is resolved.
+     *
+     * @param referenceName logical reference name
+     * @param callback      callback invoked with (referenceName, resolvedReferenceId)
+     */
+    public void onFutureReferenceResolved(String referenceName, BiConsumer<String, String> callback) {
+        if (referenceName == null || referenceName.isBlank() || callback == null) {
+            throw new IllegalArgumentException("referenceName and callback must not be null or blank");
+        }
+        callbackRegistry.registerCallback(referenceName, callback);
+    }
 
-   /**
-    * Replaces one output property in place when found.
-    *
-    * @param outputName output name to replace
-    * @param replacementFactory replacement factory
-    * @param stepRunReport target report
-    * @return {@code true} if a property was replaced
-    */
-   public static boolean replaceOutput(String outputName, UnaryOperator<Property> replacementFactory,
-                                       StepRunReport stepRunReport) {
-      if (stepRunReport == null || stepRunReport.getOutputs() == null || outputName == null
-              || replacementFactory == null) {
-         return false;
-      }
-      List<Property> outputs = stepRunReport.getOutputs();
-      for (int i = 0; i < outputs.size(); i++) {
-         Property output = outputs.get(i);
-         if (outputName.equals(output.getName())) {
-            outputs.set(i, Objects.requireNonNull(replacementFactory.apply(output), "replacement"));
-            stepRunReport.setOutputs(outputs);
-            return true;
-         }
-      }
-      return false;
-   }
+    /**
+     * Replaces one output property in place when found.
+     *
+     * @param outputName         output name to replace
+     * @param replacementFactory replacement factory
+     * @param stepRunReport      target report
+     * @return {@code true} if a property was replaced
+     */
+    public static boolean replaceOutput(String outputName, UnaryOperator<Property> replacementFactory,
+                                        StepRunReport stepRunReport) {
+        if (stepRunReport == null || stepRunReport.getOutputs() == null || outputName == null
+                || replacementFactory == null) {
+            return false;
+        }
+        List<Property> outputs = stepRunReport.getOutputs();
+        for (int i = 0; i < outputs.size(); i++) {
+            Property output = outputs.get(i);
+            if (outputName.equals(output.getName())) {
+                outputs.set(i, Objects.requireNonNull(replacementFactory.apply(output), "replacement"));
+                stepRunReport.setOutputs(outputs);
+                return true;
+            }
+        }
+        return false;
+    }
 
-   private static Property toItemOutputReference(Property output, String itemType, String reference) {
-      if (output instanceof ByteArrayProperty byteArrayProperty) {
-         ByteArrayItemProperty replacement = new ByteArrayItemProperty(byteArrayProperty);
-         replacement.setValue(null);
-         replacement.setItemType(itemType);
-         replacement.setReference(reference);
-         return replacement;
-      }
-      return output;
-   }
+    private static Property toItemOutputReference(Property output, String itemType, String reference) {
+        if (output instanceof ByteArrayProperty byteArrayProperty) {
+            ByteArrayItemProperty replacement = new ByteArrayItemProperty(byteArrayProperty);
+            replacement.setValue(null);
+            replacement.setItemType(itemType);
+            replacement.setReference(reference);
+            return replacement;
+        }
+        return output;
+    }
 
-   private static Property toAttachmentOutputReference(Property output, String reference) {
-      if (output instanceof ByteArrayProperty byteArrayProperty) {
-         ByteArrayItemProperty replacement = new ByteArrayItemProperty(byteArrayProperty);
-         replacement.setValue(null);
-         replacement.setReference(reference);
-         return replacement;
-      }
-      return output;
-   }
+    private static Property toAttachmentOutputReference(Property output, String reference) {
+        if (output instanceof ByteArrayProperty byteArrayProperty) {
+            ByteArrayItemProperty replacement = new ByteArrayItemProperty(byteArrayProperty);
+            replacement.setValue(null);
+            replacement.setReference(reference);
+            return replacement;
+        }
+        return output;
+    }
 
-   private void notifyResolvedAttachment(ReferencePlan referencePlan, String referenceName, String referenceId) {
-      // Only aliased outputs reach the execution context, so only they can be consumed by later steps.
-      String alias = outputAliases.get(referenceName);
-      if (referencePlan.getRefType() == MaestroRefType.ATTACHMENT && alias != null) {
-         callbackRegistry.notifyResolved(alias, referenceId);
-      }
-   }
+    private void notifyResolvedAttachment(ReferencePlan referencePlan, String referenceName, String referenceId) {
+        // Only aliased outputs reach the execution context, so only they can be consumed by later steps.
+        String alias = outputAliases.get(referenceName);
+        if (referencePlan.getRefType() == MaestroRefType.ATTACHMENT && alias != null) {
+            callbackRegistry.notifyResolved(alias, referenceId);
+        }
+    }
 
 }

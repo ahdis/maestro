@@ -174,7 +174,7 @@ public class ValidationInputReferenceBindingService {
             return null;
          }
          return parsed;
-      } catch (IOException e) {
+      } catch (IOException _) {
          return null;
       }
    }
@@ -182,17 +182,15 @@ public class ValidationInputReferenceBindingService {
    private List<Input> mergeInputs(List<Input> existingInputs, Map<String, BindingInfo> bindingInfoByTargetId) {
       Map<String, Input> inputsById = new LinkedHashMap<>();
       if (existingInputs != null) {
-         for (Input input : existingInputs) {
-            if (input == null) {
-               continue;
-            }
-            String inputId = resolveInputName(input.getId());
-            if (!shouldPersistInput(input, inputId, bindingInfoByTargetId)) {
-               continue;
-            }
-            input.setId(inputId);
-            inputsById.putIfAbsent(inputId, input);
-         }
+          for (Input input : existingInputs) {
+              if (input != null) {
+                  String inputId = resolveInputName(input.getId());
+                  if (shouldPersistInput(input, inputId, bindingInfoByTargetId)) {
+                      input.setId(inputId);
+                      inputsById.putIfAbsent(inputId, input);
+                  }
+              }
+          }
       }
       if (bindingInfoByTargetId != null) {
          for (String targetId : bindingInfoByTargetId.keySet()) {

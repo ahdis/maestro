@@ -24,24 +24,53 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ItbSessionCreationInformation {
 
-   private String session;
-   private Boolean completed;
+    private String session;
+    private Boolean completed;
 
-   public String getSession() {
-      return session;
-   }
+    /**
+     * Default constructor.
+     */
+    public ItbSessionCreationInformation() {
+        // Default constructor
+    }
 
-   public ItbSessionCreationInformation setSession(String session) {
-      this.session = session;
-      return this;
-   }
+    /**
+     * Gets the ITB session identifier returned by the start endpoint.
+     *
+     * @return the session identifier
+     */
+    public String getSession() {
+        return session;
+    }
 
-   public Boolean getCompleted() {
-      return completed;
-   }
+    /**
+     * Sets the ITB session identifier returned by the start endpoint.
+     *
+     * @param session the session identifier
+     * @return the ItbSessionCreationInformation instance for method chaining
+     */
+    public ItbSessionCreationInformation setSession(String session) {
+        this.session = session;
+        return this;
+    }
 
-   public ItbSessionCreationInformation setCompleted(Boolean completed) {
-      this.completed = completed;
-      return this;
-   }
+    /**
+     * Gets whether the ITB session has been completed.
+     *
+     * @return true if the session is completed, false if it is not completed, or null if the completion state is unknown
+     */
+    public Boolean getCompleted() {
+        return completed;
+    }
+
+    /**
+     * Sets whether the ITB session has been completed.
+     *
+     * @param completed true if the session is completed, false if it is not completed, or null if the completion state is unknown
+     * @return the ItbSessionCreationInformation instance for method chaining
+     */
+    public ItbSessionCreationInformation setCompleted(Boolean completed) {
+        this.completed = completed;
+        return this;
+    }
 }

@@ -95,7 +95,11 @@ public class RecordItemService {
         }
     }
 
-    /** Writes dependencies without creating a parent item; state stays scoped to this recording. */
+    /**
+     * Opens a recording writer that retains successful writes across incremental recording operations.
+     *
+     * @return recording writer associated with this service
+     */
     public RecordingWriter openWriter() {
         return new RecordingWriter(this);
     }

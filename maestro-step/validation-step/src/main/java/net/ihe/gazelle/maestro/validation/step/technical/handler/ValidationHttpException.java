@@ -16,11 +16,23 @@
 
 package net.ihe.gazelle.maestro.validation.step.technical.handler;
 
-/** Adds HTTP status diagnostics without exposing validation response content. */
+import java.io.Serial;
+
+/**
+ * Adds HTTP status diagnostics without exposing validation response content.
+ */
 public final class ValidationHttpException extends RuntimeException {
-    @java.io.Serial
+
+    @Serial
     private static final long serialVersionUID = 1L;
 
+    /**
+     * Creates an exception indicating that the validation service returned an
+     * unexpected HTTP status, while preserving the underlying cause.
+     *
+     * @param status the HTTP status code returned by the validation service
+     * @param cause the runtime exception that caused this failure
+     */
     public ValidationHttpException(int status, RuntimeException cause) {
         super("Validation service returned HTTP " + status, cause);
     }

@@ -16,6 +16,7 @@
 
 package net.ihe.gazelle.maestro.api.business.testrun;
 
+import net.ihe.gazelle.framework.modelvalidator.business.ObjectResult;
 import net.ihe.gazelle.maestro.api.business.property.Property;
 import net.ihe.gazelle.maestro.api.business.property.StringProperty;
 import net.ihe.gazelle.maestro.api.business.test.GradingMethod;
@@ -46,7 +47,7 @@ class TestRunValidatorTest {
     void shouldRejectTestRunWithoutTest() {
         TestRun testRun = buildValidTestRun().setTest(null);
 
-        var result = validator.validate(testRun);
+        ObjectResult result = validator.validate(testRun);
         assertFalse(result.isValid(), result::toString);
         assertThat(
                 result.toString(),
@@ -59,7 +60,7 @@ class TestRunValidatorTest {
         TestRun testRun = buildValidTestRun()
                 .setAccessControlList(new AccessControlList().setPublic(false));
 
-        var result = validator.validate(testRun);
+        ObjectResult result = validator.validate(testRun);
         assertFalse(result.isValid(), result::toString);
         assertThat(
                 result.toString(),
@@ -72,7 +73,7 @@ class TestRunValidatorTest {
         TestRun testRun = buildValidTestRun()
                 .setSystemsUnderTest(List.of(new SystemUnderTest()));
 
-        var result = validator.validate(testRun);
+        ObjectResult result = validator.validate(testRun);
         assertFalse(result.isValid(), result::toString);
         assertThat(
                 result.toString(),
@@ -85,17 +86,17 @@ class TestRunValidatorTest {
         TestRun testRun = buildValidTestRun()
                 .setInputs(List.of(new StringProperty(null, "value")));
 
-        var result = validator.validate(testRun);
+        ObjectResult result = validator.validate(testRun);
         assertFalse(result.isValid(), result::toString);
         assertThat(
                 result.toString(),
-                containsString("inputs[0] Name must be set and not empty => invalid")
+                containsString("TestRun.inputs[0].name Name must be set and not empty - Actual values : {name=null} -  => invalid")
         );
     }
 
     @org.junit.jupiter.api.Test
     void rejectsOutputAliasShadowingAnUndeclaredExecutionInput() {
-        var run = buildValidTestRun();
+        TestRun run = buildValidTestRun();
         run.getTest().getSteps().getFirst().addOutputMapping("result", "input-key");
         assertFalse(validator.validate(run).isValid());
     }

@@ -17,6 +17,7 @@
 package net.ihe.gazelle.maestro.validation.step.technical.factory;
 
 import net.ihe.gazelle.evsapi.client.technical.ValidationClientHttpImpl;
+import net.ihe.gazelle.maestro.api.business.MaestroObserver;
 import net.ihe.gazelle.maestro.spi.business.Handler;
 import net.ihe.gazelle.maestro.spi.technical.ConfigProvider;
 import net.ihe.gazelle.maestro.spi.technical.HandlerContext;
@@ -46,7 +47,7 @@ public class EvsValidationServiceHandlerFactory implements HandlerFactory {
     }
 
     @Override
-    public Handler createHandler(HandlerContext handlerContext, ProvidedInterface providedInterface, ConfigProvider configProvider) {
+    public Handler createHandler(HandlerContext handlerContext, ProvidedInterface providedInterface, ConfigProvider configProvider, MaestroObserver observer) {
         if (providedInterface == null) {
             throw new IllegalArgumentException("ProvidedInterface cannot be null");
         }

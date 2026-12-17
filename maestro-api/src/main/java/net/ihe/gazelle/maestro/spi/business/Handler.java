@@ -21,10 +21,15 @@ package net.ihe.gazelle.maestro.spi.business;
  */
 public interface Handler {
 
-   /**
-    * Each step handle has to tell if its handler is available
-    *
-    * @return true if the service is available
-    */
-   boolean isAvailable();
+    /**
+     * Internal version identifier for the service contract implemented by handlers.
+     */
+    String INTERNAL_SERVICE_VERSION = "1.0.0";
+
+    /**
+     * Each step handle has to tell if its handler is available
+     *
+     * @return true if the service is available
+     */
+    boolean isAvailable();
 }

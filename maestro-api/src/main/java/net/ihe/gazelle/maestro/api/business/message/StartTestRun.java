@@ -50,7 +50,12 @@ public class StartTestRun implements Message {
     /**
      * Whether to persist the test run execution or not
      */
-    private boolean persist;
+    private boolean persist = false;
+
+    /**
+     * Whether to persist step outputs in real time or not
+     */
+    private boolean liveOutputs = false;
 
     /**
      * The expiration timestamp for the test run execution
@@ -156,12 +161,32 @@ public class StartTestRun implements Message {
     }
 
     /**
+     * Indicates whether live outputs are enabled for the test run execution.
+     *
+     * @return true if live outputs are enabled, false otherwise.
+     */
+    public boolean isLiveOutputs() {
+        return liveOutputs;
+    }
+
+    /**
+     * Sets whether live outputs are enabled for the current test run configuration.
+     *
+     * @param liveOutputs a boolean indicating whether live outputs should be enabled (true) or disabled (false).
+     * @return the current instance of {@code StartTestRun} for method chaining.
+     */
+    public StartTestRun setLiveOutputs(boolean liveOutputs) {
+        this.liveOutputs = liveOutputs;
+        return this;
+    }
+
+    /**
      * Retrieves the expiration timestamp for the test run execution.
      *
      * @return the expiration timestamp as an {@code Instant}, or null if no expiration timestamp is set.
      */
     public Instant getExpirationTimestamp() {
-        return expirationTimestamp != null ? expirationTimestamp : getTimeout(null);
+        return expirationTimestamp != null ? expirationTimestamp : Message.getTimeout(null);
     }
 
     /**
@@ -172,7 +197,7 @@ public class StartTestRun implements Message {
      * @return the current instance of {@code StartTestRun} for method chaining.
      */
     public StartTestRun setExpirationTimestamp(Long timeoutSeconds) {
-        this.expirationTimestamp = getTimeout(timeoutSeconds);
+        this.expirationTimestamp = Message.getTimeout(timeoutSeconds);
         return this;
     }
 
@@ -186,13 +211,5 @@ public class StartTestRun implements Message {
     public StartTestRun setExpirationTimestamp(Instant expirationTimestamp) {
         this.expirationTimestamp = expirationTimestamp;
         return this;
-    }
-
-    private Instant getTimeout(Long timeoutSeconds) {
-        if (timeoutSeconds != null) {
-            return Instant.now().plusSeconds(timeoutSeconds);
-        } else {
-            return Instant.now().plusMillis(Test.TEST_DEFAULT_TIMEOUT_MILLIS);
-        }
     }
 }

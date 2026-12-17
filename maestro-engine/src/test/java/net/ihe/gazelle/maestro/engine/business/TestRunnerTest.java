@@ -16,10 +16,9 @@
 
 package net.ihe.gazelle.maestro.engine.business;
 
-import net.ihe.gazelle.maestro.api.business.message.StartStepRun;
-import net.ihe.gazelle.maestro.api.business.message.StartTestRun;
-import net.ihe.gazelle.maestro.api.business.message.StepRunFinished;
-import net.ihe.gazelle.maestro.api.business.message.TestRunFinished;
+import net.ihe.gazelle.maestro.api.business.message.*;
+import net.ihe.gazelle.maestro.api.business.message.Error;
+import net.ihe.gazelle.maestro.api.business.message.RestoreTestRun;
 import net.ihe.gazelle.maestro.api.business.property.StringProperty;
 import net.ihe.gazelle.maestro.api.business.test.GradingMethod;
 import net.ihe.gazelle.maestro.api.business.test.Step;
@@ -35,6 +34,7 @@ import org.junit.jupiter.api.BeforeEach;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.time.Instant;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
@@ -135,6 +135,47 @@ class TestRunnerTest {
     }
 
     @org.junit.jupiter.api.Test
+    void restoreResumesCurrentStepFromStoredSession() {
+        Instant expiration = Instant.now().plusSeconds(120);
+        StartTestRun start = new StartTestRun("session-restore", testRun)
+                .setExpirationTimestamp(expiration);
+        testRunner.run(start);
+        StartStepRun firstCommand = eventProducer.getCommands().getFirst();
+
+        StepRunReport firstReport = new StepRunReport()
+                .setStepName("First")
+                .setType("SIM")
+                .setResult(StepResult.PASSED)
+                .setOutputs(List.of(new StringProperty("payload", "restored-value")));
+        testRunner.listen(new StepRunFinished(
+                "session-restore", testRun.getTest().getId(), "First", firstCommand.getStepRun(), firstReport));
+
+        // A new runner instance represents the application process after restart. Its persistent
+        // session store still contains the in-flight test run.
+        TestRunner restartedRunner = new TestRunner(sessionStore, eventProducer);
+        int commandCountBeforeRestore = eventProducer.getCommands().size();
+        restartedRunner.restore(new RestoreTestRun().setSessionId("session-restore"));
+
+        assertThat(eventProducer.getCommands(), hasSize(commandCountBeforeRestore + 1));
+        StartStepRun resumedCommand = eventProducer.getCommands().getLast();
+        assertThat(resumedCommand.getStepIndex(), equalTo(1));
+        assertThat(resumedCommand.getStepRun().getName(), equalTo("Second"));
+        assertThat(resumedCommand.getStepRun().hasProperty("firstPayload"), is(true));
+        assertThat(resumedCommand.getExpirationTimestamp(), equalTo(expiration));
+        assertThat(eventProducer.getNotifications(), empty());
+    }
+
+    @org.junit.jupiter.api.Test
+    void restoreOfUnknownSessionSendsError() {
+        testRunner.restore(new RestoreTestRun().setSessionId("unknown-session"));
+
+        assertThat(eventProducer.getCommands(), empty());
+        assertThat(eventProducer.getErrors(), hasSize(1));
+        assertThat(eventProducer.getErrors().getFirst().getSessionId(), equalTo("unknown-session"));
+        assertThat(eventProducer.getErrors().getFirst().getErrorMessage(), containsString("could not find the persisted session"));
+    }
+
+    @org.junit.jupiter.api.Test
     void invalidTestRunShouldAddUnexpectedError() {
         TestRun invalid = new TestRun().setTest(new Test().setId("invalid"));
         testRunner.run(new StartTestRun("session-last", invalid));
@@ -157,10 +198,16 @@ class TestRunnerTest {
 
         private final List<StartStepRun> commands = new ArrayList<>();
         private final List<TestRunFinished> notifications = new ArrayList<>();
+        private final List<Error> errors = new ArrayList<>();
 
         @Override
         public void command(StartStepRun startStepRun) {
             commands.add(startStepRun);
+        }
+
+        @Override
+        public void notify(Error error) {
+            errors.add(error);
         }
 
         @Override
@@ -174,6 +221,10 @@ class TestRunnerTest {
 
         List<TestRunFinished> getNotifications() {
             return notifications;
+        }
+
+        List<Error> getErrors() {
+            return errors;
         }
     }
 }
