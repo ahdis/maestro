@@ -46,8 +46,7 @@ public class RecordingMaestro implements Maestro {
      * @param maestro                    the {@link MaestroFacade} used for executing tests
      * @param testReportRecordingService the service used to record test reports
      */
-    public RecordingMaestro(
-            MaestroFacade maestro, TestReportRecordingService testReportRecordingService) {
+    public RecordingMaestro(MaestroFacade maestro, TestReportRecordingService testReportRecordingService) {
         this.maestro = maestro;
         this.testReportRecordingService = testReportRecordingService;
     }
@@ -80,6 +79,12 @@ public class RecordingMaestro implements Maestro {
 
     @Override
     public void restoreTestRun(RestoreTestRun restoreTestRun, MaestroObserver observer) {
+        TestRun testRun = restoreTestRun.getTestRun();
+        observer = new RecordObserver(
+                observer,
+                testRun.getTest() == null ? List.of() : List.of(testRun.getTest()),
+                testRun::getAccessControlList,
+                testRun::getInputs);
         maestro.restoreTestRun(restoreTestRun, observer);
     }
 
@@ -132,8 +137,7 @@ public class RecordingMaestro implements Maestro {
         }
 
         @Override
-        public CompletableFuture<UserInteractionCompleted> interactWithUser(
-                InteractWithUser interactWithUser) {
+        public CompletableFuture<UserInteractionCompleted> interactWithUser(InteractWithUser interactWithUser) {
             return delegate.interactWithUser(interactWithUser);
         }
 

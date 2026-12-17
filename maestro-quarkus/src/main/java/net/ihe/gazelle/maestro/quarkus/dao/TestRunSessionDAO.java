@@ -31,7 +31,6 @@ import java.util.List;
  * DAO for test run sessions.
  */
 @ApplicationScoped
-@ActivateRequestContext
 public class TestRunSessionDAO implements SessionStore<TestRunSession> {
 
     private final EntityManager entityManager;
@@ -48,7 +47,6 @@ public class TestRunSessionDAO implements SessionStore<TestRunSession> {
 
     @Override
     @Transactional
-    @ActivateRequestContext
     public void putSession(String sessionId, TestRunSession session, Instant expirationDateTime) {
         TestRunSessionEntity testRunSessionEntity = entityManager.find(TestRunSessionEntity.class, sessionId);
         if (testRunSessionEntity == null) {
@@ -61,14 +59,12 @@ public class TestRunSessionDAO implements SessionStore<TestRunSession> {
     }
 
     @Override
-    @ActivateRequestContext
     public boolean hasSession(String sessionId) {
         return entityManager.find(TestRunSessionEntity.class, sessionId) != null;
     }
 
     @Override
     @Transactional
-    @ActivateRequestContext
     public void removeSession(String sessionId) {
         TestRunSessionEntity testRunSessionEntity = entityManager.find(TestRunSessionEntity.class, sessionId);
         if (testRunSessionEntity != null) {
@@ -79,7 +75,6 @@ public class TestRunSessionDAO implements SessionStore<TestRunSession> {
 
     @Override
     @Transactional
-    @ActivateRequestContext
     public void removeExpiredSessions() {
         entityManager.createQuery(
                         """
@@ -102,7 +97,6 @@ public class TestRunSessionDAO implements SessionStore<TestRunSession> {
     }
 
     @Override
-    @ActivateRequestContext
     public List<TestRunSession> getAllSessions() {
         return entityManager
                 .createQuery("SELECT t FROM TestRunSessionEntity t", TestRunSessionEntity.class)

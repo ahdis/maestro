@@ -17,6 +17,7 @@
 package net.ihe.gazelle.maestro.api.business.message;
 
 import net.ihe.gazelle.lang.Command;
+import net.ihe.gazelle.maestro.api.business.testrun.TestRun;
 
 import java.io.Serial;
 import java.time.Instant;
@@ -39,6 +40,11 @@ public class RestoreTestRun implements Message {
      * The expiration timestamp of the execution
      */
     private Instant expirationTimestamp;
+
+    /**
+     * The test run to be restored
+     */
+    private TestRun testRun;
 
     /**
      * Default constructor.
@@ -84,6 +90,26 @@ public class RestoreTestRun implements Message {
      */
     public RestoreTestRun setExpirationTimestamp(Instant expirationTimestamp) {
         this.expirationTimestamp = expirationTimestamp;
+        return this;
+    }
+
+    /**
+     * Retrieves the test run to be restored.
+     *
+     * @return the test run to be restored, or {@code null} if no test run is set
+     */
+    public TestRun getTestRun() {
+        return testRun;
+    }
+
+    /**
+     * Sets the test run to be restored.
+     *
+     * @param testRun the test run to set
+     * @return this RestoreTestRun instance, for method chaining
+     */
+    public RestoreTestRun setTestRun(TestRun testRun) {
+        this.testRun = testRun;
         return this;
     }
 }

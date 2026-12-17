@@ -23,11 +23,7 @@ import jakarta.inject.Inject;
 import jakarta.websocket.ContainerProvider;
 import jakarta.websocket.DeploymentException;
 import jakarta.websocket.Session;
-import net.ihe.gazelle.maestro.api.business.message.AbortExecution;
-import net.ihe.gazelle.maestro.api.business.message.RestoreTestRun;
-import net.ihe.gazelle.maestro.api.business.message.SkipTestStep;
-import net.ihe.gazelle.maestro.api.business.message.StartTestRun;
-import net.ihe.gazelle.maestro.api.business.message.StartTestSuiteRun;
+import net.ihe.gazelle.maestro.api.business.message.*;
 import net.ihe.gazelle.maestro.api.business.testreport.Result;
 import net.ihe.gazelle.maestro.api.business.testreport.StepResult;
 import net.ihe.gazelle.maestro.api.business.testreport.TestReport;
@@ -155,14 +151,14 @@ class TestStreamSocketControllerTest {
         String maestroSessionId;
         String originalSocketSessionId = null;
         Instant expiration = Instant.now().plusSeconds(120);
+        StartTestRun startTestRun = new StartTestRun()
+                .setTestRun(ObjectFactory.createTestRun())
+                .setExpirationTimestamp(expiration);
         try (Session originalSession = ContainerProvider
                 .getWebSocketContainer()
                 .connectToServer(client, uri)) {
             originalSocketSessionId = originalSession.getId();
             client.holdTransactionResponses(originalSession.getId());
-            StartTestRun startTestRun = new StartTestRun()
-                    .setTestRun(ObjectFactory.createTestRun())
-                    .setExpirationTimestamp(expiration);
             StartTestRunDTO message = new StartTestRunDTO(startTestRun, OIDCJWTGenerator.getValidJwt());
             String messageString = serDes.serializeAsString(message);
             originalSession.getAsyncRemote().sendText(messageString);
@@ -176,7 +172,8 @@ class TestStreamSocketControllerTest {
                 .connectToServer(client, uri)) {
             RestoreTestRun restoreTestRun = new RestoreTestRun()
                     .setSessionId(maestroSessionId)
-                    .setExpirationTimestamp(expiration);
+                    .setExpirationTimestamp(expiration)
+                    .setTestRun(startTestRun.getTestRun());
             restoredSession.getAsyncRemote().sendText(serDes.serializeAsString(
                     new RestoreTestRunDTO(restoreTestRun, OIDCJWTGenerator.getValidJwt())));
 
@@ -195,7 +192,8 @@ class TestStreamSocketControllerTest {
                 .connectToServer(client, uri)) {
             RestoreTestRun restoreTestRun = new RestoreTestRun()
                     .setSessionId("unknown-session")
-                    .setExpirationTimestamp(Instant.now().plusSeconds(120));
+                    .setExpirationTimestamp(Instant.now().plusSeconds(120))
+                    .setTestRun(ObjectFactory.createTestRun());
             session.getAsyncRemote().sendText(serDes.serializeAsString(
                     new RestoreTestRunDTO(restoreTestRun, OIDCJWTGenerator.getValidJwt())));
 

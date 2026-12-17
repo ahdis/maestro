@@ -18,6 +18,7 @@ package net.ihe.gazelle.maestro.api.technical.dto.message;
 
 import com.fasterxml.jackson.annotation.*;
 import net.ihe.gazelle.maestro.api.business.message.RestoreTestRun;
+import net.ihe.gazelle.maestro.api.technical.dto.testrun.TestRunDTO;
 import net.ihe.gazelle.oidc.common.technical.dto.SecuredMessageDTO;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
@@ -35,7 +36,8 @@ import java.time.format.DateTimeFormatter;
 @JsonPropertyOrder({
         "type",
         "maestroSessionId",
-        "expirationTimestamp"
+        "expirationTimestamp",
+        "testRun"
 })
 public class RestoreTestRunDTO extends MessageDTO<RestoreTestRun> implements SecuredMessageDTO {
 
@@ -91,6 +93,19 @@ public class RestoreTestRunDTO extends MessageDTO<RestoreTestRun> implements Sec
                     Instant.from(ZonedDateTime.parse(expirationTimestamp, DateTimeFormatter.ISO_OFFSET_DATE_TIME))
             );
         }
+    }
+
+    @Schema(
+            name = "testRun",
+            description = "The test run to restore."
+    )
+    @JsonProperty("testRun")
+    public TestRunDTO getTestRun() {
+        return new TestRunDTO(message.getTestRun());
+    }
+
+    public void setTestRun(TestRunDTO testRun) {
+        message.setTestRun(testRun.getBusinessObject());
     }
 
     @Override

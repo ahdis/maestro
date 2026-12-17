@@ -37,7 +37,6 @@ import java.time.Instant;
 import java.util.List;
 import java.util.concurrent.*;
 
-import static org.awaitility.Awaitility.await;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -86,7 +85,7 @@ class StepRunnerTest {
     }
 
     @org.junit.jupiter.api.Test
-    void skipEmitsSkippedReportWithStepInformation() {
+    void skipEmitsSkippedReportWithStepInformation() throws InterruptedException {
         StringProperty context = new StringProperty("patient", "123");
         TestRunSession session = new TestRunSession(
                 new TestRun()
@@ -98,12 +97,21 @@ class StepRunnerTest {
         session.nextStep();
         testRunSessionStore.putSession("skip-session", session, Instant.now().plusSeconds(60));
 
+        CountDownLatch stepStarted = new CountDownLatch(1);
+        CountDownLatch allowStepToFinish = new CountDownLatch(1);
         executorProvider.withExecutor("Step 1", stepRun -> {
-            await().during(1, TimeUnit.SECONDS);
-            return new StepRunReport()
-                    .setStepName("Step 1")
-                    .setType("SIMULATION")
-                    .setResult(StepResult.PASSED);
+            try {
+                stepStarted.countDown();
+                if (!allowStepToFinish.await(5, TimeUnit.SECONDS)) {
+                    throw new TimeoutException("Timed out waiting for the test to release the step");
+                }
+                return new StepRunReport()
+                        .setStepName("Step 1")
+                        .setType("SIMULATION")
+                        .setResult(StepResult.PASSED);
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
         });
 
         CompletableFuture<StepRunReport> future = new CompletableFuture<>();
@@ -113,6 +121,8 @@ class StepRunnerTest {
                         new StepRun(step, step.getProperties()))
                         .setExpirationTimestamp(Instant.now().plusSeconds(60))
                 ));
+
+        assertThat(stepStarted.await(5, TimeUnit.SECONDS), is(true));
 
         stepRunner.skip(new SkipTestStep()
                 .setSessionId("skip-session")
@@ -127,6 +137,7 @@ class StepRunnerTest {
         assertEquals("Step 1", finished.getStepRunReport().getStepName());
         assertEquals("SIMULATION", finished.getStepRunReport().getType());
         assertEquals(StepResult.SKIPPED, finished.getStepRunReport().getResult());
+        allowStepToFinish.countDown();
     }
 
     @org.junit.jupiter.api.Test

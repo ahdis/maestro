@@ -143,19 +143,19 @@ public class WebSocketSession implements MaestroObserver, RecordedOutputsObserve
 
     @Override
     public CompletableFuture<UserInteractionCompleted> interactWithUser(InteractWithUser interactWithUser) {
+        this.interactionFuture = new CompletableFuture<>();
         String message = serDes.serializeAsString(new InteractWithUserDTO(interactWithUser));
         LOG.debug("Interact with user: {}", message);
         this.session.getAsyncRemote().sendText(message);
-        this.interactionFuture = new CompletableFuture<>();
         return interactionFuture;
     }
 
     @Override
     public CompletableFuture<TransactionCompleted> askTransaction(AskTransaction askTransaction) {
+        this.transactionFuture = new CompletableFuture<>();
         String message = serDes.serializeAsString(new AskTransactionDTO(askTransaction));
         LOG.debug("Transation: {}", message);
         this.session.getAsyncRemote().sendText(message);
-        this.transactionFuture = new CompletableFuture<>();
         return transactionFuture;
     }
 
@@ -218,10 +218,10 @@ public class WebSocketSession implements MaestroObserver, RecordedOutputsObserve
 
     @Override
     public CompletableFuture<GradingCompleted> askGrading(AskGrading askGrading) {
+        this.gradingFuture = new CompletableFuture<>();
         String message = serDes.serializeAsString(new AskGradingDTO(askGrading));
         LOG.debug("Ask grading: {}", message);
         this.session.getAsyncRemote().sendText(message);
-        this.gradingFuture = new CompletableFuture<>();
         return gradingFuture;
     }
 
