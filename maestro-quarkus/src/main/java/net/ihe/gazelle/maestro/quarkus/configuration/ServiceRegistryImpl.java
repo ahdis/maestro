@@ -43,7 +43,7 @@ public class ServiceRegistryImpl implements ServiceRegistry {
 
     private final ServiceRegistryDAO serviceRegistryDAO;
 
-    private List<Service> services;
+    private final List<Service> services = new ArrayList<>();
 
     /**
      * Creates a new {@code ServiceRegistryImpl} using the specified {@link ServiceRegistryDAO}.
@@ -57,8 +57,8 @@ public class ServiceRegistryImpl implements ServiceRegistry {
 
     @Override
     public List<Service> getServices() {
-        if (services == null) {
-            services = serviceRegistryDAO.getServices();
+        if (services.isEmpty()) {
+            services.addAll(serviceRegistryDAO.getServices());
             addInternalServices();
         }
         return new ArrayList<>(services);
