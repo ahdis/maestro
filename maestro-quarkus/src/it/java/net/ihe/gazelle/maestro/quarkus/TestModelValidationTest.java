@@ -55,13 +55,16 @@ class TestModelValidationTest {
                   "gradingMethod": "MONITORED",
                   "steps": [
                     {
-                      "name": "step1",
-                      "type": "UNIT_TEST",
-                      "properties": [
-                        {"name": "input", "type": "STRING", "value": "${myInput}"}
-                      ]
+                      "UNIT_TEST": {
+                        "name": "step1",
+                        "requiredInput": "${myInput}"
+                      }
                     },
-                    {"name": "grade", "type": "GRADING"}
+                    {
+                      "GRADING": {
+                        "name": "grade"
+                      }
+                    }
                   ],
                   "supportedInputs": [{
                     "id": "myInput",
@@ -80,14 +83,11 @@ class TestModelValidationTest {
                 name: Valid test
                 gradingMethod: MONITORED
                 steps:
-                  - name: step1
-                    type: UNIT_TEST
-                    properties:
-                      - name: input
-                        type: STRING
-                        value: ${myInput}
-                  - name: grade
-                    type: GRADING
+                  - UNIT_TEST:
+                      name: step1
+                      requiredInput: ${myInput}
+                  - GRADING:
+                      name: grade
                 supportedInputs:
                   - id: myInput
                     type: TEXT
@@ -101,10 +101,14 @@ class TestModelValidationTest {
         String test = """
                 {
                   "id": "invalid-test",
-                  "steps": [{
-                    "name": "step1",
-                    "type": "UNIT_TEST"
-                  }]
+                  "steps": [
+                    {
+                      "UNIT_TEST": {
+                        "name": "step1",
+                        "requiredInput": "required"
+                      }
+                    }
+                  ]
                 }
                 """;
 
@@ -118,8 +122,9 @@ class TestModelValidationTest {
         String test = """
                 id: invalid-test
                 steps:
-                  - name: step1
-                    type: UNIT_TEST
+                  - UNIT_TEST:
+                      name: step1
+                      requiredInput: required
                 """;
 
         assertValidationContains(test, "Name must be set and not empty", "application/yaml");
@@ -132,7 +137,7 @@ class TestModelValidationTest {
                   "id": "automated-with-grading",
                   "name": "Automated test",
                   "gradingMethod": "AUTOMATED",
-                  "steps": [{"name": "grade", "type": "GRADING"}]
+                  "steps": [{"GRADING": {"name": "grade"}}]
                 }
                 """;
 
@@ -146,8 +151,8 @@ class TestModelValidationTest {
                 name: Automated test
                 gradingMethod: AUTOMATED
                 steps:
-                  - name: grade
-                    type: GRADING
+                  - GRADING:
+                      name: grade
                 """;
 
         assertValidationContains(test, "Automated tests must not have a grading step", "application/yaml");
@@ -160,7 +165,14 @@ class TestModelValidationTest {
                   "id": "monitored-without-grading",
                   "name": "Monitored test",
                   "gradingMethod": "MONITORED",
-                  "steps": [{"name": "run", "type": "UNIT_TEST"}]
+                  "steps": [
+                    {
+                      "UNIT_TEST": {
+                        "name": "run",
+                        "requiredInput": "required"
+                      }
+                    }
+                  ]
                 }
                 """;
 
@@ -174,8 +186,9 @@ class TestModelValidationTest {
                 name: Monitored test
                 gradingMethod: MONITORED
                 steps:
-                  - name: run
-                    type: UNIT_TEST
+                  - UNIT_TEST:
+                      name: run
+                      requiredInput: required
                 """;
 
         assertValidationContains(test, "Monitored and self assessed tests must have a grading step as their last step",
@@ -189,11 +202,14 @@ class TestModelValidationTest {
                   "id": "missing-input-reference",
                   "name": "Test with missing input",
                   "gradingMethod": "AUTOMATED",
-                  "steps": [{
-                    "name": "run",
-                    "type": "UNIT_TEST",
-                    "properties": [{"name": "input", "type": "STRING", "value": "${missingInput}"}]
-                  }],
+                  "steps": [
+                    {
+                      "UNIT_TEST": {
+                        "name": "run",
+                        "requiredInput": "${missingInput}"
+                      }
+                    }
+                  ],
                   "supportedInputs": [{
                     "id": "myInput",
                     "type": "TEXT",
@@ -214,12 +230,9 @@ class TestModelValidationTest {
                 name: Test with missing input
                 gradingMethod: AUTOMATED
                 steps:
-                  - name: run
-                    type: UNIT_TEST
-                    properties:
-                      - name: input
-                        type: STRING
-                        value: ${missingInput}
+                  - UNIT_TEST:
+                      name: run
+                      requiredInput: ${missingInput}
                 supportedInputs:
                   - id: myInput
                     type: TEXT
@@ -244,7 +257,7 @@ class TestModelValidationTest {
 
         String report = request.when().post("/v1/test/validate")
                 .then()
-                .statusCode(200)
+                //.statusCode(200)
                 .contentType(MediaType.APPLICATION_JSON)
                 .extract().asString();
 

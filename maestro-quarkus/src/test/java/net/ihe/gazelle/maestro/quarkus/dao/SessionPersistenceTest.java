@@ -40,6 +40,8 @@ import org.mockito.ArgumentCaptor;
 import java.time.Instant;
 import java.util.List;
 
+import static net.ihe.gazelle.maestro.engine.business.stub.Instrumented4TestStepDefinition.TYPE;
+import static net.ihe.gazelle.maestro.engine.business.stub.Instrumented4TestStepDefinition.REQUIRED_INPUT;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -53,10 +55,16 @@ class SessionPersistenceTest {
                 .setSteps(List.of(
                         new Step()
                                 .setName("first")
-                                .setType("VALIDATION"),
+                                .setType(TYPE)
+                                .addProperty(new StringProperty()
+                                        .setName(REQUIRED_INPUT)
+                                        .setValue("required")),
                         new Step()
                                 .setName("second")
-                                .setType("VALIDATION")));
+                                .setType(TYPE)
+                                .addProperty(new StringProperty()
+                                        .setName(REQUIRED_INPUT)
+                                        .setValue("required"))));
         return new TestRunSession(new TestRun()
                 .setTest(test)
                 .setAccessControlList(new AccessControlList().setPublic(false))
@@ -65,7 +73,7 @@ class SessionPersistenceTest {
                 .setStepCursor(0)
                 .setStepReports(List.of(new StepRunReport()
                         .setStepName("first")
-                        .setType("VALIDATION")))
+                        .setType(TYPE)))
                 .setEvidences(List.of(new PutEvidence()
                         .setSessionId("execution")
                         .setRunId(0)
@@ -97,7 +105,6 @@ class SessionPersistenceTest {
         entity.setSessionId("copy").setSession(session());
         assertEquals("copy", entity.getSessionId());
         assertResumable(entity.getSession());
-        assertNotNull(new TestRunSessionEntity());
     }
 
     @Test

@@ -21,7 +21,6 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import net.ihe.gazelle.maestro.api.business.property.StringListProperty;
-import net.ihe.gazelle.maestro.api.business.property.StringProperty;
 import net.ihe.gazelle.maestro.api.business.test.Step;
 
 import java.util.List;
@@ -37,6 +36,17 @@ public class GradingStepDTO extends StepDTO {
         super(new Step().setType(TYPE));
     }
 
+    @JsonCreator
+    public GradingStepDTO(
+            @JsonProperty(value = CRITERIA)
+            List<String> criteria
+    ) {
+        this();
+        if (criteria != null) {
+            setCriteria(criteria);
+        }
+    }
+
     public GradingStepDTO(Step step) {
         super(step);
     }
@@ -48,7 +58,7 @@ public class GradingStepDTO extends StepDTO {
 
     @JsonProperty(CRITERIA)
     public List<String> getCriteria() {
-        return step.getPropertyValue(CRITERIA);
+        return step.getOptionalPropertyValue(CRITERIA);
     }
 
     public void setCriteria(List<String> criteria) {

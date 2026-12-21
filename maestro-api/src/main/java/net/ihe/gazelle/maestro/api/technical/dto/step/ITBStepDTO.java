@@ -53,8 +53,12 @@ public class ITBStepDTO extends StepDTO {
         this();
         setTestCase(testCase);
         setActorId(actorId);
-        setExecutionMode(executionMode);
-        setItbPayloadMode(itbPayloadMode);
+        if (executionMode != null) {
+            setExecutionMode(executionMode);
+        }
+        if (itbPayloadMode != null) {
+            setItbPayloadMode(itbPayloadMode);
+        }
     }
 
     public ITBStepDTO(Step step) {
@@ -90,7 +94,7 @@ public class ITBStepDTO extends StepDTO {
 
     @JsonProperty(EXECUTION_MODE)
     public String getExecutionMode() {
-        return step.getPropertyValue(EXECUTION_MODE);
+        return step.getOptionalPropertyValue(EXECUTION_MODE);
     }
 
     public void setExecutionMode(String executionMode) {
@@ -101,7 +105,7 @@ public class ITBStepDTO extends StepDTO {
 
     @JsonProperty(ITB_PAYLOAD_MODE)
     public String getItbPayloadMode() {
-        return step.getPropertyValue(ITB_PAYLOAD_MODE);
+        return step.getOptionalPropertyValue(ITB_PAYLOAD_MODE);
     }
 
     public void setItbPayloadMode(String itbPayloadMode) {

@@ -48,6 +48,7 @@ class TestSuiteRunDTOTest {
     private static final TextSerDes SER_DES = new JacksonSerDes();
     private static final Path TEST_SUITE_RUN_JSON = Path.of("src/test/resources/testRun/test-suite-run.json");
 
+    @SuppressWarnings("rawtypes")
     @Test
     void shouldExposeNestedStateFromBusinessObject() {
         TestSuite testSuite = new TestSuite()
@@ -58,7 +59,7 @@ class TestSuiteRunDTOTest {
 
         Step step = new Step()
                 .setName("Validate")
-                .setType("validation")
+                .setType("VALIDATION")
                 .setProperties(List.of(new StringProperty("threshold", "strict")));
 
         net.ihe.gazelle.maestro.api.business.test.Test test = new net.ihe.gazelle.maestro.api.business.test.Test()
@@ -176,7 +177,7 @@ class TestSuiteRunDTOTest {
     @Test
     @SuppressWarnings("unchecked")
     void shouldSerializeToJson() {
-        SupportedTextInput supportedInput = (SupportedTextInput) new SupportedTextInput()
+        SupportedTextInput supportedInput = new SupportedTextInput()
                 .setId("input-serialize")
                 .setLabel("Serialize input")
                 .setRequired(true);
@@ -189,8 +190,11 @@ class TestSuiteRunDTOTest {
 
         Step step = new Step()
                 .setName("Execute")
-                .setType("simulation")
-                .setProperties(List.of(new StringProperty("mode", "STRICT")));
+                .setType("SIMULATION")
+                .setProperties(List.of(
+                        new StringProperty("simulationService", "mySim"),
+                        new StringProperty("sequenceId", "test_sequence")
+                ));
 
         net.ihe.gazelle.maestro.api.business.test.Test test = new net.ihe.gazelle.maestro.api.business.test.Test()
                 .setId("test-serialize")

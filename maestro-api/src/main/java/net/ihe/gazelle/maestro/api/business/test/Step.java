@@ -67,11 +67,6 @@ public class Step implements Serializable {
     private ConcurrentHashMap<String, Property> properties = new ConcurrentHashMap<>();
 
     /**
-     * Whether the step accepts unsolicited evidence.
-     */
-    private boolean acceptUnsolicitedEvidence = false;
-
-    /**
      * The output mappings of the step.
      */
     private ConcurrentHashMap<String, String> outputMappings = new ConcurrentHashMap<>();
@@ -89,7 +84,10 @@ public class Step implements Serializable {
      * @param other the Step object from which to copy the values. Must not be null.
      */
     public Step(Step other) {
-        this(other.name, other.type, other.timeout, other.getProperties(), other.getOutputMappings());
+        this(
+                other.name, other.type, other.timeout, other.acceptUnsolicitedEvidence,
+                other.isSkippable, other.getProperties(), other.getOutputMappings()
+        );
     }
 
     /**
@@ -98,17 +96,29 @@ public class Step implements Serializable {
      * @param name           the name of the step; used for identifying the step
      * @param type           the type of the step; specifies the functionality category of the step
      * @param timeout        the timeout for the step execution in milliseconds; if {@code null}, a default timeout is applied
+     * @param acceptUnsolicitedEvidence whether the step should accept unsolicited evidence
+     * @param isSkippable    whether the step can be skipped during execution
      * @param properties     the list of {@code Property} objects to associate with the step; each property is copied to maintain immutability
      * @param outputMappings a map representing the output mappings of the step; keys and values specify how the step's outputs are mapped
      */
-    protected Step(String name, String type, Long timeout, List<Property> properties, Map<String, String> outputMappings) {
+    protected Step(
+            String name,
+            String type,
+            Long timeout,
+            boolean acceptUnsolicitedEvidence,
+            boolean isSkippable,
+            List<Property> properties,
+            Map<String, String> outputMappings
+    ) {
         this.name = name;
         this.type = type;
         setTimeout(timeout);
+        this.acceptUnsolicitedEvidence = acceptUnsolicitedEvidence;
+        this.isSkippable = isSkippable;
         properties.forEach(property -> this.properties.put(property.getName(), property.copy()));
-        this.outputMappings = outputMappings != null ?
-                new ConcurrentHashMap<>(outputMappings) :
-                new ConcurrentHashMap<>();
+        this.outputMappings = outputMappings != null
+                ? new ConcurrentHashMap<>(outputMappings)
+                : new ConcurrentHashMap<>();
     }
 
     /**
@@ -241,8 +251,9 @@ public class Step implements Serializable {
      *
      * @param property the property to be added
      */
-    public synchronized void addProperty(Property property) {
+    public synchronized Step addProperty(Property property) {
         properties.put(property.getName(), property);
+        return this;
     }
 
     /**
@@ -277,6 +288,21 @@ public class Step implements Serializable {
      */
     public synchronized <T extends Serializable> T getPropertyValue(String name) {
         return getProperty(name).getValue();
+    }
+
+    /**
+     * Returns the value of the property with the specified name if it exists.
+     * If no property with the specified name exists, returns null.
+     *
+     * @param <T> the expected serializable type of the property value
+     * @param name the name of the property to retrieve
+     * @return the property value, or null if the property does not exist
+     */
+    public synchronized <T extends Serializable> T getOptionalPropertyValue(String name) {
+        if (hasProperty(name)) {
+            return getPropertyValue(name);
+        }
+        return null;
     }
 
     /**

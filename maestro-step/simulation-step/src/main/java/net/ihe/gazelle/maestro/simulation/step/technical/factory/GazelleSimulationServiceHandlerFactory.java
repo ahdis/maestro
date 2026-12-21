@@ -57,7 +57,10 @@ public class GazelleSimulationServiceHandlerFactory implements HandlerFactory {
             HttpRestBinding binding = (HttpRestBinding) providedInterface.getBindings().getFirst();
             return new GazelleSimulationServiceHandler(
                     new SimulationClientImpl(
-                            new SimulationServiceClientImpl(binding.getServiceUrl(), configProvider.getConfig("gzl.maestro.url")),
+                            new SimulationServiceClientImpl(
+                                    binding.getServiceUrl(),
+                                    configProvider.getConfig("gzl.maestro.url")
+                            ),
                             SimulationCallbackFactory.getSimulationSessionDAO()
                     )
             );

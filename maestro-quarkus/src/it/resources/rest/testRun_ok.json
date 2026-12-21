@@ -5,15 +5,10 @@
     "gradingMethod": "AUTOMATED",
     "steps": [
       {
-        "name": "step1",
-        "type": "UNIT_TEST",
-        "properties": [
-          {
-            "name": "requiredInput",
-            "value": "test",
-            "type": "STRING"
-          }
-        ]
+        "UNIT_TEST": {
+          "name": "step1",
+          "requiredInput": "test"
+        }
       }
     ]
   },

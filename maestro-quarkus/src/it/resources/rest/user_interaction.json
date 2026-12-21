@@ -5,25 +5,11 @@
     "gradingMethod": "AUTOMATED",
     "steps": [
       {
-        "name": "step1",
-        "type": "USER_INTERACTION",
-        "properties": [
-          {
-            "name": "interactionTitle",
-            "value": "title",
-            "type": "STRING"
-          },
-          {
-            "name": "message",
-            "value": "message",
-            "type": "STRING"
-          },
-          {
-            "name": "interactionInputs",
-            "value": [],
-            "type": "SUPPORTED_INPUTS"
-          }
-        ]
+        "USER_INTERACTION": {
+          "name": "step1",
+          "interactionTitle": "title",
+          "message": "message"
+        }
       }
     ]
   },

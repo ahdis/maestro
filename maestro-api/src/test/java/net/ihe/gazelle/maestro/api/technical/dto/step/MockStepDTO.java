@@ -158,7 +158,7 @@ public class MockStepDTO extends StepDTO {
     }
 
     @JsonProperty(BYTE_ARRAY_PROPERTY)
-    public String getByteArrayProperty() {
+    public Serializable getByteArrayProperty() {
         if (step.hasProperty(BYTE_ARRAY_PROPERTY)) {
             return new ByteArrayPropertyDTO((ByteArrayProperty) step.getProperty(BYTE_ARRAY_PROPERTY)).getValue();
         }

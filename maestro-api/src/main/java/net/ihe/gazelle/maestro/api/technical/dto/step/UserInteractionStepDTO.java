@@ -20,6 +20,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeName;
+import java.util.Collections;
 import net.ihe.gazelle.maestro.api.business.property.StringProperty;
 import net.ihe.gazelle.maestro.api.business.property.SupportedInputsProperty;
 import net.ihe.gazelle.maestro.api.business.test.Step;
@@ -55,7 +56,9 @@ public class UserInteractionStepDTO extends StepDTO {
         this();
         setInteractionTitle(interactionTitle);
         setMessage(message);
-        setInteractionInputs(interactionInputs);
+        if (interactionInputs != null) {
+            setInteractionInputs(interactionInputs);
+        }
     }
 
     public UserInteractionStepDTO(Step step) {
@@ -89,14 +92,17 @@ public class UserInteractionStepDTO extends StepDTO {
         );
     }
 
-    @SuppressWarnings("rawtypes, unchecked")
+    @SuppressWarnings("rawtypes")
     @JsonProperty(INTERACTION_INPUTS)
     public List<SupportedInputDTO> getInteractionInputs() {
-        return ((List<SupportedInput>) step.getPropertyValue(INTERACTION_INPUTS))
-                .stream()
-                .map(SubTypingDTO::fromBusinessObject)
-                .map(SupportedInputDTO.class::cast)
-                .toList();
+        List<SupportedInput> inputs = step.getOptionalPropertyValue(INTERACTION_INPUTS);
+        if (inputs != null) {
+            return inputs.stream()
+                    .map(SubTypingDTO::fromBusinessObject)
+                    .map(SupportedInputDTO.class::cast)
+                    .toList();
+        }
+        return Collections.emptyList();
     }
 
     @SuppressWarnings("rawtypes")

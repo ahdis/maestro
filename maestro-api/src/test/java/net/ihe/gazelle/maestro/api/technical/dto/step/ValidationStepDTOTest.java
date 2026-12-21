@@ -22,6 +22,7 @@ import net.ihe.gazelle.modelmarshaller.technical.serialization.TextSerDes;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class ValidationStepDTOTest {
 
@@ -43,6 +44,25 @@ public class ValidationStepDTOTest {
         assertEquals("validation-service", deserializedStep.getPropertyValue(ValidationStepDTO.VALIDATION_SERVICE));
         assertEquals("validation-profile", deserializedStep.getPropertyValue(ValidationStepDTO.VALIDATION_PROFILE));
         assertEquals("content to validate", deserializedStep.getPropertyValue(ValidationStepDTO.CONTENT_TO_VALIDATE));
+        assertEquals(step.getProperties().size(), deserializedStep.getProperties().size());
+    }
+
+    @Test
+    void shouldSerializeAndDeserializeNullOptionalFieldValidationStep() {
+        ValidationStepDTO original = new ValidationStepDTO(
+                "validation-service",
+                "validation-profile",
+                null
+        );
+        Step step = original.getBusinessObject();
+
+        String serialized = SER_DES.serializeAsString(original);
+        ValidationStepDTO deserialized = SER_DES.deserialize(serialized, ValidationStepDTO.class);
+        Step deserializedStep = deserialized.getBusinessObject();
+
+        assertEquals("validation-service", deserializedStep.getPropertyValue(ValidationStepDTO.VALIDATION_SERVICE));
+        assertEquals("validation-profile", deserializedStep.getPropertyValue(ValidationStepDTO.VALIDATION_PROFILE));
+        assertNull(deserializedStep.getOptionalPropertyValue(ValidationStepDTO.CONTENT_TO_VALIDATE));
         assertEquals(step.getProperties().size(), deserializedStep.getProperties().size());
     }
 }

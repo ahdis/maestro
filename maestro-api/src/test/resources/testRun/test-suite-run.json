@@ -42,15 +42,11 @@
       ],
       "steps": [
         {
-          "name": "Execute",
-          "type": "simulation",
-          "properties": [
-            {
-              "name": "mode",
-              "type": "STRING",
-              "value": "AUTO"
-            }
-          ]
+          "SIMULATION": {
+            "name": "Execute",
+            "simulationService": "mySim",
+            "sequenceId": "test_sequence"
+          }
         }
       ]
     }

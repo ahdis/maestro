@@ -54,6 +54,8 @@ public class StepRun extends Step {
             step.getName(),
             step.getType(),
             step.getTimeout(),
+            step.isAcceptUnsolicitedEvidence(),
+            step.isSkippable(),
             initializationData.resolvedProperties(),
             step.getOutputMappings()
       );

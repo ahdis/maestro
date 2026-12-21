@@ -88,7 +88,7 @@ public class ValidationStepDTO extends StepDTO {
 
     @JsonProperty(CONTENT_TO_VALIDATE)
     public String getContentToValidate() {
-        return step.getPropertyValue(CONTENT_TO_VALIDATE);
+        return step.getOptionalPropertyValue(CONTENT_TO_VALIDATE);
     }
 
     public void setContentToValidate(String contentToValidate) {

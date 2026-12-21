@@ -25,11 +25,9 @@ import net.ihe.gazelle.modelmarshaller.technical.dto.SubTypingDTO;
 import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-import java.io.Serializable;
 import java.util.AbstractMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 
 @Schema(
         name = "Step",
@@ -41,6 +39,7 @@ import java.util.function.Function;
         "timeout",
         "properties",
         "acceptUnsolicitedEvidence",
+        "isSkippable",
         "outputMappings",
 })
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.WRAPPER_OBJECT)
@@ -101,15 +100,13 @@ public abstract class StepDTO implements SubTypingDTO<Step> {
 
     @SuppressWarnings({"java:S3740", "rawtypes"})
     public void setProperties(List<PropertyDTO> propertyDTOs) {
-        step.setProperties(
-                propertyDTOs != null
-                        ? propertyDTOs.stream()
-                        .filter(propertyDTO -> !additionalPropertiesToIgnore().contains(propertyDTO.getName()))
-                        .map(DTO::getBusinessObject)
-                        .map(Property.class::cast)
-                        .toList()
-                        : null
-        );
+        if (propertyDTOs != null) {
+            propertyDTOs.stream()
+                .filter(propertyDTO -> !additionalPropertiesToIgnore().contains(propertyDTO.getName()))
+                .map(DTO::getBusinessObject)
+                .map(Property.class::cast)
+                .forEach(step::addProperty);
+        }
     }
 
     @Schema(
@@ -123,6 +120,19 @@ public abstract class StepDTO implements SubTypingDTO<Step> {
 
     public void setAcceptUnsolicitedEvidence(boolean acceptUnsolicitedEvidence) {
         step.setAcceptUnsolicitedEvidence(acceptUnsolicitedEvidence);
+    }
+
+    @Schema(
+            name = "isSkippable",
+            description = "Whether the step can be skipped during execution."
+    )
+    @JsonProperty("isSkippable")
+    public boolean isSkippable() {
+        return step.isSkippable();
+    }
+
+    public void setSkippable(boolean skippable) {
+        step.setSkippable(skippable);
     }
 
     @Schema(

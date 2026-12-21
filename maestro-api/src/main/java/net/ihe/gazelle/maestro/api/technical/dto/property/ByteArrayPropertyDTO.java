@@ -54,14 +54,15 @@ public class ByteArrayPropertyDTO extends PropertyDTO<ByteArrayProperty> {
         return TYPE;
     }
 
+    @SuppressWarnings("unchecked")
     @Schema(
             name = "value",
             description = "The byte array typed value of the property, or a reference expression like ${inputName}."
     )
     @JsonProperty(VALUE)
     @Override
-    public String getValue() {
-        return Base64.getEncoder().encodeToString(property.getValue());
+    public Serializable getValue() {
+        return property.getValue();
     }
 
     public void setValue(Serializable value) {

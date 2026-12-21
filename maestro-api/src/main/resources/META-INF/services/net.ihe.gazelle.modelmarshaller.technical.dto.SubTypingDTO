@@ -20,6 +20,7 @@ net.ihe.gazelle.maestro.api.technical.dto.step.ValidationStepDTO
 net.ihe.gazelle.maestro.api.technical.dto.step.SimulationStepDTO
 net.ihe.gazelle.maestro.api.technical.dto.step.ITBStepDTO
 net.ihe.gazelle.maestro.api.technical.dto.step.UserInteractionStepDTO
+net.ihe.gazelle.maestro.api.technical.dto.step.TransactionStepDTO
 net.ihe.gazelle.maestro.api.technical.dto.step.GradingStepDTO
 
 net.ihe.gazelle.maestro.api.technical.dto.property.StringPropertyDTO

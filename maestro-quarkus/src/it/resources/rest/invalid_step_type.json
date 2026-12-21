@@ -22,15 +22,10 @@
       "gradingMethod": "AUTOMATED",
       "steps": [
         {
-          "name": "INVALID",
-          "type": "INVALID",
-          "properties": [
-            {
-              "name": "requiredInput",
-              "value": "test",
-              "type": "STRING"
-            }
-          ]
+          "INVALID": {
+            "name": "INVALID",
+            "requiredInput": "test"
+          }
         }
       ]
     }

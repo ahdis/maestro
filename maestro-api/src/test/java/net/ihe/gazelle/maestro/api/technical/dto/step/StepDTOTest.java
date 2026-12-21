@@ -124,6 +124,8 @@ class StepDTOTest {
     void shouldHandleNullOutputMappings() {
         AssertEqualsStepDTO dto = new AssertEqualsStepDTO();
         dto.setName("no-mapping-step");
+        dto.setAcceptUnsolicitedEvidence(false);
+        dto.setSkippable(false);
         dto.setOutputMappings(null);
 
         Step businessObject = dto.getBusinessObject();
@@ -182,6 +184,8 @@ class StepDTOTest {
         Step source = new Step()
                 .setName("serialize-step")
                 .setType(AssertEqualsStepDTO.TYPE)
+                .setAcceptUnsolicitedEvidence(true)
+                .setSkippable(false)
                 .setProperties(List.of(
                         new StringProperty("expected", "response.status == 200")
                                 .setDateTime(Instant.now())
@@ -219,7 +223,7 @@ class StepDTOTest {
         Step restored = dto.getBusinessObject();
         assertEquals("validate-response", restored.getName());
         assertEquals(ValidationStepDTO.TYPE, restored.getType());
-        assertEquals(2, restored.getProperties().size());
+        assertEquals(4, restored.getProperties().size());
 
         assertTrue(restored.getProperties().stream().anyMatch(property ->
                 "expectedStatus".equals(property.getName()) && (Integer) property.getValue() == 200));
