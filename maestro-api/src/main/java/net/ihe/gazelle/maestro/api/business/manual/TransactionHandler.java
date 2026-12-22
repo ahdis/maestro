@@ -16,6 +16,9 @@
 
 package net.ihe.gazelle.maestro.api.business.manual;
 
+import net.ihe.gazelle.lang.ExecutionRuntimeException;
+import net.ihe.gazelle.lang.InterruptedRuntimeException;
+import net.ihe.gazelle.lang.TimeoutRuntimeException;
 import net.ihe.gazelle.maestro.api.business.message.TransactionCompleted;
 import net.ihe.gazelle.maestro.spi.business.Handler;
 
@@ -39,6 +42,9 @@ public interface TransactionHandler extends Handler {
      *
      * @param timeout the timeout for the grading process
      * @return an instance of {@code GradingCompleted} representing the result of the grading
+     * @throws TimeoutRuntimeException if the future does not complete before the timeout expires
+     * @throws ExecutionRuntimeException if the future completes exceptionally
+     * @throws InterruptedRuntimeException if the waiting thread is interrupted
      */
     TransactionCompleted askTransaction(long timeout);
 }

@@ -56,16 +56,16 @@ public class TransactionStepOutputDissector implements StepOutputPlanDissector {
         for (Property output : transactionPlan.getStepRunReport().getOutputs()) {
             if (output instanceof ByteArrayProperty file && !file.isReference()) {
                 String name = file.getName();
-                ReferencePlan attachment = attachmentPlan(file, name);
+                ReferencePlan attachment = transactionAttachmentPlan(file, name);
                 if (attachment == null) {
                     continue;
                 }
                 transactionPlan.addReferencePlan(attachment,
                         (report, _, attachmentId) -> {
-                            StepOutputPlan.replaceOutput(name, _ -> attachmentReference(file, attachmentId), report);
+                            StepOutputPlan.replaceOutput(name, _ -> transactionAttachmentReference(file, attachmentId), report);
                             report.setInputs(report.getInputs().stream().map(input ->
                                     name.equals(input.getName()) && input instanceof ByteArrayProperty
-                                            ? attachmentReference(file, attachmentId) : input).toList());
+                                            ? transactionAttachmentReference(file, attachmentId) : input).toList());
                         });
             }
         }
@@ -82,7 +82,7 @@ public class TransactionStepOutputDissector implements StepOutputPlanDissector {
      * @param referenceName the logical name to assign to the created reference
      * @return the attachment reference plan, or {@code null} if no attachment can be created or reused
      */
-    private ReferencePlan attachmentPlan(ByteArrayProperty file, String referenceName) {
+    private ReferencePlan transactionAttachmentPlan(ByteArrayProperty file, String referenceName) {
         if (file instanceof ByteArrayItemProperty existing && existing.getReference() != null
                 && existing.getReference().startsWith(ATTACHMENTS_PATH)) {
             String identifier = existing.getReference().substring(ATTACHMENTS_PATH.length());
@@ -104,7 +104,7 @@ public class TransactionStepOutputDissector implements StepOutputPlanDissector {
      * @param attachmentId the identifier of the attachment to reference
      * @return a byte array item property referencing the specified attachment
      */
-    private ByteArrayItemProperty attachmentReference(ByteArrayProperty file, String attachmentId) {
+    private ByteArrayItemProperty transactionAttachmentReference(ByteArrayProperty file, String attachmentId) {
         ByteArrayItemProperty reference = new ByteArrayItemProperty(file).setReference(ATTACHMENTS_PATH + attachmentId);
         reference.setValue(null);
         return reference;

@@ -16,26 +16,18 @@
 
 package net.ihe.gazelle.maestro.engine.technical.manual;
 
-import net.ihe.gazelle.lang.ExecutionRuntimeException;
-import net.ihe.gazelle.lang.InterruptedRuntimeException;
-import net.ihe.gazelle.lang.TimeoutRuntimeException;
 import net.ihe.gazelle.maestro.api.business.MaestroObserver;
 import net.ihe.gazelle.maestro.api.business.manual.TransactionHandler;
 import net.ihe.gazelle.maestro.api.business.message.AskTransaction;
 import net.ihe.gazelle.maestro.api.business.message.TransactionCompleted;
 
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 
 /**
  * Implementation of {@link TransactionHandler} that delegates transaction
  * events to a {@link MaestroObserver}.
  */
-public class TransactionHandlerImpl implements TransactionHandler {
-
-    private final MaestroObserver observer;
+public class TransactionHandlerImpl extends ManualStepHandler<TransactionCompleted> implements TransactionHandler {
 
     /**
      * Creates a new {@code TransactionHandlerImpl} using the specified observer.
@@ -43,7 +35,7 @@ public class TransactionHandlerImpl implements TransactionHandler {
      * @param observer the {@link MaestroObserver} that will receive user interaction events
      */
     public TransactionHandlerImpl(MaestroObserver observer) {
-        this.observer = observer;
+        super(observer);
     }
 
     @Override
@@ -52,16 +44,9 @@ public class TransactionHandlerImpl implements TransactionHandler {
                 new AskTransaction()
         );
 
-        try {
-            return future.get(timeout, TimeUnit.MILLISECONDS);
-        } catch (TimeoutException e) {
-            throw new TimeoutRuntimeException("Timeout while waiting for transaction", e);
-        } catch (ExecutionException e) {
-            throw new ExecutionRuntimeException(e);
-        } catch (InterruptedException _) {
-            Thread.currentThread().interrupt();
-            throw new InterruptedRuntimeException("Interrupted while waiting for transaction");
-        }
+        return await(timeout, future,
+                "Timeout while waiting for transaction",
+                "Interrupted while waiting for transaction");
     }
 
     @Override

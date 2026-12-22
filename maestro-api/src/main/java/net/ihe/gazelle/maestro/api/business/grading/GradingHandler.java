@@ -16,6 +16,9 @@
 
 package net.ihe.gazelle.maestro.api.business.grading;
 
+import net.ihe.gazelle.lang.ExecutionRuntimeException;
+import net.ihe.gazelle.lang.InterruptedRuntimeException;
+import net.ihe.gazelle.lang.TimeoutRuntimeException;
 import net.ihe.gazelle.maestro.api.business.message.GradingCompleted;
 import net.ihe.gazelle.maestro.spi.business.Handler;
 
@@ -42,6 +45,9 @@ public interface GradingHandler extends Handler {
      * @param criteria the criteria associated with this message
      * @param timeout the timeout for the grading process
      * @return an instance of {@code GradingCompleted} representing the result of the grading
+     * @throws TimeoutRuntimeException if the future does not complete before the timeout expires
+     * @throws ExecutionRuntimeException if the future completes exceptionally
+     * @throws InterruptedRuntimeException if the waiting thread is interrupted
      */
     default GradingCompleted askGrading(List<String> criteria, long timeout) {
         return null;

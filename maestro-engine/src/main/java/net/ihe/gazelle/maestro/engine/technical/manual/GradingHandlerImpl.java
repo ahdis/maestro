@@ -16,9 +16,6 @@
 
 package net.ihe.gazelle.maestro.engine.technical.manual;
 
-import net.ihe.gazelle.lang.ExecutionRuntimeException;
-import net.ihe.gazelle.lang.InterruptedRuntimeException;
-import net.ihe.gazelle.lang.TimeoutRuntimeException;
 import net.ihe.gazelle.maestro.api.business.MaestroObserver;
 import net.ihe.gazelle.maestro.api.business.grading.GradingHandler;
 import net.ihe.gazelle.maestro.api.business.message.AskGrading;
@@ -26,17 +23,12 @@ import net.ihe.gazelle.maestro.api.business.message.GradingCompleted;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 
 /**
  * Implementation of {@link GradingHandler} that delegates grading
  * events to a {@link MaestroObserver}.
  */
-public class GradingHandlerImpl implements GradingHandler {
-
-    private final MaestroObserver observer;
+public class GradingHandlerImpl extends ManualStepHandler<GradingCompleted> implements GradingHandler {
 
     /**
      * Creates a new {@code GradingHandlerImpl} using the specified observer.
@@ -44,7 +36,7 @@ public class GradingHandlerImpl implements GradingHandler {
      * @param observer the {@link MaestroObserver} that will receive user interaction events
      */
     public GradingHandlerImpl(MaestroObserver observer) {
-        this.observer = observer;
+        super(observer);
     }
 
     @Override
@@ -53,16 +45,9 @@ public class GradingHandlerImpl implements GradingHandler {
                 new AskGrading().setCriteria(criteria)
         );
 
-        try {
-            return future.get(timeout, TimeUnit.MILLISECONDS);
-        } catch (TimeoutException e) {
-            throw new TimeoutRuntimeException("Timeout while waiting for grading", e);
-        } catch (ExecutionException e) {
-            throw new ExecutionRuntimeException(e);
-        } catch (InterruptedException _) {
-            Thread.currentThread().interrupt();
-            throw new InterruptedRuntimeException("Interrupted while waiting for grading");
-        }
+        return await(timeout, future,
+                "Timeout while waiting for grading",
+                "Interrupted while waiting for grading");
     }
 
     @Override

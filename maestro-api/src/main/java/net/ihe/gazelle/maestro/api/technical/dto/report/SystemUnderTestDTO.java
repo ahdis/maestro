@@ -87,7 +87,7 @@ public class SystemUnderTestDTO implements DTO<SystemUnderTest> {
    @Schema(
          name = "ipAddresses",
          description = "The list of ip addressed of the system under test.",
-         examples = {"10.190.10.10"}
+         examples = {"127.0.0.1"}
    )
    @JsonProperty(value = "ipAddresses")
    public List<String> getIpAddresses() {

@@ -16,9 +16,6 @@
 
 package net.ihe.gazelle.maestro.engine.technical.manual;
 
-import net.ihe.gazelle.lang.ExecutionRuntimeException;
-import net.ihe.gazelle.lang.InterruptedRuntimeException;
-import net.ihe.gazelle.lang.TimeoutRuntimeException;
 import net.ihe.gazelle.maestro.api.business.MaestroObserver;
 import net.ihe.gazelle.maestro.api.business.manual.UserInteractionHandler;
 import net.ihe.gazelle.maestro.api.business.message.InteractWithUser;
@@ -27,17 +24,12 @@ import net.ihe.gazelle.maestro.api.business.test.SupportedInput;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 
 /**
  * Implementation of {@link UserInteractionHandler} that delegates user interaction
  * events to a {@link MaestroObserver}.
  */
-public class UserInteractionHandlerImpl implements UserInteractionHandler {
-
-   private final MaestroObserver observer;
+public class UserInteractionHandlerImpl extends ManualStepHandler<UserInteractionCompleted> implements UserInteractionHandler {
 
    /**
     * Creates a new {@code UserInteractionHandlerImpl} using the specified observer.
@@ -45,7 +37,7 @@ public class UserInteractionHandlerImpl implements UserInteractionHandler {
     * @param observer the {@link MaestroObserver} that will receive user interaction events
     */
    public UserInteractionHandlerImpl(MaestroObserver observer) {
-      this.observer = observer;
+      super(observer);
    }
 
    @Override
@@ -54,16 +46,9 @@ public class UserInteractionHandlerImpl implements UserInteractionHandler {
             new InteractWithUser(interactionTitle, message, timeout).addSupportedInputs(supportedInputs)
       );
 
-      try {
-         return future.get(timeout, TimeUnit.MILLISECONDS);
-      } catch (TimeoutException e) {
-         throw new TimeoutRuntimeException("Timeout while waiting for user", e);
-      } catch (ExecutionException e) {
-         throw new ExecutionRuntimeException(e);
-      } catch (InterruptedException _) {
-         Thread.currentThread().interrupt();
-         throw new InterruptedRuntimeException("Interrupted while waiting for user");
-      }
+       return await(timeout, future,
+               "Timeout while waiting for user",
+               "Interrupted while waiting for user");
    }
 
    @Override
