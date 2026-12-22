@@ -16,6 +16,9 @@
 
 package net.ihe.gazelle.maestro.api.business.manual;
 
+import net.ihe.gazelle.lang.ExecutionRuntimeException;
+import net.ihe.gazelle.lang.InterruptedRuntimeException;
+import net.ihe.gazelle.lang.TimeoutRuntimeException;
 import net.ihe.gazelle.maestro.api.business.message.UserInteractionCompleted;
 import net.ihe.gazelle.maestro.api.business.test.SupportedInput;
 import net.ihe.gazelle.maestro.spi.business.Handler;
@@ -57,6 +60,9 @@ public interface UserInteractionHandler extends Handler {
     * @param timeout the maximum time to wait for user interaction, in milliseconds
     * @param supportedInputs the list of supported inputs
     * @return the result of the user interaction
+    * @throws TimeoutRuntimeException if the future does not complete before the timeout expires
+    * @throws ExecutionRuntimeException if the future completes exceptionally
+    * @throws InterruptedRuntimeException if the waiting thread is interrupted
     */
    default UserInteractionCompleted displayMessage(String interactionTitle, String message, long timeout, List<SupportedInput> supportedInputs) {
       return displayMessage(interactionTitle, message, timeout);

@@ -150,7 +150,7 @@ class TestStreamSocketControllerTest {
     void should_restore_test_run_after_reconnecting() throws DeploymentException, IOException {
         String maestroSessionId;
         String originalSocketSessionId = null;
-        Instant expiration = Instant.now().plusSeconds(120);
+        Instant expiration = Instant.now().plusSeconds(10);
         StartTestRun startTestRun = new StartTestRun()
                 .setTestRun(ObjectFactory.createTestRun())
                 .setExpirationTimestamp(expiration);
@@ -192,7 +192,7 @@ class TestStreamSocketControllerTest {
                 .connectToServer(client, uri)) {
             RestoreTestRun restoreTestRun = new RestoreTestRun()
                     .setSessionId("unknown-session")
-                    .setExpirationTimestamp(Instant.now().plusSeconds(120))
+                    .setExpirationTimestamp(Instant.now().plusSeconds(10))
                     .setTestRun(ObjectFactory.createTestRun());
             session.getAsyncRemote().sendText(serDes.serializeAsString(
                     new RestoreTestRunDTO(restoreTestRun, OIDCJWTGenerator.getValidJwt())));

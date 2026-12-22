@@ -16,12 +16,12 @@
 
 package net.ihe.gazelle.maestro.userinteraction.step.business;
 
+import net.ihe.gazelle.maestro.api.business.manual.stub.UserInteractionHandlerStub;
 import net.ihe.gazelle.maestro.api.business.message.UserInteractionCompleted;
 import net.ihe.gazelle.maestro.api.business.property.*;
 import net.ihe.gazelle.maestro.api.business.test.*;
 import net.ihe.gazelle.maestro.api.business.testreport.StepResult;
 import net.ihe.gazelle.maestro.api.business.testreport.StepRunReport;
-import net.ihe.gazelle.maestro.api.business.manual.stub.UserInteractionHandlerStub;
 import net.ihe.gazelle.maestro.spi.business.StepRun;
 import org.junit.jupiter.api.Test;
 

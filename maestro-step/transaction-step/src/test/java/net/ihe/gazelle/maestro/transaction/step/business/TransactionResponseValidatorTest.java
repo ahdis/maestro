@@ -39,12 +39,12 @@ class TransactionResponseValidatorTest {
     @Test
     void rejectsNullFieldDefinitionsAsInvalidConfiguration() {
         List<SupportedInput> invalidFields = Collections.singletonList(null);
-        assertThrows(IllegalArgumentException.class, () -> new TransactionResponseValidator(invalidFields));
+        assertThrows(IllegalArgumentException.class, () -> new TransactionCompletedValidator(invalidFields));
     }
 
     @Test
     void implementsFrameworkContractAndCollectsIndependentFailures() {
-        Validator<TransactionCompleted> validator = new TransactionResponseValidator(List.of(
+        Validator<TransactionCompleted> validator = new TransactionCompletedValidator(List.of(
                 new SupportedTextInput()
                         .setId("patientId")
                         .setLabel("Patient")
@@ -60,7 +60,7 @@ class TransactionResponseValidatorTest {
 
     @Test
     void acceptsFalseAndUnansweredOptionalFieldsWithProvidedFactory() {
-        TransactionResponseValidator validator = new TransactionResponseValidator(List.of(
+        TransactionCompletedValidator validator = new TransactionCompletedValidator(List.of(
                 new SupportedBooleanInput()
                         .setId("consent")
                         .setLabel("Consent")
@@ -81,7 +81,7 @@ class TransactionResponseValidatorTest {
 
     @Test
     void malformedNamesAndNullEntriesProduceResultsInsteadOfThrowing() {
-        TransactionResponseValidator validator = new TransactionResponseValidator(List.of());
+        TransactionCompletedValidator validator = new TransactionCompletedValidator(List.of());
         TransactionCompleted unnamed = new TransactionCompleted().addInput(new StringProperty(null, "value"));
         assertFalse(assertDoesNotThrow(() -> validator.validate(unnamed)).isValid());
         TransactionCompleted nullEntry = new TransactionCompleted().addInput(null);

@@ -40,11 +40,29 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 class EvidenceRecordingTest {
+
     private final RecordItemClientMock client = new RecordItemClientMock();
     private final AccessControlList acl =
             new AccessControlList().setOwners(Set.of("owner")).setPublic(false);
     private final DatahouseTestReportRecordingService recorder =
             new DatahouseTestReportRecordingService(client, "http://datahouse", report -> null);
+
+    @Test
+    void itemPersistenceStateUsesArrayContentsForEqualityAndHashing() {
+        ItemPersistenceState first = new ItemPersistenceState(
+                new String[] {"item-1", "item-2"}, new String[] {"url-1", "url-2"});
+        ItemPersistenceState equivalent = new ItemPersistenceState(
+                new String[] {"item-1", "item-2"}, new String[] {"url-1", "url-2"});
+        ItemPersistenceState different = new ItemPersistenceState(
+                new String[] {"item-1"}, new String[] {"url-1", "url-2"});
+
+        assertEquals(first, equivalent);
+        assertEquals(first.hashCode(), equivalent.hashCode());
+        assertNotEquals(first, different);
+        assertEquals(ItemPersistenceState.EMPTY, new ItemPersistenceState(new String[0], new String[0]));
+        assertTrue(first.toString().contains("item-1"));
+        assertTrue(first.toString().contains("url-2"));
+    }
 
     @Test
     void recordedEventContainsOnlyTheReferenceAndItsAcceptedRevision() {

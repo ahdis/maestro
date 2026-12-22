@@ -30,19 +30,19 @@ import java.util.*;
 /**
  * Validates submitted answers against the configured fields using the model-validator contract.
  */
-final class TransactionResponseValidator extends AbstractValidator<TransactionCompleted> {
+final class TransactionCompletedValidator extends AbstractValidator<TransactionCompleted> {
 
-    private final Map<String, SupportedInput> fields;
+    private final Map<String, SupportedInput> transactionFields;
     private final PropertyInReportValidator propertyValidator;
 
-    TransactionResponseValidator(List<SupportedInput> supportedInputs) {
+    TransactionCompletedValidator(List<SupportedInput> supportedInputs) {
         this(supportedInputs, DefaultValidatorBuilderFactory.INSTANCE);
     }
 
-    TransactionResponseValidator(List<SupportedInput> supportedInputs, ValidatorBuilderFactory factory) {
+    TransactionCompletedValidator(List<SupportedInput> supportedInputs, ValidatorBuilderFactory factory) {
         super(factory);
         propertyValidator = new PropertyInReportValidator(factory);
-        fields = configuredFields(supportedInputs, factory);
+        transactionFields = configuredFields(supportedInputs, factory);
     }
 
     @Override
@@ -54,12 +54,17 @@ final class TransactionResponseValidator extends AbstractValidator<TransactionCo
     @SuppressWarnings("unchecked")
     protected void addRulesAndMembers(ValidatorBuilder<? extends TransactionCompleted> builder) {
         builder
-                .addRule(this::areAnswersKnownAndUnique, "Answers must reference configured fields without duplicates")
-                .addRule(this::areAnswerTypesValid, "Answers must contain direct values matching their configured types")
-                .addRule(this::areSelectionsValid, "Selections must belong to the configured possible values")
-                .addRule(this::areRequiredFieldsAnswered, "Required interaction fields must have a value")
-                .addMember("inputs", response -> response.getInputs().stream().filter(Objects::nonNull).toList(),
-                        propertyValidator::getAssembledValidatorBuilder);
+                .addRule(this::areTransactionInputsKnownAndUnique, "Answers must reference configured fields without duplicates")
+                .addRule(this::areTransactionInputTypesValid, "Answers must contain direct values matching their configured types")
+                .addRule(this::areTransactionSelectionsValid, "Selections must belong to the configured possible values")
+                .addRule(this::areRequiredTransactionFieldsAnswered, "Required interaction fields must have a value")
+                .addMember("inputs",
+                        response -> response.getInputs()
+                                .stream()
+                                .filter(Objects::nonNull)
+                                .toList(),
+                        propertyValidator::getAssembledValidatorBuilder
+                );
     }
 
     /**
@@ -99,11 +104,11 @@ final class TransactionResponseValidator extends AbstractValidator<TransactionCo
      * @return true if all inputs are non-null, have a defined name, reference a configured field,
      *         and use a unique name within the response; false otherwise
      */
-    private boolean areAnswersKnownAndUnique(TransactionCompleted response) {
+    private boolean areTransactionInputsKnownAndUnique(TransactionCompleted response) {
         Set<String> received = new HashSet<>();
         return response.getInputs().stream().allMatch(
                 input -> input != null && input.isNameDefined()
-                && fields.containsKey(input.getName()) && received.add(input.getName())
+                && transactionFields.containsKey(input.getName()) && received.add(input.getName())
         );
     }
 
@@ -117,12 +122,12 @@ final class TransactionResponseValidator extends AbstractValidator<TransactionCo
      *         use the expected property implementation, and contain either a null value or a value of the expected type;
      *         false otherwise
      */
-    private boolean areAnswerTypesValid(TransactionCompleted response) {
+    private boolean areTransactionInputTypesValid(TransactionCompleted response) {
         return response.getInputs().stream().allMatch(input -> {
             if (input == null || !input.isNameDefined() || input.isReference()) {
                 return false;
             }
-            SupportedInput field = fields.get(input.getName());
+            SupportedInput field = transactionFields.get(input.getName());
             if (field == null || !propertyType(field).isInstance(input)) {
                 return false;
             }
@@ -144,12 +149,12 @@ final class TransactionResponseValidator extends AbstractValidator<TransactionCo
      * @param response the completed transaction containing the input values to validate
      * @return true if all applicable text selections match their configured possible values; false otherwise
      */
-    private boolean areSelectionsValid(TransactionCompleted response) {
+    private boolean areTransactionSelectionsValid(TransactionCompleted response) {
         return response.getInputs().stream()
                 .filter(Objects::nonNull)
                 .filter(Property::isNameDefined)
                 .allMatch(input -> {
-                    SupportedInput field = fields.get(input.getName());
+                    SupportedInput field = transactionFields.get(input.getName());
                     if (field instanceof SupportedTextInput textField
                             && !textField.getPossibleValues().isEmpty()
                             && input.getValue() instanceof String text
@@ -168,7 +173,7 @@ final class TransactionResponseValidator extends AbstractValidator<TransactionCo
      * @param response the completed transaction containing the input values to check
      * @return true if every configured required field has a corresponding answered input; false otherwise
      */
-    private boolean areRequiredFieldsAnswered(TransactionCompleted response) {
+    private boolean areRequiredTransactionFieldsAnswered(TransactionCompleted response) {
         Set<String> answered = new HashSet<>();
         for (Property input : response.getInputs()) {
             if (input != null && !input.isReference()) {
@@ -178,7 +183,7 @@ final class TransactionResponseValidator extends AbstractValidator<TransactionCo
                 }
             }
         }
-        return fields.values().stream().allMatch(
+        return transactionFields.values().stream().allMatch(
                 field -> !field.isRequired() || answered.contains(field.getId())
         );
     }

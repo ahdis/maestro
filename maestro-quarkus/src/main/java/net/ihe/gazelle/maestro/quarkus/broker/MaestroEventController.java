@@ -100,6 +100,15 @@ public class MaestroEventController implements MaestroEventProducer {
     }
 
     /**
+     * Handles asynchronously a {@link RestoredStepRunFinished} event.
+     *
+     * @param restoredStepRunFinished the restored step run finished event
+     */
+    public void onRestoredStepRunFinished(@ObservesAsync RestoredStepRunFinished restoredStepRunFinished) {
+        maestroFacade.listen(restoredStepRunFinished);
+    }
+
+    /**
      * Handles asynchronously a {@link TestRunFinished} event.
      *
      * @param testRunFinished the test run finished event

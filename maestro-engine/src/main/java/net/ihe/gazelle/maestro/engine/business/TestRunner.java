@@ -38,6 +38,8 @@ import org.slf4j.LoggerFactory;
 import java.io.Serial;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.IntStream;
 
 /**
  * TestRunner is responsible for executing {@link TestRun} instances step by step,
@@ -98,18 +100,52 @@ public class TestRunner {
     public void restore(RestoreTestRun restoreTestRun) {
         TestRunSession session = sessionStore.getSession(restoreTestRun.getSessionId());
         if (session != null) {
-            testRunEventProducer.command(new StartStepRun(
-                    restoreTestRun.getSessionId(),
-                    session.getTestRun().getTest().getId(),
-                    session.currentStepIndex(),
-                    new StepRun(session.currentStep(), session.getContext())
-            ).setExpirationTimestamp(session.getExpirationTimestamp()));
+            Runnable action = () -> testRunEventProducer.command(
+                    new StartStepRun(
+                            restoreTestRun.getSessionId(),
+                            session.getTestRun().getTest().getId(),
+                            session.currentStepIndex(),
+                            new StepRun(session.currentStep(), session.getContext())
+                    ).setExpirationTimestamp(session.getExpirationTimestamp())
+            );
+            if (!Objects.equals(session.currentStep().getName(), restoreTestRun.getLastFinishedStepName())) {
+                RestoredStepRunFinished restoredStepRunFinished = buildRestoredStepRunFinished(
+                        restoreTestRun,
+                        session
+                );
+                testRunEventProducer.notify(restoredStepRunFinished, action);
+            } else {
+                action.run();
+            }
         } else {
             LOG.atError().log("Tried to restore a test run but could not find the persisted session linked to that run {}", restoreTestRun.getSessionId());
             testRunEventProducer.notify(new Error()
                     .setSessionId(restoreTestRun.getSessionId())
                     .setErrorMessage("Tried to restore a test run but could not find the persisted session linked to that run " + restoreTestRun.getSessionId()));
         }
+    }
+
+    private RestoredStepRunFinished buildRestoredStepRunFinished(RestoreTestRun restoreTestRun, TestRunSession session) {
+        List<StepRunReport> stepReports = session.getStepReports();
+        int lastPushedReportIndex = IntStream.range(0, stepReports.size())
+                .filter(index -> Objects.equals(restoreTestRun.getLastFinishedStepName(), stepReports.get(index).getStepName()))
+                .findFirst()
+                .orElse(-1);
+
+        RestoredStepRunFinished restored = new RestoredStepRunFinished()
+                .setSessionId(restoreTestRun.getSessionId());
+
+        // The named report was already pushed. If it is absent, resend all reports so restore can recover.
+        stepReports.stream()
+                .skip(lastPushedReportIndex + 1L)
+                .map(report -> new StepRunFinished()
+                        .setSessionId(restoreTestRun.getSessionId())
+                        .setTestId(session.getTestRun().getTest().getId())
+                        .setStepName(report.getStepName())
+                        .setStepRunReport(report))
+                .forEach(restored::addStepRunFinished);
+
+        return restored;
     }
 
     /**

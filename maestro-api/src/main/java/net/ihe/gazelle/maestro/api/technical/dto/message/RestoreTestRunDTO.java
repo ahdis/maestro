@@ -36,6 +36,7 @@ import java.time.format.DateTimeFormatter;
 @JsonPropertyOrder({
         "type",
         "maestroSessionId",
+        "lastFinishedStepName",
         "expirationTimestamp",
         "testRun"
 })
@@ -70,6 +71,19 @@ public class RestoreTestRunDTO extends MessageDTO<RestoreTestRun> implements Sec
 
     public void setMaestroSessionId(String maestroSessionId) {
         message.setSessionId(maestroSessionId);
+    }
+
+    @Schema(
+            name = "lastFinishedStepName",
+            description = "The name of the last step finished before restoring."
+    )
+    @JsonProperty("lastFinishedStepName")
+    public String getLastFinishedStepName() {
+        return message.getLastFinishedStepName();
+    }
+
+    public void setLastFinishedStepName(String lastFinishedStepName) {
+        message.setLastFinishedStepName(lastFinishedStepName);
     }
 
     @Schema(

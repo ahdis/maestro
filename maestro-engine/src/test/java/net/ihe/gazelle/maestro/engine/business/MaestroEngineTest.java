@@ -635,7 +635,6 @@ class MaestroEngineTest {
                         .setResult(StepResult.PASSED)
                         .setOutputs(List.of(new StringProperty("payload", "STRING-VALUE"))))
                 .withExecutor("Consumer", stepRun -> {
-                    // Force a ClassCastException to mimic a type mismatch at execution time
                     Integer ignored = (Integer) stepRun.getPropertyValue("payloadRef");
                     return passedReport("Consumer" + ignored);
                 });

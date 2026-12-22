@@ -180,6 +180,20 @@ public class MaestroFacade {
     }
 
     /**
+     * Notifies observers that a {@link RestoredStepRunFinished} event has occurred.
+     *
+     * @param restoredStepRunFinished the restored step run finished event
+     */
+    public void listen(RestoredStepRunFinished restoredStepRunFinished) {
+        getObserver(restoredStepRunFinished.getSessionId())
+                .ifPresent(observer ->
+                        restoredStepRunFinished
+                                .getStepRunsFinished()
+                                .forEach(observer::onStepRunFinished)
+                );
+    }
+
+    /**
      * Notifies observers that a {@link TestRunFinished} event has occurred.
      *
      * @param testRunFinished the finished test run event

@@ -16,8 +16,8 @@
 
 package net.ihe.gazelle.maestro.api.business.manual.stub;
 
-import net.ihe.gazelle.maestro.api.business.message.UserInteractionCompleted;
 import net.ihe.gazelle.maestro.api.business.manual.UserInteractionHandler;
+import net.ihe.gazelle.maestro.api.business.message.UserInteractionCompleted;
 
 /**
  * Stub used for tests
