@@ -16,6 +16,7 @@
 
 package net.ihe.gazelle.maestro.quarkus.websocket;
 
+import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.enterprise.context.control.ActivateRequestContext;
@@ -31,6 +32,7 @@ import net.ihe.gazelle.maestro.api.technical.dto.message.*;
 import net.ihe.gazelle.maestro.quarkus.utils.ObjectFactory;
 import net.ihe.gazelle.modelmarshaller.technical.jackson.JacksonSerDes;
 import net.ihe.gazelle.modelmarshaller.technical.serialization.TextSerDes;
+import net.ihe.gazelle.security.mocks.KeycloakMockResource;
 import net.ihe.gazelle.security.mocks.OIDCJWTGenerator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -150,7 +152,7 @@ class TestStreamSocketControllerTest {
     void should_restore_test_run_after_reconnecting() throws DeploymentException, IOException {
         String maestroSessionId;
         String originalSocketSessionId = null;
-        Instant expiration = Instant.now().plusSeconds(120);
+        Instant expiration = Instant.now().plusSeconds(10);
         StartTestRun startTestRun = new StartTestRun()
                 .setTestRun(ObjectFactory.createTestRun())
                 .setExpirationTimestamp(expiration);
@@ -192,7 +194,7 @@ class TestStreamSocketControllerTest {
                 .connectToServer(client, uri)) {
             RestoreTestRun restoreTestRun = new RestoreTestRun()
                     .setSessionId("unknown-session")
-                    .setExpirationTimestamp(Instant.now().plusSeconds(120))
+                    .setExpirationTimestamp(Instant.now().plusSeconds(10))
                     .setTestRun(ObjectFactory.createTestRun());
             session.getAsyncRemote().sendText(serDes.serializeAsString(
                     new RestoreTestRunDTO(restoreTestRun, OIDCJWTGenerator.getValidJwt())));

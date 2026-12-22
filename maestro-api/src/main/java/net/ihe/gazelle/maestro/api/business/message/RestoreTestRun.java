@@ -37,6 +37,11 @@ public class RestoreTestRun implements Message {
     private String sessionId;
 
     /**
+     * The name of the last step finished
+     */
+    private String lastFinishedStepName;
+
+    /**
      * The expiration timestamp of the execution
      */
     private Instant expirationTimestamp;
@@ -70,6 +75,26 @@ public class RestoreTestRun implements Message {
      */
     public RestoreTestRun setSessionId(String sessionId) {
         this.sessionId = sessionId;
+        return this;
+    }
+
+    /**
+     * Retrieves the name of the last step executed.
+     *
+     * @return the name of the last step executed, or {@code null} if no last step name is set
+     */
+    public String getLastFinishedStepName() {
+        return lastFinishedStepName;
+    }
+
+    /**
+     * Sets the name of the last step executed.
+     *
+     * @param lastFinishedStepName the name of the last step executed
+     * @return this RestoreTestRun instance, for method chaining
+     */
+    public RestoreTestRun setLastFinishedStepName(String lastFinishedStepName) {
+        this.lastFinishedStepName = lastFinishedStepName;
         return this;
     }
 

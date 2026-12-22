@@ -66,14 +66,22 @@ public class HardWiredEventBroker implements MaestroEventProducer, TestSuiteEven
     }
 
     @Override
-    public void notify(Error error) {
-        executorService.submit(() -> maestro.listen(error));
+    public void notify(RestoredStepRunFinished restoredStepRunFinished, Runnable action) {
+        executorService.submit(() -> {
+            maestro.listen(restoredStepRunFinished);
+            action.run();
+        });
     }
 
     @Override
     public void notify(TestRunFinished testRunFinished) {
         executorService.submit(() -> testSuiteRunner.listen(testRunFinished));
         executorService.submit(() -> maestro.listen(testRunFinished));
+    }
+
+    @Override
+    public void notify(Error error) {
+        executorService.submit(() -> maestro.listen(error));
     }
 
     @Override

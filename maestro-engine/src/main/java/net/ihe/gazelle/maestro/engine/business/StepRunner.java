@@ -86,8 +86,13 @@ public class StepRunner {
             StepRunReport report = executor.execute(stepRun);
             stepRunReportValidator.validate(report).orThrow(IllegalStateException::new);
             stepRunEventProducer.notify(
-                    new StepRunFinished(startStepRun.getSessionId(), startStepRun.getTestId(), stepRun.getName(),
-                            stepRun, report)
+                    new StepRunFinished(
+                            startStepRun.getSessionId(),
+                            startStepRun.getTestId(),
+                            stepRun.getName(),
+                            stepRun,
+                            report
+                    )
             );
         } catch (CancellationException _) {
             LOG.atDebug().log("Step {} execution cancelled", startStepRun.getStepRun().getName());
@@ -122,16 +127,18 @@ public class StepRunner {
      */
     public void skip(SkipTestStep skipTestStep) {
         TestRunSession session = testSessionStore.getSession(skipTestStep.getSessionId());
+        StepRunReport report = new StepRunReportBuilder()
+                .setStepName(skipTestStep.getStepName())
+                .setType(session.currentStep().getType())
+                .setResult(StepResult.SKIPPED)
+                .build();
         stepRunEventProducer.notify(new StepRunFinished(
                 skipTestStep.getSessionId(),
                 skipTestStep.getTestId(),
                 skipTestStep.getStepName(),
                 new StepRun(session.currentStep(), session.getContext()),
-                new StepRunReportBuilder()
-                        .setStepName(skipTestStep.getStepName())
-                        .setType(session.currentStep().getType())
-                        .setResult(StepResult.SKIPPED)
-                        .build()));
+                report
+        ));
     }
 
     private static StepRunReport buildErrorReport(StepRun stepRun, Throwable e) {

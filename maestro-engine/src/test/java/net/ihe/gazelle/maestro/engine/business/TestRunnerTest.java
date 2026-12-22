@@ -147,14 +147,20 @@ class TestRunnerTest {
                 .setType("SIM")
                 .setResult(StepResult.PASSED)
                 .setOutputs(List.of(new StringProperty("payload", "restored-value")));
-        testRunner.listen(new StepRunFinished(
-                "session-restore", testRun.getTest().getId(), "First", firstCommand.getStepRun(), firstReport));
 
-        // A new runner instance represents the application process after restart. Its persistent
-        // session store still contains the in-flight test run.
+        testRunner.listen(new StepRunFinished(
+                "session-restore",
+                testRun.getTest().getId(),
+                "First",
+                firstCommand.getStepRun(),
+                firstReport
+        ));
+
         TestRunner restartedRunner = new TestRunner(sessionStore, eventProducer);
         int commandCountBeforeRestore = eventProducer.getCommands().size();
-        restartedRunner.restore(new RestoreTestRun().setSessionId("session-restore"));
+        restartedRunner.restore(new RestoreTestRun()
+                .setSessionId("session-restore")
+                .setLastFinishedStepName("First"));
 
         assertThat(eventProducer.getCommands(), hasSize(commandCountBeforeRestore + 1));
         StartStepRun resumedCommand = eventProducer.getCommands().getLast();
@@ -163,6 +169,72 @@ class TestRunnerTest {
         assertThat(resumedCommand.getStepRun().hasProperty("firstPayload"), is(true));
         assertThat(resumedCommand.getExpirationTimestamp(), equalTo(expiration));
         assertThat(eventProducer.getNotifications(), empty());
+    }
+
+    @org.junit.jupiter.api.Test
+    void restorePublishesStoredStepReportsAfterLastFinishedStepBeforeResumingCurrentStep() {
+        Step secondStep = new Step().setName("Second").setType("SIM");
+        Step thirdStep = new Step().setName("Third").setType("SIM");
+        Test threeStepTest = new Test()
+                .setId("test-restore-reports")
+                .setName("Test restore reports")
+                .setGradingMethod(GradingMethod.AUTOMATED)
+                .setSteps(List.of(firstStep, secondStep, thirdStep));
+        TestRun threeStepRun = new TestRun()
+                .setTest(threeStepTest)
+                .setInputs(List.of(new StringProperty("input", "value")))
+                .setAccessControlList(new AccessControlList().setPublic(true));
+
+        testRunner.run(
+                new StartTestRun("session-restore-reports", threeStepRun)
+                        .setExpirationTimestamp(50L)
+        );
+        StartStepRun firstCommand = eventProducer.getCommands().getFirst();
+        StepRunReport firstReport = new StepRunReport()
+                .setStepName("First")
+                .setType("SIM")
+                .setResult(StepResult.PASSED)
+                .addOutput(new StringProperty()
+                        .setName("payload")
+                        .setValue("test"));
+        testRunner.listen(new StepRunFinished(
+                "session-restore-reports",
+                threeStepTest.getId(),
+                "First",
+                firstCommand.getStepRun(),
+                firstReport)
+        );
+
+        StartStepRun secondCommand = eventProducer.getCommands().getLast();
+        StepRunReport secondReport = new StepRunReport()
+                .setStepName("Second")
+                .setType("SIM")
+                .setResult(StepResult.PASSED);
+        testRunner.listen(new StepRunFinished(
+                "session-restore-reports",
+                threeStepTest.getId(),
+                "Second",
+                secondCommand.getStepRun(),
+                secondReport)
+        );
+
+        sessionStore.getSession("session-restore-reports")
+                .setStepReports(List.of(firstReport, secondReport));
+        int commandCountBeforeRestore = eventProducer.getCommands().size();
+        testRunner.restore(new RestoreTestRun()
+                .setSessionId("session-restore-reports")
+                .setLastFinishedStepName("First"));
+
+        assertThat(eventProducer.getRestored(), hasSize(1));
+        RestoredStepRunFinished restored = eventProducer.getRestored().getFirst();
+        assertThat(restored.getStepRunsFinished(), hasSize(1));
+        StepRunFinished restoredSecondStep = restored.getStepRunsFinished().getFirst();
+        assertThat(restoredSecondStep.getSessionId(), equalTo("session-restore-reports"));
+        assertThat(restoredSecondStep.getTestId(), equalTo(threeStepTest.getId()));
+        assertThat(restoredSecondStep.getStepName(), equalTo("Second"));
+        assertThat(restoredSecondStep.getStepRunReport(), sameInstance(secondReport));
+        assertThat(eventProducer.getCommands(), hasSize(commandCountBeforeRestore + 1));
+        assertThat(eventProducer.getCommands().getLast().getStepRun().getName(), equalTo("Third"));
     }
 
     @org.junit.jupiter.api.Test
@@ -192,12 +264,14 @@ class TestRunnerTest {
                 new StepRun(firstStep, new ArrayList<>()), report));
         assertThat(eventProducer.getCommands(), empty());
         assertThat(eventProducer.getNotifications(), empty());
+        assertThat(eventProducer.getRestored(), empty());
     }
 
     private static final class RecordingTestRunEventProducer implements TestRunEventProducer {
 
         private final List<StartStepRun> commands = new ArrayList<>();
         private final List<TestRunFinished> notifications = new ArrayList<>();
+        private final List<RestoredStepRunFinished> restored = new ArrayList<>();
         private final List<Error> errors = new ArrayList<>();
 
         @Override
@@ -206,8 +280,9 @@ class TestRunnerTest {
         }
 
         @Override
-        public void notify(Error error) {
-            errors.add(error);
+        public void notify(RestoredStepRunFinished restoredStepRunFinished, Runnable action) {
+            restored.add(restoredStepRunFinished);
+            action.run();
         }
 
         @Override
@@ -215,8 +290,17 @@ class TestRunnerTest {
             notifications.add(testRunFinished);
         }
 
+        @Override
+        public void notify(Error error) {
+            errors.add(error);
+        }
+
         List<StartStepRun> getCommands() {
             return commands;
+        }
+
+        List<RestoredStepRunFinished> getRestored() {
+            return restored;
         }
 
         List<TestRunFinished> getNotifications() {

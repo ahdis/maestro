@@ -75,6 +75,14 @@ public class WorkflowEventBroker
     }
 
     @Override
+    public void notify(RestoredStepRunFinished restoredStepRunFinished, Runnable action) {
+        executorService.submit(() -> {
+            maestro.listen(restoredStepRunFinished);
+            action.run();
+        });
+    }
+
+    @Override
     public void notify(Error error) {
         executorService.submit(() -> maestro.listen(error));
     }
