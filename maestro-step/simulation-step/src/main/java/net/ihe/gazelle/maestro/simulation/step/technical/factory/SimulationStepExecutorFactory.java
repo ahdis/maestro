@@ -27,6 +27,7 @@ import net.ihe.gazelle.maestro.spi.business.Handler;
 import net.ihe.gazelle.maestro.spi.business.StepExecutor;
 import net.ihe.gazelle.maestro.spi.technical.StepExecutorFactory;
 
+import net.ihe.gazelle.maestro.spi.business.StepDefinition;
 import java.util.Map;
 import java.util.Optional;
 
@@ -41,6 +42,11 @@ public class SimulationStepExecutorFactory implements StepExecutorFactory {
     * Default constructor.
     */
    public SimulationStepExecutorFactory() { /* Default constructor */ }
+
+   @Override
+   public Optional<StepDefinition> getStepDefinition() {
+      return Optional.of(new SimulationStepDefinition());
+   }
 
    @Override
    public String getSupportedStep() {

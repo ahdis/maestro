@@ -16,3 +16,5 @@
 
 net.ihe.gazelle.maestro.assertion.step.technical.factory.AssertEqualsStepExecutorFactory
 net.ihe.gazelle.maestro.assertion.step.technical.factory.AssertContainsStepExecutorFactory
+
+net.ihe.gazelle.maestro.assertion.step.technical.factory.AssertStartsWithStepExecutorFactory

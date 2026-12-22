@@ -25,6 +25,7 @@ import net.ihe.gazelle.maestro.spi.business.Handler;
 import net.ihe.gazelle.maestro.spi.business.StepExecutor;
 import net.ihe.gazelle.maestro.spi.technical.StepExecutorFactory;
 
+import net.ihe.gazelle.maestro.spi.business.StepDefinition;
 import java.util.Map;
 import java.util.Optional;
 
@@ -38,6 +39,11 @@ public class ItbStepExecutorFactory implements StepExecutorFactory {
     */
    public ItbStepExecutorFactory() {
       // Empty
+   }
+
+   @Override
+   public Optional<StepDefinition> getStepDefinition() {
+      return Optional.of(new ItbStepDefinition());
    }
 
    @Override

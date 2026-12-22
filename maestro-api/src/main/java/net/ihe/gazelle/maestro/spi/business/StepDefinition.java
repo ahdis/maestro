@@ -49,4 +49,13 @@ public interface StepDefinition extends Serializable {
     */
    Map<String, Class<? extends Property>> getOutputsDefinition();
 
+   /** Case-insensitive enum inputs. */
+   default Map<String, Class<? extends Enum<?>>> inputEnums() { return Map.of(); }
+
+   default Map<String, String> inputDefaults() { return Map.of(); }
+
+   default boolean acceptsAdditionalInputs() { return false; }
+
+   default boolean supportsTimeout() { return false; }
+
 }

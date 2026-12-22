@@ -30,6 +30,11 @@ import java.util.Map;
  * This factory creates executors for the assert equals step type.
  */
 public class AssertEqualsStepExecutorFactory implements StepExecutorFactory {
+   @Override
+   public java.util.Optional<net.ihe.gazelle.maestro.spi.business.StepDefinition> getStepDefinition() {
+      return java.util.Optional.of(new AssertEqualsStepDefinition());
+   }
+
 
    /**
     * Default constructor.

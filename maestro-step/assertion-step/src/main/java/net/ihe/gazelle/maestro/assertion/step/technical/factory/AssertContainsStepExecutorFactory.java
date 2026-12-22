@@ -30,6 +30,11 @@ import java.util.Map;
  * This factory creates executors for the assert contains step type.
  */
 public class AssertContainsStepExecutorFactory implements StepExecutorFactory {
+   @Override
+   public java.util.Optional<net.ihe.gazelle.maestro.spi.business.StepDefinition> getStepDefinition() {
+      return java.util.Optional.of(new AssertContainsStepDefinition());
+   }
+
 
    /**
     * Default constructor.

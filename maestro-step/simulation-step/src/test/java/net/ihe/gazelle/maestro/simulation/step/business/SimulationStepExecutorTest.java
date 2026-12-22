@@ -20,8 +20,13 @@ import net.ihe.gazelle.maestro.api.business.property.*;
 import net.ihe.gazelle.maestro.api.business.test.Step;
 import net.ihe.gazelle.maestro.api.business.testreport.StepResult;
 import net.ihe.gazelle.maestro.api.business.testreport.StepRunReport;
+import net.ihe.gazelle.maestro.simulation.step.technical.record.SimulationStepOutputDissectorFactory;
+import net.ihe.gazelle.maestro.spi.technical.StepExecutorFactory;
 import net.ihe.gazelle.maestro.spi.business.StepRun;
 import net.ihe.gazelle.simulation.business.callback.Result;
+import net.ihe.gazelle.simulation.business.callback.TransactionReport;
+import net.ihe.gazelle.simulation.business.callback.Role;
+import java.time.Instant;
 import net.ihe.gazelle.simulation.business.callback.SimulationReport;
 import net.ihe.gazelle.simulation.business.sequence.ServiceUnavailableException;
 import net.ihe.gazelle.simulation.business.sequence.SimulationSequence;
@@ -31,6 +36,8 @@ import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
+import java.util.ServiceLoader;
 import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -38,6 +45,51 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 class SimulationStepExecutorTest {
+
+   @Test
+   void discoversAndExecutesTypedSimulationParameters() {
+      var factory = ServiceLoader.load(StepExecutorFactory.class).stream().map(ServiceLoader.Provider::get)
+            .filter(provider -> SimulationStepDefinition.TYPE.equals(provider.getSupportedStep())).findFirst().orElseThrow();
+      var definition = factory.getStepDefinition().orElseThrow();
+      assertEquals(factory.getSupportedStep(), definition.getType());
+      assertFalse(definition.acceptsAdditionalInputs());
+      assertTrue(definition.supportsTimeout());
+      assertEquals(new SimulationStepDefinition().getOutputsDefinition(), definition.getOutputsDefinition());
+      Step sequence = step().setType(definition.getType()).setTimeout(45000L);
+      SimulationHandler handler = mock(SimulationHandler.class);
+      when(handler.getSimulationSequences()).thenReturn(getSimulationSequences());
+      doAnswer(invocation -> {
+         SimulationRequest request = invocation.getArgument(0);
+         assertEquals("SEQ-1", request.getSequenceId());
+         assertEquals(45, request.getTimeoutSeconds());
+         assertEquals(List.of("v", "true", "ZGF0YQ=="),
+               request.getSimulationParameters().stream().map(parameter -> parameter.getValue()).toList());
+         Consumer<SimulationReport> callback = invocation.getArgument(2);
+         var transaction = new TransactionReport().setTransaction("Send").setStandards(List.of("FHIR"))
+               .setInitiator(new Role().setName("Source").setSimulated(true))
+               .setResponder(new Role().setName("Receiver")).setResult(Result.PASSED);
+         callback.accept(new SimulationReport().setSequenceId("SEQ-1").setDateTime(Instant.now())
+               .setUuid("e1f3b8c5-82d7-4885-9015-0d38b7457203").setServiceName("svc").setServiceVersion("1.0")
+               .setTransactionReports(List.of(transaction)).setResult(Result.PASSED));
+         return null;
+      }).when(handler).simulate(any(), any(), any());
+      var executor = factory.createStepExecutor(sequence, Map.of("svc", handler,
+            UserInteractionHandler.SERVICE_NAME, mock(UserInteractionHandler.class)));
+      var report = executor.execute(new StepRun(sequence, List.of()));
+      assertEquals(StepResult.PASSED, report.getResult(), () -> report.getUnexpectedErrors().toString());
+      assertTrue(report.getUnexpectedErrors().isEmpty(), () -> report.getUnexpectedErrors().toString());
+      assertEquals(sequence.getType(), report.getType());
+      assertTrue(new SimulationStepOutputDissectorFactory().supports(report));
+      ByteArrayProperty file = report.getOutput(SimulationStepDefinition.REPORT);
+      assertEquals("application/json", file.getMimeType());
+      assertEquals("simulation-report.json", file.getFileName());
+
+      when(handler.getSimulationSequences()).thenReturn(List.of());
+      var failure = executor.execute(new StepRun(sequence, List.of()));
+      assertEquals("UnknownSequenceException", failure.getUnexpectedErrors().getFirst().getName());
+      assertEquals(sequence.getType(), failure.getType());
+      verify(handler, times(1)).simulate(any(), any(), any());
+   }
 
    @Test
    void run_returnsPassed_and_output_and_showsInstructions() {

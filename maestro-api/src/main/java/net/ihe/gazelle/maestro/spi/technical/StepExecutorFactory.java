@@ -19,6 +19,8 @@ package net.ihe.gazelle.maestro.spi.technical;
 import net.ihe.gazelle.maestro.api.business.test.Step;
 import net.ihe.gazelle.maestro.spi.business.Handler;
 import net.ihe.gazelle.maestro.spi.business.StepExecutor;
+import net.ihe.gazelle.maestro.spi.business.StepDefinition;
+import java.util.Optional;
 
 import java.util.Map;
 
@@ -33,6 +35,11 @@ public interface StepExecutorFactory {
     * @return the supported step type name
     */
    String getSupportedStep();
+
+   /** @return editor metadata when this factory supports declarative authoring */
+   default Optional<StepDefinition> getStepDefinition() {
+      return Optional.empty();
+   }
 
    /**
     * Returns the list of required services to run the given step.

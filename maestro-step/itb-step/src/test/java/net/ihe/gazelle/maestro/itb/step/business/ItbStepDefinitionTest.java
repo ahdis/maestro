@@ -16,7 +16,6 @@
 package net.ihe.gazelle.maestro.itb.step.business;
 
 import net.ihe.gazelle.maestro.api.business.property.ByteArrayProperty;
-import net.ihe.gazelle.maestro.api.business.property.StringProperty;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -24,10 +23,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class ItbStepDefinitionTest {
 
     @Test
-    void simulation_step_definition_test() {
+    void itb_step_definition_test() {
         ItbStepDefinition definition = new ItbStepDefinition();
         assertEquals(ItbStepDefinition.TYPE, definition.getType());
-        assertEquals(4, definition.getSupportedInputs().size());
+        assertEquals("ASYNC", definition.inputDefaults().get("executionMode"));
+        assertEquals("FLAT", definition.inputDefaults().get("itbPayloadMode"));
+        assertEquals("systemID", definition.getSupportedInputs().get(4).getId());
+        org.junit.jupiter.api.Assertions.assertTrue(definition.getSupportedInputs().get(4).isRequired());
+        assertEquals(5, definition.getSupportedInputs().size());
         assertEquals(ItbStepDefinition.TEST_CASE, definition.getSupportedInputs().getFirst().getId());
         assertEquals(ItbStepDefinition.ACTOR_ID, definition.getSupportedInputs().get(1).getId());
         assertEquals(ItbStepDefinition.EXECUTION_MODE, definition.getSupportedInputs().get(2).getId());
@@ -35,6 +38,6 @@ class ItbStepDefinitionTest {
         assertEquals(3, definition.getOutputsDefinition().size());
         assertEquals(ByteArrayProperty.class, definition.getOutputsDefinition().get(ItbStepDefinition.XML_REPORT));
         assertEquals(ByteArrayProperty.class, definition.getOutputsDefinition().get(ItbStepDefinition.PDF_REPORT));
-        assertEquals(StringProperty.class, definition.getOutputsDefinition().get(ItbStepDefinition.LOGS));
+        assertEquals(ByteArrayProperty.class, definition.getOutputsDefinition().get(ItbStepDefinition.LOGS));
     }
 }

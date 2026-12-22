@@ -58,7 +58,6 @@ public class ItbStepExecutor implements StepExecutor {
          .stream().collect(
                Collectors.toMap(SupportedInput::getId, input -> input)
          );
-   private static final String SYSTEM_ID = "systemID";
 
    private final RunItbTestService itbService;
 
@@ -110,11 +109,11 @@ public class ItbStepExecutor implements StepExecutor {
 
    private ItbExecutionMode resolveExecutionMode(StepRun stepRun) {
       if (!stepRun.hasProperty(ItbStepDefinition.EXECUTION_MODE)) {
-         return ItbExecutionMode.ASYNC;
+         return ItbStepDefinition.DEFAULT_EXECUTION;
       }
       String value = stepRun.getPropertyValue(ItbStepDefinition.EXECUTION_MODE);
       if (value == null || value.isBlank()) {
-         return ItbExecutionMode.ASYNC;
+         return ItbStepDefinition.DEFAULT_EXECUTION;
       }
       try {
          return ItbExecutionMode.valueOf(value.trim().toUpperCase());
@@ -153,17 +152,11 @@ public class ItbStepExecutor implements StepExecutor {
    private List<Property> collectPropertiesToSend(StepRun stepRun, ItbStartRequest testRequest, Set<String> sourceReferenceNames) {
       List<Property> propertiesToSend = new ArrayList<>();
       for (Property property : stepRun.getProperties()) {
-         if (sourceReferenceNames.contains(property.getName()) && !SYSTEM_ID.equals(property.getName())
-               && !SUPPORTED_INPUTS.containsKey(property.getName())) {
-            continue;
-         }
-         if (!SUPPORTED_INPUTS.containsKey(property.getName())) {
-            if (SYSTEM_ID.equals(property.getName())) {
-               Object rawValue = property.getValue();
-               testRequest.setSystem(rawValue == null ? null : rawValue.toString());
-            } else {
-               propertiesToSend.add(property);
-            }
+         if (ItbStepDefinition.SYSTEM_ID.equals(property.getName())) {
+            Object rawValue = property.getValue();
+            testRequest.setSystem(rawValue == null ? null : rawValue.toString());
+         } else if (!SUPPORTED_INPUTS.containsKey(property.getName()) && !sourceReferenceNames.contains(property.getName())) {
+            propertiesToSend.add(property);
          }
       }
       return propertiesToSend;
@@ -234,11 +227,11 @@ public class ItbStepExecutor implements StepExecutor {
 
    private ItbPayloadMode resolvePayloadMode(StepRun stepRun) {
       if (!stepRun.hasProperty(ItbStepDefinition.ITB_PAYLOAD_MODE)) {
-         return ItbPayloadMode.FLAT;
+         return ItbStepDefinition.DEFAULT_PAYLOAD;
       }
       String value = stepRun.getPropertyValue(ItbStepDefinition.ITB_PAYLOAD_MODE);
       if (value == null || value.isBlank()) {
-         return ItbPayloadMode.FLAT;
+         return ItbStepDefinition.DEFAULT_PAYLOAD;
       }
       try {
          return ItbPayloadMode.valueOf(value.trim().toUpperCase());

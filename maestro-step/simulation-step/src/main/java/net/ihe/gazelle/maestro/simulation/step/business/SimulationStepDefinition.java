@@ -61,6 +61,11 @@ public class SimulationStepDefinition implements StepDefinition {
    public SimulationStepDefinition() { /* Default constructor */ }
 
    @Override
+   public boolean supportsTimeout() {
+      return true;
+   }
+
+   @Override
    public String getType() {
       return TYPE;
    }
