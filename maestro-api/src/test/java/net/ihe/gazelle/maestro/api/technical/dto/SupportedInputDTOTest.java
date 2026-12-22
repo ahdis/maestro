@@ -16,13 +16,7 @@
 
 package net.ihe.gazelle.maestro.api.technical.dto;
 
-import net.ihe.gazelle.maestro.api.business.test.GradingMethod;
-import net.ihe.gazelle.maestro.api.business.test.SupportedBooleanInput;
-import net.ihe.gazelle.maestro.api.business.test.SupportedFileInput;
-import net.ihe.gazelle.maestro.api.business.test.SupportedInput;
-import net.ihe.gazelle.maestro.api.business.test.SupportedLinkInput;
-import net.ihe.gazelle.maestro.api.business.test.SupportedTextInput;
-import net.ihe.gazelle.maestro.api.business.test.SupportedValueSetInput;
+import net.ihe.gazelle.maestro.api.business.test.*;
 import net.ihe.gazelle.maestro.api.technical.dto.test.TestDTO;
 import net.ihe.gazelle.modelmarshaller.technical.jackson.JacksonSerDes;
 import net.ihe.gazelle.modelmarshaller.technical.serialization.TextSerDes;

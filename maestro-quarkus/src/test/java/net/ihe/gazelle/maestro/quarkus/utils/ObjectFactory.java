@@ -16,6 +16,7 @@
 
 package net.ihe.gazelle.maestro.quarkus.utils;
 
+import net.ihe.gazelle.maestro.api.business.grading.GradingStepDefinition;
 import net.ihe.gazelle.maestro.api.business.property.BooleanProperty;
 import net.ihe.gazelle.maestro.api.business.property.StringListProperty;
 import net.ihe.gazelle.maestro.api.business.property.StringProperty;
@@ -26,7 +27,6 @@ import net.ihe.gazelle.maestro.api.business.testreport.*;
 import net.ihe.gazelle.maestro.api.business.testrun.TestRun;
 import net.ihe.gazelle.maestro.api.business.testrun.TestSuiteRun;
 import net.ihe.gazelle.maestro.engine.business.stub.Instrumented4TestStepDefinition;
-import net.ihe.gazelle.maestro.api.business.grading.GradingStepDefinition;
 import net.ihe.gazelle.maestro.spi.business.StepRun;
 import net.ihe.gazelle.maestro.transaction.step.business.TransactionStepDefinition;
 import net.ihe.gazelle.security.business.acl.AccessControlList;

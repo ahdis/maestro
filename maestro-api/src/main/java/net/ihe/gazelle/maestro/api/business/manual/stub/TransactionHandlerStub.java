@@ -16,8 +16,8 @@
 
 package net.ihe.gazelle.maestro.api.business.manual.stub;
 
-import net.ihe.gazelle.maestro.api.business.message.TransactionCompleted;
 import net.ihe.gazelle.maestro.api.business.manual.TransactionHandler;
+import net.ihe.gazelle.maestro.api.business.message.TransactionCompleted;
 
 /**
  * Stub used for tests

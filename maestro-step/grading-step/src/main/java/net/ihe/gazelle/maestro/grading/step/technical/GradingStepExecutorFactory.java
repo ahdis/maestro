@@ -16,9 +16,9 @@
 
 package net.ihe.gazelle.maestro.grading.step.technical;
 
-import net.ihe.gazelle.maestro.api.business.test.Step;
 import net.ihe.gazelle.maestro.api.business.grading.GradingHandler;
 import net.ihe.gazelle.maestro.api.business.grading.GradingStepDefinition;
+import net.ihe.gazelle.maestro.api.business.test.Step;
 import net.ihe.gazelle.maestro.grading.step.business.GradingStepExecutor;
 import net.ihe.gazelle.maestro.spi.business.Handler;
 import net.ihe.gazelle.maestro.spi.business.StepExecutor;

@@ -16,11 +16,11 @@
 
 package net.ihe.gazelle.maestro.api.business.test;
 
-import net.ihe.gazelle.maestro.api.business.grading.GradingStepDefinition;
-import net.ihe.gazelle.maestro.api.business.property.Property;
 import net.ihe.gazelle.framework.modelvalidator.business.ValidatorBuilder;
 import net.ihe.gazelle.framework.modelvalidator.business.ValidatorBuilderFactory;
 import net.ihe.gazelle.framework.modelvalidator.business.utils.AbstractValidator;
+import net.ihe.gazelle.maestro.api.business.grading.GradingStepDefinition;
+import net.ihe.gazelle.maestro.api.business.property.Property;
 
 import java.util.ArrayList;
 import java.util.List;

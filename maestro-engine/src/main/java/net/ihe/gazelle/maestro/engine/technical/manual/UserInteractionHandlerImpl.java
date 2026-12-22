@@ -20,10 +20,10 @@ import net.ihe.gazelle.lang.ExecutionRuntimeException;
 import net.ihe.gazelle.lang.InterruptedRuntimeException;
 import net.ihe.gazelle.lang.TimeoutRuntimeException;
 import net.ihe.gazelle.maestro.api.business.MaestroObserver;
+import net.ihe.gazelle.maestro.api.business.manual.UserInteractionHandler;
 import net.ihe.gazelle.maestro.api.business.message.InteractWithUser;
 import net.ihe.gazelle.maestro.api.business.message.UserInteractionCompleted;
 import net.ihe.gazelle.maestro.api.business.test.SupportedInput;
-import net.ihe.gazelle.maestro.api.business.manual.UserInteractionHandler;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;

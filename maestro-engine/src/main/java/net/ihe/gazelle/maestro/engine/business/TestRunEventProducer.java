@@ -23,8 +23,6 @@ import net.ihe.gazelle.maestro.api.business.message.TestRunFinished;
 import net.ihe.gazelle.maestro.api.business.test.Step;
 import net.ihe.gazelle.maestro.api.business.testrun.TestRun;
 
-import java.util.concurrent.CompletionStage;
-
 /**
  * Produces events related to the execution of {@link TestRun} instances.
  */

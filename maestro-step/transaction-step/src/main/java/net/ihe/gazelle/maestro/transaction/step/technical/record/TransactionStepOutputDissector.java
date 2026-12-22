@@ -46,21 +46,21 @@ public class TransactionStepOutputDissector implements StepOutputPlanDissector {
      * {@link ByteArrayProperty} output is converted into an attachment plan when possible, and the step report
      * is updated so matching outputs and inputs refer to the created attachment.
      *
-     * @param plan the step output plan to inspect and update
+     * @param transactionPlan the step output plan to inspect and update
      */
     @Override
-    public void dissect(StepOutputPlan plan) {
-        if (plan == null || plan.getStepRunReport() == null) {
+    public void dissect(StepOutputPlan transactionPlan) {
+        if (transactionPlan == null || transactionPlan.getStepRunReport() == null) {
             return;
         }
-        for (Property output : plan.getStepRunReport().getOutputs()) {
+        for (Property output : transactionPlan.getStepRunReport().getOutputs()) {
             if (output instanceof ByteArrayProperty file && !file.isReference()) {
                 String name = file.getName();
                 ReferencePlan attachment = attachmentPlan(file, name);
                 if (attachment == null) {
                     continue;
                 }
-                plan.addReferencePlan(attachment,
+                transactionPlan.addReferencePlan(attachment,
                         (report, _, attachmentId) -> {
                             StepOutputPlan.replaceOutput(name, _ -> attachmentReference(file, attachmentId), report);
                             report.setInputs(report.getInputs().stream().map(input ->
