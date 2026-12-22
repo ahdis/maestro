@@ -35,8 +35,16 @@ import java.util.concurrent.TimeoutException;
  */
 public class ManualStepHandler<M extends Message> {
 
+    /**
+     * Observer used to delegate manual step requests and receive asynchronous completion messages.
+     */
     protected final MaestroObserver observer;
 
+    /**
+     * Creates a manual step handler using the specified Maestro observer.
+     *
+     * @param observer the observer used to delegate manual step requests and receive asynchronous completion messages
+     */
     protected ManualStepHandler(MaestroObserver observer) {
         this.observer = observer;
     }
