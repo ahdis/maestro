@@ -170,7 +170,7 @@ class StepRunnerTest {
                 .setExpirationTimestamp(Instant.now().minusSeconds(1)));
 
         StepRunFinished finished = eventProducer.awaitFinishedEvent(Duration.ofSeconds(2));
-        assertEquals(StepResult.UNDEFINED, finished.getStepRunReport().getResult());
+        assertEquals(StepResult.INCONCLUSIVE, finished.getStepRunReport().getResult());
         assertThat(finished.getStepRunReport().getUnexpectedErrors(), hasSize(1));
     }
 
@@ -186,12 +186,12 @@ class StepRunnerTest {
         );
 
         StepRunFinished finished = eventProducer.awaitFinishedEvent(Duration.ofSeconds(2));
-        assertThat(finished.getStepRunReport().getResult(), is(StepResult.UNDEFINED));
+        assertThat(finished.getStepRunReport().getResult(), is(StepResult.INCONCLUSIVE));
         assertThat(finished.getStepRunReport().getUnexpectedErrors(), is(not(empty())));
     }
 
     @org.junit.jupiter.api.Test
-    void runPropagatesExecutorExceptionsAsUndefinedReports() {
+    void runPropagatesExecutorExceptionsAsInconclusiveReports() {
         executorProvider.withExecutor("Step 1", stepRun -> {
             throw new RuntimeException("boom");
         });
@@ -206,7 +206,7 @@ class StepRunnerTest {
         );
 
         StepRunFinished finished = eventProducer.awaitFinishedEvent(Duration.ofSeconds(2));
-        assertThat(finished.getStepRunReport().getResult(), is(StepResult.UNDEFINED));
+        assertThat(finished.getStepRunReport().getResult(), is(StepResult.INCONCLUSIVE));
         assertEquals("Step 1", finished.getStepName());
         assertThat(finished.getStepRunReport().getUnexpectedErrors(), is(not(empty())));
     }

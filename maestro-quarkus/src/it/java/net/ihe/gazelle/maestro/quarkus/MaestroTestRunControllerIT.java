@@ -145,7 +145,7 @@ class MaestroTestRunControllerIT {
     }
 
     @Test
-    void shall_return_undefined_invalid_step_type() throws IOException {
+    void shall_return_inconclusive_invalid_step_type() throws IOException {
         String testRun = WireMockSingleton.getResourceAsString("/rest/invalid_step_type.json");
         given().header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwt)
@@ -156,7 +156,7 @@ class MaestroTestRunControllerIT {
     }
 
     @Test
-    void shall_return_undefined_invalid_property_name() throws IOException {
+    void shall_return_inconclusive_invalid_property_name() throws IOException {
         String testRun = WireMockSingleton.getResourceAsString("/rest/invalid_property_name.json");
         given().header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwt)
@@ -178,7 +178,7 @@ class MaestroTestRunControllerIT {
         assertNotNull(response);
         TestReport testReport = response.as(TestReportDTO.class).getBusinessObject();
         reportValidator.assertValid(testReport);
-        assertEquals(Result.UNDEFINED, testReport.getResult());
+        assertEquals(Result.INCONCLUSIVE, testReport.getResult());
         String error = testReport.getTestRunReports().getFirst()
                 .getStepRunReports().getFirst()
                 .getUnexpectedErrors().getFirst().getMessage();

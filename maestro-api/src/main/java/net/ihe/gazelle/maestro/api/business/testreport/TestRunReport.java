@@ -88,7 +88,7 @@ public class TestRunReport implements Serializable {
      */
     public TestRunReport() {
         dateTime = Instant.now();
-        result = Result.UNDEFINED;
+        result = Result.INCONCLUSIVE;
         inputs = new ArrayList<>();
         outputs = new ArrayList<>();
         stepRunReports = new ArrayList<>();
@@ -269,7 +269,7 @@ public class TestRunReport implements Serializable {
      * Retrieves the result of the test run report.
      *
      * @return the {@code Result} representing the outcome of the test;
-     * it can be {@code PASSED}, {@code FAILED}, or {@code UNDEFINED}.
+     * it can be {@code PASSED}, {@code FAILED}, or {@code INCONCLUSIVE}.
      */
     public Result getResult() {
         return result;
@@ -279,7 +279,7 @@ public class TestRunReport implements Serializable {
      * Sets the result of the test run report.
      *
      * @param result the {@code Result} representing the outcome of the test;
-     *               it can be {@code PASSED}, {@code FAILED}, or {@code UNDEFINED}
+     *               it can be {@code PASSED}, {@code FAILED}, or {@code INCONCLUSIVE}
      * @return the current instance of {@code TestRunReport}, allowing for method chaining
      */
     public TestRunReport setResult(Result result) {
@@ -399,11 +399,11 @@ public class TestRunReport implements Serializable {
 
     /**
      * Computes the overall result based on the step run reports and unexpected errors.
-     * If there are any unexpected errors, the result is set to UNDEFINED.
+     * If there are any unexpected errors, the result is set to INCONCLUSIVE.
      * Otherwise, the method evaluates the step run results, determines the highest-order result,
      * and updates the result accordingly.
      *
-     * @return the computed Result, which could be PASSED, FAILED, or UNDEFINED
+     * @return the computed Result, which could be PASSED, FAILED, or INCONCLUSIVE
      */
     public Result computeResult() {
         if (GradingMethod.AUTOMATED.equals(test.getGradingMethod())) {
@@ -416,7 +416,7 @@ public class TestRunReport implements Serializable {
 
     private Result computeAutomatedResult() {
         if (!unexpectedErrors.isEmpty()) {
-            result = Result.UNDEFINED;
+            result = Result.INCONCLUSIVE;
         } else {
             Optional<StepResult> globalStepResult = stepRunReports.stream()
                     .map(StepRunReport::getResult)

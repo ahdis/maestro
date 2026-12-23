@@ -77,6 +77,6 @@ class TestReportBuilderTest {
         assertEquals(1, counters.getTotal());
         assertEquals(1, counters.getPassed());
         assertEquals(0, counters.getFailed());
-        assertEquals(0, counters.getUndefined());
+        assertEquals(0, counters.getInconclusive());
     }
 }

@@ -22,9 +22,14 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import net.ihe.gazelle.maestro.api.business.property.StringProperty;
 import net.ihe.gazelle.maestro.api.business.test.Step;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 import java.util.List;
 
+@Schema(
+        name = "ITBStep",
+        description = "An ITB Step is an automated step used to execute a test in ITB."
+)
 @JsonTypeName(ITBStepDTO.TYPE)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 public class ITBStepDTO extends StepDTO {
@@ -70,6 +75,10 @@ public class ITBStepDTO extends StepDTO {
         return List.of(TEST_CASE, ACTOR_ID, EXECUTION_MODE, ITB_PAYLOAD_MODE);
     }
 
+    @Schema(
+            name = TEST_CASE,
+            description = "The name of the test case to execute in ITB."
+    )
     @JsonProperty(TEST_CASE)
     public String getTestCase() {
         return step.getPropertyValue(TEST_CASE);
@@ -81,6 +90,10 @@ public class ITBStepDTO extends StepDTO {
         );
     }
 
+    @Schema(
+            name = TEST_CASE,
+            description = "The ID of the actor of the test."
+    )
     @JsonProperty(ACTOR_ID)
     public String getActorId() {
         return step.getPropertyValue(ACTOR_ID);
@@ -92,6 +105,10 @@ public class ITBStepDTO extends StepDTO {
         );
     }
 
+    @Schema(
+            name = TEST_CASE,
+            description = "The execution mode of the test, either synchronous or asynchronous mode."
+    )
     @JsonProperty(EXECUTION_MODE)
     public String getExecutionMode() {
         return step.getOptionalPropertyValue(EXECUTION_MODE);
@@ -103,6 +120,10 @@ public class ITBStepDTO extends StepDTO {
         );
     }
 
+    @Schema(
+            name = ITB_PAYLOAD_MODE,
+            description = "The payload mode of the test, either Flat or User input flat mode."
+    )
     @JsonProperty(ITB_PAYLOAD_MODE)
     public String getItbPayloadMode() {
         return step.getOptionalPropertyValue(ITB_PAYLOAD_MODE);

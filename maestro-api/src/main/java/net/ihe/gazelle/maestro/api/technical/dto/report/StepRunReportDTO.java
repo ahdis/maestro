@@ -124,7 +124,7 @@ public class StepRunReportDTO implements DTO<StepRunReport> {
                     StepResult.RESULT_SKIPPED,
                     StepResult.RESULT_PASSED,
                     StepResult.RESULT_FAILED,
-                    StepResult.RESULT_UNDEFINED},
+                    StepResult.RESULT_INCONCLUSIVE},
             required = true
     )
     @JsonProperty(value = "result")

@@ -22,9 +22,14 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import net.ihe.gazelle.maestro.api.business.property.StringProperty;
 import net.ihe.gazelle.maestro.api.business.test.Step;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 import java.util.List;
 
+@Schema(
+        name = "AssertEquals",
+        description = "A step for assertion that checks if the actual value is equal to the expected value."
+)
 @JsonTypeName(AssertEqualsStepDTO.TYPE)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 public class AssertEqualsStepDTO extends StepDTO {
@@ -58,6 +63,10 @@ public class AssertEqualsStepDTO extends StepDTO {
         return List.of(EXPECTED, ACTUAL);
     }
 
+    @Schema(
+            name = EXPECTED,
+            description = "The expected value to be equals to the actual value."
+    )
     @JsonProperty(EXPECTED)
     public String getExpected() {
         return step.getPropertyValue(EXPECTED);
@@ -69,6 +78,10 @@ public class AssertEqualsStepDTO extends StepDTO {
         );
     }
 
+    @Schema(
+            name = ACTUAL,
+            description = "The actual value to be checked for equality."
+    )
     @JsonProperty(ACTUAL)
     public String getActual() {
         return step.getPropertyValue(ACTUAL);

@@ -241,7 +241,7 @@ public class SimulationStepExecutor implements StepExecutor {
       return switch (result) {
          case PASSED -> StepResult.PASSED;
          case FAILED -> StepResult.FAILED;
-         default -> StepResult.UNDEFINED;
+         default -> StepResult.INCONCLUSIVE;
       };
    }
 

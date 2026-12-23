@@ -27,10 +27,15 @@ import net.ihe.gazelle.maestro.api.business.test.Step;
 import net.ihe.gazelle.maestro.api.business.test.SupportedInput;
 import net.ihe.gazelle.maestro.api.technical.dto.test.SupportedInputDTO;
 import net.ihe.gazelle.modelmarshaller.technical.dto.SubTypingDTO;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 import java.util.Collections;
 import java.util.List;
 
+@Schema(
+        name = "TransactionStep",
+        description = "A Transaction Step is a manual step used ask the user to execute a transaction on his system."
+)
 @JsonTypeName(TransactionStepDTO.TYPE)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 public class TransactionStepDTO extends StepDTO {
@@ -99,6 +104,10 @@ public class TransactionStepDTO extends StepDTO {
         );
     }
 
+    @Schema(
+            name = FROM,
+            description = "The name of the system that send the transaction."
+    )
     @JsonProperty(FROM)
     public String getFrom() {
         return step.getPropertyValue(FROM);
@@ -108,6 +117,10 @@ public class TransactionStepDTO extends StepDTO {
         step.addProperty(new StringProperty(FROM, from));
     }
 
+    @Schema(
+            name = TO,
+            description = "The name of the system that receive the transaction."
+    )
     @JsonProperty(TO)
     public String getTo() {
         return step.getPropertyValue(TO);
@@ -117,6 +130,10 @@ public class TransactionStepDTO extends StepDTO {
         step.addProperty(new StringProperty(TO, to));
     }
 
+    @Schema(
+            name = TRANSACTION_ID,
+            description = "The ID of the transaction to execute."
+    )
     @JsonProperty(TRANSACTION_ID)
     public String getTransactionId() {
         return step.getPropertyValue(TRANSACTION_ID);
@@ -126,6 +143,10 @@ public class TransactionStepDTO extends StepDTO {
         step.addProperty(new StringProperty(TRANSACTION_ID, transactionId));
     }
 
+    @Schema(
+            name = OPERATION_ID,
+            description = "The ID of the operation to execute."
+    )
     @JsonProperty(OPERATION_ID)
     public String getOperationId() {
         return step.getPropertyValue(OPERATION_ID);
@@ -135,6 +156,10 @@ public class TransactionStepDTO extends StepDTO {
         step.addProperty(new StringProperty(OPERATION_ID, operationId));
     }
 
+    @Schema(
+            name = REQUEST,
+            description = "The request that is sent in the transaction."
+    )
     @JsonProperty(REQUEST)
     public String getRequest() {
         return step.getPropertyValue(REQUEST);
@@ -144,6 +169,10 @@ public class TransactionStepDTO extends StepDTO {
         step.addProperty(new StringProperty(REQUEST, request));
     }
 
+    @Schema(
+            name = RESPONSE,
+            description = "The response that is received in the transaction."
+    )
     @JsonProperty(RESPONSE)
     public String getResponse() {
         return step.getOptionalPropertyValue(RESPONSE);
@@ -154,6 +183,10 @@ public class TransactionStepDTO extends StepDTO {
     }
 
     @SuppressWarnings("rawtypes")
+    @Schema(
+            name = TRANSACTION_INPUTS,
+            description = "The inputs that are used in the transaction."
+    )
     @JsonProperty(TRANSACTION_INPUTS)
     public List<SupportedInputDTO> getTransactionInputs() {
         List<SupportedInput> inputs = step.getOptionalPropertyValue(TRANSACTION_INPUTS);
@@ -178,6 +211,10 @@ public class TransactionStepDTO extends StepDTO {
         );
     }
 
+    @Schema(
+            name = IS_SECURED,
+            description = "Indicates if the transaction is secured."
+    )
     @JsonProperty(IS_SECURED)
     public boolean getIsSecured() {
         return step.getOptionalPropertyValue(IS_SECURED);

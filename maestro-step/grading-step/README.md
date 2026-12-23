@@ -11,7 +11,7 @@ The user can also provide a note to explain why the test run is considered as pa
 
 Possible results :
 - `DONE`: NOT POSSIBLE for this step.
-- `UNDEFINED`: NOT POSSIBLE for this step.
+- `INCONCLUSIVE`: NOT POSSIBLE for this step.
 - `PASSED`: If all the acceptance criterion are passed, and the user/monitor consider the test as successful. 
 A note explaining why is eventually accessible via the output property `note`.
 - `FAILED`: If the user/monitor consider the test as failed for any reason.

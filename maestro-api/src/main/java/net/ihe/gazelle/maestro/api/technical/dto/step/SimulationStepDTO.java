@@ -22,9 +22,14 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import net.ihe.gazelle.maestro.api.business.property.StringProperty;
 import net.ihe.gazelle.maestro.api.business.test.Step;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 import java.util.List;
 
+@Schema(
+        name = "SimulationStep",
+        description = "A Simulation Step is an automated step that executes a simulation sequence on a specified simulation service."
+)
 @JsonTypeName(SimulationStepDTO.TYPE)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 public class SimulationStepDTO extends StepDTO {
@@ -58,6 +63,10 @@ public class SimulationStepDTO extends StepDTO {
         return List.of(SIMULATION_SERVICE, SEQUENCE_ID);
     }
 
+    @Schema(
+            name = SIMULATION_SERVICE,
+            description = "The name of the simulation service that execute the simulation sequence."
+    )
     @JsonProperty(SIMULATION_SERVICE)
     public String getSimulationService() {
         return step.getPropertyValue(SIMULATION_SERVICE);
@@ -69,6 +78,10 @@ public class SimulationStepDTO extends StepDTO {
         );
     }
 
+    @Schema(
+            name = SEQUENCE_ID,
+            description = "The name of the simulation sequence to execute."
+    )
     @JsonProperty(SEQUENCE_ID)
     public String getSequenceId() {
         return step.getPropertyValue(SEQUENCE_ID);

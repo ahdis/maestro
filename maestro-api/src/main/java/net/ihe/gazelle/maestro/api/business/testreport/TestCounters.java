@@ -24,7 +24,7 @@ import java.util.Objects;
  * A structure for the counters of a test.
  * Business rules <br>
  * at least 0 for every int <br>
- * total = sum(passed, failed, undefined)
+ * total = sum(passed, failed, inconclusive)
  */
 public class TestCounters implements Serializable {
 
@@ -47,9 +47,9 @@ public class TestCounters implements Serializable {
    private int failed;
 
    /**
-    * The number of undefined test.
+    * The number of inconclusive test.
     */
-   private int undefined;
+   private int inconclusive;
 
    /**
     * The number of unexpected errors.
@@ -63,7 +63,7 @@ public class TestCounters implements Serializable {
       total = 0;
       passed = 0;
       failed = 0;
-      undefined = 0;
+      inconclusive = 0;
       unexpectedErrors = 0;
    }
 
@@ -81,7 +81,7 @@ public class TestCounters implements Serializable {
          this.total = copy.total;
          this.passed = copy.passed;
          this.failed = copy.failed;
-         this.undefined = copy.undefined;
+         this.inconclusive = copy.inconclusive;
          this.unexpectedErrors = copy.unexpectedErrors;
       }
    }
@@ -147,22 +147,22 @@ public class TestCounters implements Serializable {
    }
 
    /**
-    * Retrieves the count of undefined test cases.
+    * Retrieves the count of inconclusive test cases.
     *
-    * @return the count of undefined test cases as an integer
+    * @return the count of inconclusive test cases as an integer
     */
-   public int getUndefined() {
-      return undefined;
+   public int getInconclusive() {
+      return inconclusive;
    }
 
    /**
-    * Sets the count of undefined test cases.
+    * Sets the count of inconclusive test cases.
     *
-    * @param undefined the number of undefined test cases to set
+    * @param inconclusive the number of inconclusive test cases to set
     * @return the current instance of {@code TestCounters} to allow method chaining
     */
-   public TestCounters setUndefined(int undefined) {
-      this.undefined = undefined;
+   public TestCounters setInconclusive(int inconclusive) {
+      this.inconclusive = inconclusive;
       return this;
    }
 
@@ -207,10 +207,10 @@ public class TestCounters implements Serializable {
    }
 
    /**
-    * Increments the count of undefined test cases by 1 and also increments the total count to reflect an updated record.
+    * Increments the count of inconclusive test cases by 1 and also increments the total count to reflect an updated record.
     */
-   public void incrementUndefined() {
-      undefined++;
+   public void incrementInconclusive() {
+      inconclusive++;
       incrementTotal();
    }
 
@@ -233,7 +233,7 @@ public class TestCounters implements Serializable {
 
    /**
     * Adds the counts from the specified {@code TestCounters} instance to the current instance.
-    * This includes updating the total, passed, failed, undefined, and unexpected errors counts.
+    * This includes updating the total, passed, failed, inconclusive, and unexpected errors counts.
     *
     * @param subCounters the {@code TestCounters} instance from which to retrieve and add count values;
     *                    must not be {@code null}
@@ -242,19 +242,19 @@ public class TestCounters implements Serializable {
       total += subCounters.getTotal();
       passed += subCounters.getPassed();
       failed += subCounters.getFailed();
-      undefined += subCounters.getUndefined();
+      inconclusive += subCounters.getInconclusive();
       unexpectedErrors += subCounters.getUnexpectedErrors();
    }
 
    /**
-    * Checks if the total count is equal to the sum of passed, failed, and undefined test case counts.
+    * Checks if the total count is equal to the sum of passed, failed, and inconclusive test case counts.
     * Ensures that the total is non-negative and matches the sum of the individual counts.
     *
-    * @return true if the total count equals the sum of passed, failed, and undefined counts
+    * @return true if the total count equals the sum of passed, failed, and inconclusive counts
     *         and the total is non-negative; false otherwise
     */
-   public boolean isTotalEqualsToSumOfPassedFailedAndUndefined() {
-      return total >= 0 && total == passed + failed + undefined;
+   public boolean isTotalEqualsToSumOfPassedFailedAndInconclusive() {
+      return total >= 0 && total == passed + failed + inconclusive;
    }
 
    /**
@@ -276,13 +276,13 @@ public class TestCounters implements Serializable {
    }
 
    /**
-    * Determines if the count of undefined test cases is non-negative.
+    * Determines if the count of inconclusive test cases is non-negative.
     *
-    * @return true if the count of undefined test cases is greater than or equal to 0,
+    * @return true if the count of inconclusive test cases is greater than or equal to 0,
     *         indicating a positive or neutral value; false otherwise.
     */
-   public boolean isUndefinedPositive() {
-      return undefined >= 0;
+   public boolean isInconclusivePositive() {
+      return inconclusive >= 0;
    }
 
    /**
@@ -301,12 +301,12 @@ public class TestCounters implements Serializable {
       return total == that.total
             && passed == that.passed
             && failed == that.failed
-            && undefined == that.undefined
+            && inconclusive == that.inconclusive
             && unexpectedErrors == that.unexpectedErrors;
    }
 
    @Override
    public int hashCode() {
-      return Objects.hash(total, passed, failed, undefined, unexpectedErrors);
+      return Objects.hash(total, passed, failed, inconclusive, unexpectedErrors);
    }
 }

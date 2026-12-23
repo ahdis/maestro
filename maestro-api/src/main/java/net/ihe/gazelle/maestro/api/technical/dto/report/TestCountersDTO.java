@@ -33,7 +33,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
       "total",
       "passed",
       "failed",
-      "undefined",
+      "inconclusive",
       "unexpectedErrors"
 })
 public class TestCountersDTO implements DTO<TestCounters> {
@@ -98,17 +98,17 @@ public class TestCountersDTO implements DTO<TestCounters> {
    }
 
    @Schema(
-         name = "undefined",
-         description = "The number of undefined tests.",
+         name = "inconclusive",
+         description = "The number of inconclusive tests.",
          required = true
    )
-   @JsonProperty(value = "undefined")
-   public int getUndefined() {
-      return testCounters.getUndefined();
+   @JsonProperty(value = "inconclusive")
+   public int getInconclusive() {
+      return testCounters.getInconclusive();
    }
 
-   public void setUndefined(int undefined) {
-      testCounters.setUndefined(undefined);
+   public void setInconclusive(int inconclusive) {
+      testCounters.setInconclusive(inconclusive);
    }
 
    @Schema(

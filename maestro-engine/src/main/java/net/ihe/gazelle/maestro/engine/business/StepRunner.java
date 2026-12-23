@@ -145,7 +145,7 @@ public class StepRunner {
         return new StepRunReportBuilder()
                 .setStepName(stepRun.getName())
                 .setType(stepRun.getType())
-                .setResult(StepResult.UNDEFINED)
+                .setResult(StepResult.INCONCLUSIVE)
                 .addUnexpectedError(new UnexpectedErrorBuilder().fromThrowable(e))
                 .build();
     }

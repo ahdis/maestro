@@ -40,6 +40,34 @@ channels:
         $ref: '#/components/messages/testRunFinished'
       executionFinished:
         $ref: '#/components/messages/executionFinished'
+      testSuiteRunStarted:
+        $ref: '#/components/messages/testSuiteRunStarted'
+      testSuiteRunFinished:
+        $ref: '#/components/messages/testSuiteRunFinished'
+      askTransaction:
+        $ref: '#/components/messages/askTransaction'
+      transactionCompleted:
+        $ref: '#/components/messages/transactionCompleted'
+      askGrading:
+        $ref: '#/components/messages/askGrading'
+      gradingCompleted:
+        $ref: '#/components/messages/gradingCompleted'
+      putEvidence:
+        $ref: '#/components/messages/putEvidence'
+      evidenceRecorded:
+        $ref: '#/components/messages/evidenceRecorded'
+      deleteEvidence:
+        $ref: '#/components/messages/deleteEvidence'
+      abortExecution:
+        $ref: '#/components/messages/abortExecution'
+      skipTestStep:
+        $ref: '#/components/messages/skipTestStep'
+      restoreTestRun:
+        $ref: '#/components/messages/restoreTestRun'
+      stepOutputsAvailable:
+        $ref: '#/components/messages/stepOutputsAvailable'
+      error:
+        $ref: '#/components/messages/error'
     bindings:
       http:
         method: GET
@@ -64,6 +92,12 @@ operations:
         - $ref: '#/channels/test-execution/messages/stepRunFinished'
         - $ref: '#/channels/test-execution/messages/testRunFinished'
         - $ref: '#/channels/test-execution/messages/executionFinished'
+        - $ref: '#/channels/test-execution/messages/testSuiteRunStarted'
+        - $ref: '#/channels/test-execution/messages/testSuiteRunFinished'
+        - $ref: '#/channels/test-execution/messages/askTransaction'
+        - $ref: '#/channels/test-execution/messages/askGrading'
+        - $ref: '#/channels/test-execution/messages/stepOutputsAvailable'
+        - $ref: '#/channels/test-execution/messages/error'
   executeTest:
     title: Execute a test
     action: send
@@ -76,10 +110,13 @@ operations:
       channel:
         $ref: '#/channels/test-execution'
       messages:
-        - $ref: '#/channels/test-execution/messages/startTestRun'
         - $ref: '#/channels/test-execution/messages/stepRunStarted'
         - $ref: '#/channels/test-execution/messages/stepRunFinished'
         - $ref: '#/channels/test-execution/messages/executionFinished'
+        - $ref: '#/channels/test-execution/messages/stepOutputsAvailable'
+        - $ref: '#/channels/test-execution/messages/askTransaction'
+        - $ref: '#/channels/test-execution/messages/askGrading'
+        - $ref: '#/channels/test-execution/messages/error'
   interactWithUser:
     title: User interaction
     action: receive
@@ -92,6 +129,42 @@ operations:
         $ref: '#/channels/test-execution'
       messages:
         - $ref: '#/channels/test-execution/messages/userInteractionCompleted'
+  completeTransaction:
+    title: Complete transaction
+    action: send
+    channel:
+      $ref: '#/channels/test-execution'
+    messages:
+      - $ref: '#/channels/test-execution/messages/transactionCompleted'
+  completeGrading:
+    title: Complete grading
+    action: send
+    channel:
+      $ref: '#/channels/test-execution'
+    messages:
+      - $ref: '#/channels/test-execution/messages/gradingCompleted'
+  manageEvidence:
+    title: Manage evidence
+    action: send
+    channel:
+      $ref: '#/channels/test-execution'
+    messages:
+      - $ref: '#/channels/test-execution/messages/putEvidence'
+      - $ref: '#/channels/test-execution/messages/deleteEvidence'
+    reply:
+      channel:
+        $ref: '#/channels/test-execution'
+      messages:
+        - $ref: '#/channels/test-execution/messages/evidenceRecorded'
+  controlExecution:
+    title: Control execution
+    action: send
+    channel:
+      $ref: '#/channels/test-execution'
+    messages:
+      - $ref: '#/channels/test-execution/messages/abortExecution'
+      - $ref: '#/channels/test-execution/messages/skipTestStep'
+      - $ref: '#/channels/test-execution/messages/restoreTestRun'
 components:
   messages:
     startTestSuiteRun:
@@ -139,6 +212,76 @@ components:
       summary: Notification that the entire execution has finished
       payload:
         $ref: '#/components/schemas/ExecutionFinished'
+    testSuiteRunStarted:
+      title: Test Suite Run Started
+      summary: Notification that a test suite run has started.
+      payload:
+        $ref: '#/components/schemas/TestSuiteRunStarted'
+    testSuiteRunFinished:
+      title: Test Suite Run Finished
+      summary: Notification that a test suite run has ended.
+      payload:
+        $ref: '#/components/schemas/TestSuiteRunFinished'
+    askTransaction:
+      title: Ask Transaction
+      summary: Notification sent when waiting for a manual transaction.
+      payload:
+        $ref: '#/components/schemas/AskTransaction'
+    transactionCompleted:
+      title: Transaction Completed
+      summary: Message sent when the transaction is completed.
+      payload:
+        $ref: '#/components/schemas/TransactionCompleted'
+    askGrading:
+      title: Ask Grading
+      summary: Notification sent when waiting for user grading.
+      payload:
+        $ref: '#/components/schemas/AskGrading'
+    gradingCompleted:
+      title: Grading Completed
+      summary: Message indicating that grading has been completed.
+      payload:
+        $ref: '#/components/schemas/GradingCompleted'
+    putEvidence:
+      title: Put Evidence
+      summary: Message for adding evidence to a test step.
+      payload:
+        $ref: '#/components/schemas/PutEvidence'
+    evidenceRecorded:
+      title: Evidence Recorded
+      summary: Notification that evidence was recorded for a test step.
+      payload:
+        $ref: '#/components/schemas/EvidenceRecorded'
+    deleteEvidence:
+      title: Delete Evidence
+      summary: Message for deleting evidence from a test step.
+      payload:
+        $ref: '#/components/schemas/DeleteEvidence'
+    abortExecution:
+      title: Abort Execution
+      summary: Message indicating that the execution should be aborted.
+      payload:
+        $ref: '#/components/schemas/AbortExecution'
+    skipTestStep:
+      title: Skip Test Step
+      summary: Message requesting that a test step be skipped.
+      payload:
+        $ref: '#/components/schemas/SkipTestStep'
+    restoreTestRun:
+      title: Restore Test Run
+      summary: Request to restore a test run from its saved execution state.
+      payload:
+        $ref: '#/components/schemas/RestoreTestRun'
+    stepOutputsAvailable:
+      title: Step Outputs Available
+      summary: Message indicating that output properties from a step are available.
+      payload:
+        $ref: '#/components/schemas/StepOutputsAvailable'
+    error:
+      title: Error
+      summary: Error reported during message processing or execution.
+      payload:
+        $ref: '#/components/schemas/Error'
   schemas:
     StartTestSuiteRun:
       description: Message to start a test suite run
@@ -153,10 +296,16 @@ components:
         testSuiteRun:
           description: Test suite run to execute.
           $ref: '#/components/schemas/TestSuiteRun'
+        testSessionId:
+          type: string
+        timeoutSeconds:
+          type: integer
         persist:
           description: Whether the test suite report should be persisted.
           type: boolean
           default: true
+        liveOutputs:
+          type: boolean
     StartTestRun:
       description: Message to start a test run
       type: object
@@ -170,10 +319,16 @@ components:
         testRun:
           description: Test run to execute.
           $ref: '#/components/schemas/TestRun'
+        testSessionId:
+          type: string
+        timeoutSeconds:
+          type: integer
         persist:
           description: Whether the test suite report should be persisted.
           type: boolean
           default: true
+        liveOutputs:
+          type: boolean
     TestRunStarted:
       description: Notification that a test run has started
       type: object
@@ -188,6 +343,8 @@ components:
         testId:
           description: The unique identifier of the test.
           type: string
+        maestroSessionId:
+          type: string
         dateTime:
           description: The zoned date time of the beginning of the execution of the test.
           type: string
@@ -199,7 +356,7 @@ components:
       required:
         - type
         - testId
-        - stepIndex
+        - stepName
         - dateTime
       properties:
         type:
@@ -208,9 +365,9 @@ components:
         testId:
           description: The unique identifier of the test that own this step.
           type: string
-        stepIndex:
-          description: The index of the step in the test.
-          type: integer
+        stepName:
+          description: The name of the step.
+          type: string
         dateTime:
           description: The zoned date time of the beginning of the execution of the step.
           type: string
@@ -263,7 +420,7 @@ components:
       required:
         - type
         - testId
-        - stepIndex
+        - stepName
         - dateTime
         - result
       properties:
@@ -273,9 +430,9 @@ components:
         testId:
           description: The unique identifier of the test that own this step.
           type: string
-        stepIndex:
-          description: The index of the step in the test.
-          type: integer
+        stepName:
+          description: The name of the step.
+          type: string
         dateTime:
           description: The zoned date time of the end of the execution of the step.
           type: string
@@ -283,7 +440,11 @@ components:
             - 2025-01-01T16:30:00.387+01:00
         result:
           description: The result of the step execution.
-          enum: [ DONE, PASSED, FAILED, UNDEFINED ]
+          enum: [ DONE, SKIPPED, PASSED, FAILED, INCONCLUSIVE ]
+        outputs:
+          type: array
+          items:
+            $ref: '#/components/schemas/Property'
         unexpectedErrors:
           description: A list of unexpected errors that can occur during step execution.
           type: array
@@ -311,7 +472,7 @@ components:
             - 2025-01-01T16:30:00.387+01:00
         result:
           description: The result of the test execution.
-          enum: [ PASSED, FAILED, UNDEFINED ]
+          enum: [ PASSED, FAILED, INCONCLUSIVE ]
         unexpectedErrors:
           description: A list of unexpected errors that can occur during test execution.
           type: array
@@ -367,7 +528,7 @@ components:
         - test
       properties:
         test:
-          $ref: '#/components/schemas/TestDef'
+          $ref: '#/components/schemas/Test'
         inputs:
           description: A list of input provided for test execution that shall match supported inputs of test definition.
           type: array
@@ -418,40 +579,30 @@ components:
         name:
           description: The name of the test.
           type: string
-        supportedInputs:
-          description: The list of input that are supported by the test.
+        gradingMethod:
           type: string
+          enum: [ AUTOMATIC, MONITORED, SELF_ASSESSED ]
+        supportedInputs:
+          description: The list of inputs supported by the test.
+          type: array
+          items:
+            $ref: '#/components/schemas/SupportedInput'
         steps:
           description: The list of step that will be executed by the test.
           type: array
           items:
             $ref: '#/components/schemas/Step'
     Step:
-      description: A test step to execute.
-      type: object
-      required:
-        - name
-        - type
-      properties:
-        name:
-          description: The name of the test step.
-          type: string
-        type:
-          description: The type of the test step.
-          type: string
-        timeout:
-          description: The maximum time in milliseconds to let the execution running.
-          type: integer
-        properties:
-          description: A list of properties used by the step during execution.
-          type: array
-          items:
-            $ref: '#/components/schemas/Property'
-        outputMappings:
-          description: A list of mapping for the outputs of the test step.
-          type: array
-          items:
-            type: string
+      description: An abstract test step to execute. Each concrete step is serialized as a wrapper object whose key identifies its subtype.
+      oneOf:
+        - $ref: '#/components/schemas/AssertContainsStep'
+        - $ref: '#/components/schemas/AssertEqualsStep'
+        - $ref: '#/components/schemas/GradingStep'
+        - $ref: '#/components/schemas/ITBStep'
+        - $ref: '#/components/schemas/SimulationStep'
+        - $ref: '#/components/schemas/TransactionStep'
+        - $ref: '#/components/schemas/UserInteractionStep'
+        - $ref: '#/components/schemas/ValidationStep'
     TestReference:
       description: The test reference is the test id linked to a list of properties in the test suite definition.
       type: object
@@ -474,12 +625,14 @@ components:
         - result
         - dateTime
       properties:
+        reportVersion:
+          type: string
         uuid:
           description: The unique identifier of the test report.
           type: string
         result:
           description: The global result of the test suite.
-          enum: [ PASSED, FAILED, UNDEFINED ]
+          enum: [ PASSED, FAILED, INCONCLUSIVE ]
         dateTime:
           description: The zoned date time of the test suite execution.
           type: string
@@ -488,6 +641,10 @@ components:
         testService:
           description: The service used as the test engine to execute the test suite.
           $ref: '#/components/schemas/TestService'
+        criteriaReport:
+          type: array
+          items:
+            $ref: '#/components/schemas/GradingCriterion'
         testSessionId:
           description: The id of the test session in which the test report has been produced.
           type: string
@@ -541,7 +698,7 @@ components:
             - 2025-01-01T16:30:00.387+01:00
         result:
           description: The result of the test execution.
-          enum: [ PASSED, FAILED, UNDEFINED ]
+          enum: [ PASSED, FAILED, INCONCLUSIVE ]
         test:
           description: The test that has been executed.
           $ref: '#/components/schemas/Test'
@@ -590,7 +747,7 @@ components:
             - 2025-01-01T16:30:00.387+01:00
         result:
           description: The result of the test step.
-          enum: [ PASSED, FAILED, UNDEFINED ]
+          enum: [ PASSED, FAILED, INCONCLUSIVE ]
         inputs:
           description: The input of the step execution.
           type: array
@@ -629,6 +786,17 @@ components:
         description:
           description: The description of the test.
           type: string
+        gradingMethod:
+          type: string
+          enum: [ AUTOMATIC, MONITORED, SELF_ASSESSED ]
+        supportedInputs:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupportedInput'
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/Step'
     TestService:
       description: The service used as the test engine to execute the test suite.
       type: object
@@ -649,7 +817,7 @@ components:
         - total
         - passed
         - failed
-        - undefined
+        - inconclusive
         - unexpectedErrors
       properties:
         total:
@@ -661,54 +829,33 @@ components:
         failed:
           description: The number of failed tests.
           type: integer
-        undefined:
-          description: The number of undefined tests.
+        inconclusive:
+          description: The number of inconclusive tests.
           type: integer
         unexpectedErrors:
           description: The number of unexpected errors.
           type: integer
     SupportedInput:
-      description: An input that can be used by one or more step during execution.
-      type: object
-      required:
-        - id
-        - type
-        - label
-      properties:
-        id:
-          description: The unique identifier of the input.
-          type: string
-        type:
-          type: string
-          enum: [ TEXT, FILE, BOOLEAN, VALUE_SET ]
-        label:
-          description: A human readable text to label the input.
-          type: string
-        groupName:
-          description: A name to gather inputs of the same kind together.
-          type: string
-        description:
-          description: The description of what is supposed to be uploaded in the input.
-          type: string
-        required:
-          description: A boolean value to specify if the input in mandatory or optional.
-          type: boolean
+      description: An input represented by one of the concrete supported input DTOs.
+      oneOf:
+        - $ref: '#/components/schemas/SupportedTextInput'
+        - $ref: '#/components/schemas/SupportedFileInput'
+        - $ref: '#/components/schemas/SupportedBooleanInput'
+        - $ref: '#/components/schemas/SupportedValueSetInput'
+        - $ref: '#/components/schemas/SupportedLinkInput'
     Property:
-      description: A property containing a typed value.
-      type: object
-      required:
-        - name
-        - type
-      properties:
-        name:
-          description: The name of the property.
-          type: string
-        type:
-          type: string
-          enum: [ STRING, INTEGER, BOOLEAN, FLOAT, DATE, BYTE_ARRAY ]
-        value:
-          description: The value of the property.
-          type: object
+      description: A property represented by one of the concrete typed property DTOs.
+      oneOf:
+        - $ref: '#/components/schemas/StringProperty'
+        - $ref: '#/components/schemas/IntegerProperty'
+        - $ref: '#/components/schemas/BooleanProperty'
+        - $ref: '#/components/schemas/FloatProperty'
+        - $ref: '#/components/schemas/DateProperty'
+        - $ref: '#/components/schemas/ByteArrayProperty'
+        - $ref: '#/components/schemas/ByteArrayItemProperty'
+        - $ref: '#/components/schemas/LinkProperty'
+        - $ref: '#/components/schemas/StringListProperty'
+        - $ref: '#/components/schemas/SupportedInputsProperty'
     SystemUnderTest:
       description: The system that has been tested by the test execution.
       type: object
@@ -786,3 +933,807 @@ components:
         cause:
           description: The cause of the given error.
           $ref: '#/components/schemas/UnexpectedError'
+    TestSuiteRunStarted:
+      description: Notification that a test suite run has started.
+      type: object
+      required:
+        - type
+        - testSuiteRunId
+      properties:
+        type:
+          type: string
+          const: TEST_SUITE_RUN_STARTED
+        testSuiteRunId:
+          description: The identifier of the test suite run that started.
+          type: string
+        sessionId:
+          description: The identifier of the execution session.
+          type: string
+    TestSuiteRunFinished:
+      description: Notification that a test suite run has ended, with the reports produced for its test runs.
+      type: object
+      required:
+        - type
+      properties:
+        type:
+          type: string
+          const: TEST_SUITE_RUN_FINISHED
+        sessionId:
+          description: The identifier of the execution session.
+          type: string
+        testSessionId:
+          description: The identifier of the test session.
+          type: string
+        testSuiteRun:
+          description: The test suite run that ended.
+          $ref: '#/components/schemas/TestSuiteRun'
+        testRunReports:
+          description: Reports produced by the individual test runs.
+          type: array
+          items:
+            $ref: '#/components/schemas/TestRunReport'
+        unexpectedErrors:
+          description: Unexpected errors that occurred during test suite execution.
+          type: array
+          items:
+            $ref: '#/components/schemas/UnexpectedError'
+    AskTransaction:
+      description: Message sent when waiting for a manual transaction.
+      type: object
+      required:
+        - type
+      properties:
+        type:
+          type: string
+          const: ASK_TRANSACTION
+    TransactionCompleted:
+      description: Message sent when the transaction is completed.
+      type: object
+      required:
+        - type
+      properties:
+        type:
+          type: string
+          const: TRANSACTION_COMPLETED
+        maestroSessionId:
+          description: The identifier of the Maestro execution session where the transaction was completed.
+          type: string
+        userId:
+          description: The identifier of the user who assessed the criterion.
+          type: string
+        dateTime:
+          description: The date and time of the criterion assessment.
+          type: string
+        inputs:
+          description: Inputs provided by the user.
+          type: array
+          items:
+            $ref: '#/components/schemas/Property'
+    AskGrading:
+      description: Message sent when waiting for user grading.
+      type: object
+      required:
+        - type
+        - criteria
+      properties:
+        type:
+          type: string
+          const: ASK_GRADING
+        criteria:
+          description: Acceptance criteria to display to the user for grading the test.
+          type: array
+          items:
+            type: string
+    GradingCompleted:
+      description: Message indicating that grading has been completed.
+      type: object
+      required:
+        - type
+        - result
+      properties:
+        type:
+          type: string
+          const: GRADING_COMPLETED
+        maestroSessionId:
+          description: The identifier of the Maestro execution session.
+          type: string
+        result:
+          description: The result of the grading.
+          type: string
+          enum: [ REQUEST_EVIDENCE, PASSED, FAILED ]
+        gradingCriteria:
+          description: The grading criteria and their results.
+          type: array
+          items:
+            $ref: '#/components/schemas/GradingCriterion'
+        note:
+          description: A note provided with the grading.
+          type: string
+        userId:
+          description: The identifier of the user who graded the test.
+          type: string
+        dateTime:
+          description: The date and time of the grading.
+          type: string
+    PutEvidence:
+      description: Message for adding evidence to a test step.
+      type: object
+      required:
+        - type
+        - runId
+        - stepName
+        - content
+      properties:
+        type:
+          type: string
+          const: PUT_EVIDENCE
+        maestroSessionId:
+          description: The identifier of the Maestro execution session where evidence is added.
+          type: string
+        runId:
+          description: The identifier of the test run execution where evidence is added.
+          type: integer
+        stepName:
+          description: The name of the step where evidence is added.
+          type: string
+        content:
+          description: The content of the evidence.
+          $ref: '#/components/schemas/Property'
+    EvidenceRecorded:
+      description: Notification that evidence was recorded for a test step.
+      type: object
+      required:
+        - type
+        - runId
+        - stepName
+        - content
+      properties:
+        type:
+          type: string
+          const: EVIDENCE_RECORDED
+        runId:
+          description: The identifier of the test run execution.
+          type: integer
+        stepName:
+          description: The name of the step where evidence was recorded.
+          type: string
+        content:
+          description: The recorded evidence content.
+          $ref: '#/components/schemas/Property'
+    DeleteEvidence:
+      description: Message for deleting evidence from a test step.
+      type: object
+      required:
+        - type
+        - runId
+        - stepName
+        - evidenceName
+      properties:
+        type:
+          type: string
+          const: DELETE_EVIDENCE
+        maestroSessionId:
+          description: The identifier of the Maestro execution session.
+          type: string
+        runId:
+          description: The identifier of the test run execution.
+          type: integer
+        stepName:
+          description: The name of the step containing the evidence.
+          type: string
+        evidenceName:
+          description: The name of the evidence to delete.
+          type: string
+    AbortExecution:
+      description: Message indicating that the execution should be aborted.
+      type: object
+      required:
+        - type
+      properties:
+        type:
+          type: string
+          const: ABORT_TEST_RUN
+        maestroSessionId:
+          description: The identifier of the Maestro execution session.
+          type: string
+        userId:
+          description: The identifier of the user who requested the abort.
+          type: string
+        dateTime:
+          description: The date and time of the abort request.
+          type: string
+    SkipTestStep:
+      description: Message requesting that a test step be skipped.
+      type: object
+      required:
+        - type
+        - testId
+        - stepName
+      properties:
+        type:
+          type: string
+          const: SKIP_TEST_STEP
+        maestroSessionId:
+          description: The identifier of the Maestro execution session.
+          type: string
+        testId:
+          description: The identifier of the test containing the step.
+          type: string
+        stepName:
+          description: The name of the step to skip.
+          type: string
+    RestoreTestRun:
+      description: Request to restore a test run from its saved execution state.
+      type: object
+      required:
+        - type
+        - testRun
+      properties:
+        type:
+          type: string
+          const: RESTORE_TEST_RUN
+        maestroSessionId:
+          description: The identifier of the Maestro execution session.
+          type: string
+        lastFinishedStepName:
+          description: The name of the last step that finished.
+          type: string
+        expirationTimestamp:
+          description: The timestamp at which the restored run expires.
+          type: string
+        testRun:
+          description: The test run to restore.
+          $ref: '#/components/schemas/TestRun'
+    StepOutputsAvailable:
+      description: Message indicating that output properties produced by a step are available.
+      type: object
+      required:
+        - type
+        - testId
+        - stepName
+        - dateTime
+        - outputs
+      properties:
+        type:
+          type: string
+          const: STEP_OUTPUTS_AVAILABLE
+        testId:
+          description: The identifier of the test associated with the step outputs.
+          type: string
+        stepName:
+          description: The name of the step that produced the outputs.
+          type: string
+        dateTime:
+          description: The time at which the outputs became available.
+          type: string
+        outputs:
+          description: Output properties produced by the step.
+          type: array
+          items:
+            $ref: '#/components/schemas/Property'
+    Error:
+      description: An error reported during message processing or execution.
+      type: object
+      required:
+        - type
+        - errorMessage
+      properties:
+        type:
+          type: string
+          const: ERROR
+        maestroSessionId:
+          description: The identifier of the Maestro execution session associated with the error.
+          type: string
+        errorMessage:
+          description: The error message.
+          type: string
+    GradingCriterion:
+      description: A grading criterion and its assessment.
+      type: object
+      properties:
+        criterionDescription:
+          description: The text describing the criterion.
+          type: string
+        criterionResult:
+          description: The result assigned to the criterion.
+          type: string
+        userId:
+          description: The identifier of the user who assessed the criterion.
+          type: string
+        dateTime:
+          description: The date and time of the criterion assessment.
+          type: string
+    StepCommonFields:
+      description: Fields shared by all step subtypes.
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          description: The name of the test step
+          type: string
+        timeout:
+          description: The maximum time in milliseconds to let the execution running.
+          type: integer
+        properties:
+          description: A list of additional properties used by the step during execution.
+          type: array
+          items:
+            $ref: '#/components/schemas/Property'
+        acceptUnsolicitedEvidence:
+          description: Whether the step accepts unsolicited evidence.
+          type: boolean
+        isSkippable:
+          description: Whether the step can be skipped during execution.
+          type: boolean
+        outputMappings:
+          description: A list of mapping for the outputs of the test step.
+          type: array
+          items:
+            type: string
+    AssertContainsStep:
+      description: A step for assertion that checks if the actual value contains the expected value.
+      type: object
+      required:
+        - ASSERT_CONTAINS
+      properties:
+        ASSERT_CONTAINS:
+          allOf:
+            - $ref: '#/components/schemas/StepCommonFields'
+            - type: object
+              required:
+                - expected
+                - actual
+              properties:
+                expected:
+                  description: The expected value to be contained in the actual value.
+                  type: string
+                actual:
+                  description: The actual value to be checked for containment.
+                  type: string
+    AssertEqualsStep:
+      description: A step for assertion that checks if the actual value is equal to the expected value.
+      type: object
+      required:
+        - ASSERT_EQUALS
+      properties:
+        ASSERT_EQUALS:
+          allOf:
+            - $ref: '#/components/schemas/StepCommonFields'
+            - type: object
+              required:
+                - expected
+                - actual
+              properties:
+                expected:
+                  description: The expected value to be equals to the actual value.
+                  type: string
+                actual:
+                  description: The actual value to be checked for equality.
+                  type: string
+    GradingStep:
+      description: A Grading Step is a manual step used to give a final grading to a test.
+      type: object
+      required:
+        - GRADING
+      properties:
+        GRADING:
+          allOf:
+            - $ref: '#/components/schemas/StepCommonFields'
+            - type: object
+              properties:
+                criteria:
+                  description: A list of acceptance criterion that represents what shall be verified to grade the test.
+                  type: array
+                  items:
+                    type: string
+    ITBStep:
+      description: An ITB Step is an automated step used to execute a test in ITB.
+      type: object
+      required:
+        - ITB
+      properties:
+        ITB:
+          allOf:
+            - $ref: '#/components/schemas/StepCommonFields'
+            - type: object
+              required:
+                - testCase
+                - actorID
+              properties:
+                testCase:
+                  description: The name of the test case to execute in ITB.
+                  type: string
+                actorID:
+                  description: The ID of the actor of the test.
+                  type: string
+                executionMode:
+                  description: The execution mode of the test, either synchronous or asynchronous mode.
+                  type: string
+                itbPayloadMode:
+                  description: The payload mode of the test, either Flat or User input flat mode.
+                  type: string
+    SimulationStep:
+      description: A Simulation Step is an automated step that executes a simulation sequence on a specified simulation service.
+      type: object
+      required:
+        - SIMULATION
+      properties:
+        SIMULATION:
+          allOf:
+            - $ref: '#/components/schemas/StepCommonFields'
+            - type: object
+              required:
+                - simulationService
+                - sequenceId
+              properties:
+                simulationService:
+                  description: The name of the simulation service that execute the simulation sequence.
+                  type: string
+                sequenceId:
+                  description: The name of the simulation sequence to execute.
+                  type: string
+    TransactionStep:
+      description: A Transaction Step is a manual step used ask the user to execute a transaction on his system.
+      type: object
+      required:
+        - TRANSACTION
+      properties:
+        TRANSACTION:
+          allOf:
+            - $ref: '#/components/schemas/StepCommonFields'
+            - type: object
+              required:
+                - from
+                - to
+                - transactionId
+                - request
+                - isSecured
+              properties:
+                from:
+                  description: The name of the system that send the transaction.
+                  type: string
+                to:
+                  description: The name of the system that receive the transaction.
+                  type: string
+                transactionId:
+                  description: The ID of the transaction to execute.
+                  type: string
+                operationId:
+                  description: The ID of the operation to execute.
+                  type: string
+                request:
+                  description: The request that is sent in the transaction.
+                  type: string
+                response:
+                  description: The response that is received in the transaction.
+                  type: string
+                transactionInputs:
+                  description: The inputs that are used in the transaction.
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/SupportedInput'
+                isSecured:
+                  description: Indicates if the transaction is secured.
+                  type: boolean
+    UserInteractionStep:
+      description: A User Interaction Step is a manual step used ask the user to do some external actions.
+      type: object
+      required:
+        - USER_INTERACTION
+      properties:
+        USER_INTERACTION:
+          allOf:
+            - $ref: '#/components/schemas/StepCommonFields'
+            - type: object
+              required:
+                - interactionTitle
+                - message
+              properties:
+                interactionTitle:
+                  description: The title of the user interaction.
+                  type: string
+                message:
+                  description: The description of the user interaction.
+                  type: string
+                interactionInputs:
+                  description: The list of supported inputs of the user interaction.
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/SupportedInput'
+    ValidationStep:
+      description: A Validation Step is an automated step used to validate some content with validation service.
+      type: object
+      required:
+        - VALIDATION
+      properties:
+        VALIDATION:
+          allOf:
+            - $ref: '#/components/schemas/StepCommonFields'
+            - type: object
+              required:
+                - validationService
+                - validationProfile
+              properties:
+                validationService:
+                  description: The name of the validation service that will be called to validate the content.
+                  type: string
+                validationProfile:
+                  description: The name of the validation profile that will be used to validate the content.
+                  type: string
+                contentToValidate:
+                  description: The content to validate.
+                  type: string
+    PropertyCommonFields:
+      description: Fields shared by concrete property DTOs.
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          description: The name of the property.
+          type: string
+        userId:
+          description: The id of the user who created the property.
+          type: string
+        dateTime:
+          description: The date time of the property creation.
+          type: string
+    StringProperty:
+      description: A property that supports string value.
+      allOf:
+        - $ref: '#/components/schemas/PropertyCommonFields'
+        - type: object
+          required:
+            - type
+          properties:
+            type:
+              type: string
+              const: STRING
+            value:
+              description: The string typed value of the property.
+              type: string
+    IntegerProperty:
+      description: A property that supports integer value.
+      allOf:
+        - $ref: '#/components/schemas/PropertyCommonFields'
+        - type: object
+          required:
+            - type
+          properties:
+            type:
+              type: string
+              const: INTEGER
+            value:
+              description: The integer typed value of the property.
+              type: integer
+    BooleanProperty:
+      description: A property that supports boolean value.
+      allOf:
+        - $ref: '#/components/schemas/PropertyCommonFields'
+        - type: object
+          required:
+            - type
+          properties:
+            type:
+              type: string
+              const: BOOLEAN
+            value:
+              description: The boolean typed value of the property.
+              type: boolean
+    FloatProperty:
+      description: A property that supports float value.
+      allOf:
+        - $ref: '#/components/schemas/PropertyCommonFields'
+        - type: object
+          required:
+            - type
+          properties:
+            type:
+              type: string
+              const: FLOAT
+            value:
+              description: The float typed value of the property.
+              type: number
+    DateProperty:
+      description: A property that supports date value.
+      allOf:
+        - $ref: '#/components/schemas/PropertyCommonFields'
+        - type: object
+          required:
+            - type
+          properties:
+            type:
+              type: string
+              const: DATE
+            value:
+              description: The date typed value of the property.
+              type: string
+    ByteArrayProperty:
+      description: A property containing a byte array value.
+      allOf:
+        - $ref: '#/components/schemas/PropertyCommonFields'
+        - type: object
+          required:
+            - type
+          properties:
+            type:
+              type: string
+              const: BYTE_ARRAY
+            value:
+              description: The byte array typed value of the property, or a reference expression like ${inputName}.
+              type: string
+              contentEncoding: base64
+            fileName:
+              description: The name of the file that is contained in the value.
+              type: string
+            mimeType:
+              description: The mimetype of the byte data in the value.
+              type: string
+    ByteArrayItemProperty:
+      description: A property containing a byte array value that references an item.
+      allOf:
+        - $ref: '#/components/schemas/PropertyCommonFields'
+        - type: object
+          required:
+            - type
+          properties:
+            type:
+              type: string
+              const: BYTE_ARRAY_ITEM
+            value:
+              description: The byte array typed value of the property.
+              type: string
+              contentEncoding: base64
+            fileName:
+              description: The name of the file of the referenced resource.
+              type: string
+            mimeType:
+              description: The mimetype of the referenced resource.
+              type: string
+            itemType:
+              description: The type of the referenced item.
+              type: string
+            reference:
+              description: A link referencing a remote binary resource.
+              type: string
+    LinkProperty:
+      description: A property that supports url value.
+      allOf:
+        - $ref: '#/components/schemas/PropertyCommonFields'
+        - type: object
+          required:
+            - type
+          properties:
+            type:
+              type: string
+              const: LINK
+            value:
+              description: The link typed value of the property.
+              type: string
+    StringListProperty:
+      description: A property that supports a list of string value.
+      allOf:
+        - $ref: '#/components/schemas/PropertyCommonFields'
+        - type: object
+          required:
+            - type
+          properties:
+            type:
+              type: string
+              const: STRING_LIST
+            value:
+              description: The Supported input list defined by the property.
+              type: array
+              items:
+                type: string
+    SupportedInputsProperty:
+      description: A property that supports Supported inputs value.
+      allOf:
+        - $ref: '#/components/schemas/PropertyCommonFields'
+        - type: object
+          required:
+            - type
+          properties:
+            type:
+              type: string
+              const: SUPPORTED_INPUTS
+            value:
+              description: The Supported input list defined by the property.
+              type: array
+              items:
+                $ref: '#/components/schemas/SupportedInput'
+    SupportedInputCommonFields:
+      description: Fields shared by concrete supported input DTOs.
+      type: object
+      required:
+        - id
+        - label
+      properties:
+        id:
+          description: The unique identifier of the input.
+          type: string
+        label:
+          description: A human readable text to label the input.
+          type: string
+        groupName:
+          description: A name to gather inputs of the same kind together.
+          type: string
+        description:
+          description: The description of what is supposed to be uploaded in the input.
+          type: string
+        required:
+          description: A boolean value to specify if the input in mandatory or optional.
+          type: boolean
+    SupportedTextInput:
+      description: A text input that can be used as a step or test input.
+      allOf:
+        - $ref: '#/components/schemas/SupportedInputCommonFields'
+        - type: object
+          required:
+            - type
+          properties:
+            type:
+              type: string
+              const: TEXT
+            possibleValues:
+              description: A predefined list of possible values for this input.
+              type: array
+              items:
+                type: string
+            defaultValue:
+              description: A default value provided by the step definition.
+              type: string
+    SupportedFileInput:
+      description: A File input that can be used as a step or test input.
+      allOf:
+        - $ref: '#/components/schemas/SupportedInputCommonFields'
+        - type: object
+          required:
+            - type
+          properties:
+            type:
+              type: string
+              const: FILE
+    SupportedBooleanInput:
+      description: A boolean input that can be used as a step or test input.
+      allOf:
+        - $ref: '#/components/schemas/SupportedInputCommonFields'
+        - type: object
+          required:
+            - type
+          properties:
+            type:
+              type: string
+              const: BOOLEAN
+            defaultValue:
+              description: A default value provided by the step definition.
+              type: boolean
+    SupportedValueSetInput:
+      description: A value set input that can be used as a step or test input.
+      allOf:
+        - $ref: '#/components/schemas/SupportedInputCommonFields'
+        - type: object
+          required:
+            - type
+          properties:
+            type:
+              type: string
+              const: VALUE_SET
+            defaultValue:
+              description: A default value provided by the step definition.
+              type: string
+            valueSetId:
+              description: The unique identifier of the value set from which to retrieve the possible values for the input.
+              type: string
+    SupportedLinkInput:
+      description: A link input that can be used as a step or test input.
+      allOf:
+        - $ref: '#/components/schemas/SupportedInputCommonFields'
+        - type: object
+          required:
+            - type
+          properties:
+            type:
+              type: string
+              const: LINK

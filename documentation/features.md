@@ -114,7 +114,7 @@ The root contains :
 - A report version
 - A unique identifier UUID
 - The date when it was generated
-- The overall result of the execution (PASSED, FAILED, UNDEFINED)
+- The overall result of the execution (PASSED, FAILED, INCONCLUSIVE)
 - The list of unexpected errors if any
 - Test counters containing the number of total test runs, passed test runs, 
 failed test runs, undefined test runs, and number of unexpected errors.
@@ -124,48 +124,48 @@ failed test runs, undefined test runs, and number of unexpected errors.
 - Each test run report contains :
   - A unique id
   - The date when is was run
-  - The overall result of the test run (PASSED, FAILED, UNDEFINED)
+  - The overall result of the test run (PASSED, FAILED, INCONCLUSIVE)
   - The list of unexpected errors if any
   - The list of step run reports
     - Each step run reports contains :
       - A unique identifier
       - The step type (ex : VALIDATION)
-      - The step result (PASSED, FAILED, DONE, UNDEFINED)
+      - The step result (PASSED, FAILED, DONE, INCONCLUSIVE)
       - The list if outputs returned by the step execution (validation report from validation report API)
       - The list of unexpected errors if any
 
 ### Report Result computation
 
 #### Step run result
-- If there is if at least one unexpected error, the result is UNDEFINED
+- If there is if at least one unexpected error, the result is INCONCLUSIVE
 - If no unexpected error, the step run result is computed from the result of the validation report inside the list of outputs
 
 #### WARNING
-There is a slight difference between Step possible Result (PASSED, FAILED, UNDEFINED, DONE) and Test possible Result (PASSED, FAILED, UNDEFINED).
+There is a slight difference between Step possible Result (PASSED, FAILED, INCONCLUSIVE, DONE) and Test possible Result (PASSED, FAILED, INCONCLUSIVE).
 This is because a Step in the Maestro context can end with an output report that does not contain any PASSED or FAILED global result.
 For example a step that does not trigger validation service but only some task that doesn't return any report. 
 These steps, when finished, will have a DONE status to tell that it has been done without any problem.
 The Step Result DONE status is not taken in account in the Test Result computation except all Steps in Test are with DONE status.
-In that case, as described below, the Test Result will be set to UNDEFINED as we cannot conclude to a PASSED or FAILED Result.
+In that case, as described below, the Test Result will be set to INCONCLUSIVE as we cannot conclude to a PASSED or FAILED Result.
 
 #### Test run result
-- If there are no step is the Test run, the test run Result is UNDEFINED
-- If there is if at least one unexpected error, the test run Result is UNDEFINED
-- If there is at least one step run with Result UNDEFINED, the test run Result is UNDEFINED
-- If all step run Result are DONE, the test run Result is UNDEFINED
-- If no unexpected error, and 0 step run Result to DONE/UNDEFINED
+- If there are no step is the Test run, the test run Result is INCONCLUSIVE
+- If there is if at least one unexpected error, the test run Result is INCONCLUSIVE
+- If there is at least one step run with Result INCONCLUSIVE, the test run Result is INCONCLUSIVE
+- If all step run Result are DONE, the test run Result is INCONCLUSIVE
+- If no unexpected error, and 0 step run Result to DONE/INCONCLUSIVE
   - If at least one step run Result is FAILED, the test run Result is FAILED
-  - If no error, 0 UNDEFINED, 0 FAILED, and at least 1 PASSED, the test run Result is PASSED
+  - If no error, 0 INCONCLUSIVE, 0 FAILED, and at least 1 PASSED, the test run Result is PASSED
 
 #### Test report result
-- If there are no test run is the Test report, the test report Result is UNDEFINED
-- If there is if at least one unexpected error, the test report Result is UNDEFINED
-- If there is at least one test run with Result UNDEFINED, the test report Result is UNDEFINED
-- If there is at least one sub report with Result UNDEFINED, the test report Result is UNDEFINED
-- If no unexpected error, and 0 test run Result to UNDEFINED
+- If there are no test run is the Test report, the test report Result is INCONCLUSIVE
+- If there is if at least one unexpected error, the test report Result is INCONCLUSIVE
+- If there is at least one test run with Result INCONCLUSIVE, the test report Result is INCONCLUSIVE
+- If there is at least one sub report with Result INCONCLUSIVE, the test report Result is INCONCLUSIVE
+- If no unexpected error, and 0 test run Result to INCONCLUSIVE
   - If at least one test run Result is FAILED, the test report Result is FAILED
   - If at least one sub report Result is FAILED, the test report Result is FAILED
-  - If no error, 0 UNDEFINED, 0 FAILED, and at least 1 PASSED, the test report Result is PASSED
+  - If no error, 0 INCONCLUSIVE, 0 FAILED, and at least 1 PASSED, the test report Result is PASSED
 
 #### Sub report
 The result of each sub report is computed following the Test report result rules.

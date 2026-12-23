@@ -31,7 +31,7 @@ import java.util.Map;
 
 @Schema(
         name = "Step",
-        description = "A test step to execute."
+        description = "An abstract test step to execute."
 )
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonPropertyOrder({
@@ -86,7 +86,7 @@ public abstract class StepDTO implements SubTypingDTO<Step> {
 
     @Schema(
             name = "properties",
-            description = "A list of properties used by the step during execution."
+            description = "A list of additional properties used by the step during execution."
     )
     @JsonProperty("properties")
     @SuppressWarnings({"java:S3740", "rawtypes"})

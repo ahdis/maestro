@@ -27,9 +27,14 @@ import net.ihe.gazelle.maestro.api.business.test.Step;
 import net.ihe.gazelle.maestro.api.business.test.SupportedInput;
 import net.ihe.gazelle.maestro.api.technical.dto.test.SupportedInputDTO;
 import net.ihe.gazelle.modelmarshaller.technical.dto.SubTypingDTO;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 import java.util.List;
 
+@Schema(
+        name = "UserInteractionStep",
+        description = "A User Interaction Step is a manual step used ask the user to do some external actions."
+)
 @JsonTypeName(UserInteractionStepDTO.TYPE)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 public class UserInteractionStepDTO extends StepDTO {
@@ -70,6 +75,10 @@ public class UserInteractionStepDTO extends StepDTO {
         return List.of(INTERACTION_TITLE, MESSAGE, INTERACTION_INPUTS);
     }
 
+    @Schema(
+            name = INTERACTION_TITLE,
+            description = "The title of the user interaction."
+    )
     @JsonProperty(INTERACTION_TITLE)
     public String getInteractionTitle() {
         return step.getPropertyValue(INTERACTION_TITLE);
@@ -81,6 +90,10 @@ public class UserInteractionStepDTO extends StepDTO {
         );
     }
 
+    @Schema(
+            name = MESSAGE,
+            description = "The description of the user interaction."
+    )
     @JsonProperty(MESSAGE)
     public String getMessage() {
         return step.getPropertyValue(MESSAGE);
@@ -93,6 +106,10 @@ public class UserInteractionStepDTO extends StepDTO {
     }
 
     @SuppressWarnings("rawtypes")
+    @Schema(
+            name = INTERACTION_INPUTS,
+            description = "The list of supported inputs of the user interaction."
+    )
     @JsonProperty(INTERACTION_INPUTS)
     public List<SupportedInputDTO> getInteractionInputs() {
         List<SupportedInput> inputs = step.getOptionalPropertyValue(INTERACTION_INPUTS);

@@ -268,7 +268,7 @@ public class ItbStepExecutor implements StepExecutor {
       return switch (itbResult) {
          case ItbResult.SUCCESS -> StepResult.PASSED;
          case ItbResult.FAILURE -> StepResult.FAILED;
-         default -> StepResult.UNDEFINED;
+         default -> StepResult.INCONCLUSIVE;
       };
    }
 
