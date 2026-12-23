@@ -117,7 +117,7 @@ The root contains :
 - The overall result of the execution (PASSED, FAILED, INCONCLUSIVE)
 - The list of unexpected errors if any
 - Test counters containing the number of total test runs, passed test runs, 
-failed test runs, undefined test runs, and number of unexpected errors.
+failed test runs, inconclusive test runs, and number of unexpected errors.
 - The report can either contain a list of sub reports or a list of test run reports
   - Sub reports are used for multiple execution aggregation
   - Test run reports are mainly used for describing the result of the test run list received as input
