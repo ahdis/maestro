@@ -49,8 +49,8 @@ public interface StepDefinition extends Serializable {
     */
    Map<String, Class<? extends Property>> getOutputsDefinition();
 
-   /** Case-insensitive enum inputs. */
-   default Map<String, Class<? extends Enum<?>>> inputEnums() { return Map.of(); }
+   /** Allowed enum names for each case-insensitive input, in declaration order. */
+   default Map<String, List<String>> inputChoices() { return Map.of(); }
 
    default Map<String, String> inputDefaults() { return Map.of(); }
 

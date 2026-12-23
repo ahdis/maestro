@@ -16,14 +16,15 @@
 
 package net.ihe.gazelle.maestro.itb.step.business;
 
+import net.ihe.gazelle.itb.gateway.business.ItbExecutionMode;
 import net.ihe.gazelle.maestro.api.business.property.ByteArrayProperty;
 import net.ihe.gazelle.maestro.api.business.property.Property;
 import net.ihe.gazelle.maestro.api.business.test.SupportedInput;
 import net.ihe.gazelle.maestro.api.business.test.SupportedTextInput;
 import net.ihe.gazelle.maestro.spi.business.StepDefinition;
 
-import net.ihe.gazelle.itb.gateway.business.ItbExecutionMode;
 import java.io.Serial;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -61,8 +62,10 @@ public class ItbStepDefinition implements StepDefinition {
    static final ItbPayloadMode DEFAULT_PAYLOAD = ItbPayloadMode.FLAT;
 
    @Override
-   public Map<String, Class<? extends Enum<?>>> inputEnums() {
-      return Map.of(EXECUTION_MODE, ItbExecutionMode.class, ITB_PAYLOAD_MODE, ItbPayloadMode.class);
+   public Map<String, List<String>> inputChoices() {
+      return Map.of(
+            EXECUTION_MODE, Arrays.stream(ItbExecutionMode.values()).map(Enum::name).toList(),
+            ITB_PAYLOAD_MODE, Arrays.stream(ItbPayloadMode.values()).map(Enum::name).toList());
    }
 
    @Override

@@ -18,6 +18,8 @@ package net.ihe.gazelle.maestro.itb.step.business;
 import net.ihe.gazelle.maestro.api.business.property.ByteArrayProperty;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ItbStepDefinitionTest {
@@ -26,6 +28,8 @@ class ItbStepDefinitionTest {
     void itb_step_definition_test() {
         ItbStepDefinition definition = new ItbStepDefinition();
         assertEquals(ItbStepDefinition.TYPE, definition.getType());
+        assertEquals(List.of("ASYNC", "SYNC"), definition.inputChoices().get(ItbStepDefinition.EXECUTION_MODE));
+        assertEquals(List.of("FLAT", "USER_INPUT_MAP"), definition.inputChoices().get(ItbStepDefinition.ITB_PAYLOAD_MODE));
         assertEquals("ASYNC", definition.inputDefaults().get("executionMode"));
         assertEquals("FLAT", definition.inputDefaults().get("itbPayloadMode"));
         assertEquals("systemID", definition.getSupportedInputs().get(4).getId());

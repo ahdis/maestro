@@ -46,15 +46,14 @@ public class StepDefinitionResource {
     }
 
     private static Descriptor describe(StepDefinition step) {
+        var inputChoices = step.inputChoices();
         List<Field> inputs = step.getSupportedInputs().stream().map(input -> {
             String type = switch (input) {
                 case SupportedFileInput file -> "BYTE_ARRAY";
                 case SupportedTextInput text -> "STRING";
                 default -> throw new IllegalArgumentException("Unsupported input " + input.getId());
             };
-            var options = step.inputEnums().get(input.getId());
-            List<String> choices = options == null ? List.of()
-                    : java.util.Arrays.stream(options.getEnumConstants()).map(Enum::name).toList();
+            List<String> choices = inputChoices.getOrDefault(input.getId(), List.of());
             return new Field(input.getId(), input.getLabel(), type, input.isRequired(), choices,
                     step.inputDefaults().get(input.getId()));
         }).toList();
