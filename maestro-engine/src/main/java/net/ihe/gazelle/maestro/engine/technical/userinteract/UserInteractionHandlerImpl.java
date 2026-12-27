@@ -48,6 +48,15 @@ public class UserInteractionHandlerImpl implements UserInteractionHandler {
       this.observer = observer;
    }
 
+   /**
+    * Shows a message without inputs, as a simulation step does with a service's additional instructions. Without
+    * this override the interface's default answers {@code null} and the message never reaches the user.
+    */
+   @Override
+   public UserInteractionCompleted displayMessage(String interactionTitle, String message, long timeout) {
+      return displayMessage(interactionTitle, message, timeout, List.of());
+   }
+
    @Override
    public UserInteractionCompleted displayMessage(String interactionTitle, String message, long timeout, List<SupportedInput> supportedInputs) {
       CompletableFuture<UserInteractionCompleted> future = observer.interactWithUser(
