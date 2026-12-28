@@ -170,6 +170,7 @@ public class TestReport implements ProtectedResource, Serializable {
         setUuid(copy.getUuid());
         setDateTime(copy.getDateTime());
         setTestService(copy.getTestService());
+        setTestSessionId(copy.getTestSessionId());
         setSystemsUnderTest(copy.getSystemsUnderTest());
         setCriteriaReport(copy.getCriteriaReport());
         setResult(copy.getResult());
@@ -668,6 +669,9 @@ public class TestReport implements ProtectedResource, Serializable {
 
     private void incrementCounterForATestRun(TestRunReport testRunReport) {
         switch (testRunReport.getResult()) {
+            case PASSED_WITH_WARNINGS -> {
+                // Do nothing
+            }
             case FAILED -> testCounters.incrementFailed();
             case PASSED -> testCounters.incrementPassed();
             case UNDEFINED -> {
