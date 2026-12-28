@@ -38,6 +38,12 @@ public enum StepResult {
     SKIPPED,
 
     /**
+     * Indicates that the grading process has passed validation
+     * or met the required criteria, but with warnings.
+     */
+    PASSED_WITH_WARNINGS,
+
+    /**
      * Indicates that the process or operation has passed validation
      * or met the required criteria.
      */
@@ -66,6 +72,11 @@ public enum StepResult {
     public static final String RESULT_SKIPPED = "SKIPPED";
 
     /**
+     * String constant for {@link #PASSED_WITH_WARNINGS}.
+     */
+    public static final String RESULT_PASSED_WITH_WARNINGS = "PASSED_WITH_WARNINGS";
+
+    /**
      * String constant for {@link #PASSED}.
      */
     public static final String RESULT_PASSED = "PASSED";
@@ -89,6 +100,7 @@ public enum StepResult {
     public static Result toResult(StepResult stepResult) {
         Result result = Result.INCONCLUSIVE;
         switch (stepResult) {
+            case PASSED_WITH_WARNINGS -> result = Result.PASSED_WITH_WARNINGS;
             case PASSED -> result = Result.PASSED;
             case FAILED -> result = Result.FAILED;
             case DONE, SKIPPED, INCONCLUSIVE -> {

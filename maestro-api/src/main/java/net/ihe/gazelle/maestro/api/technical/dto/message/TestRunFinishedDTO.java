@@ -79,7 +79,12 @@ public class TestRunFinishedDTO extends MessageDTO<TestRunReport> {
    @Schema(
          name = "result",
          description = "The result of the test execution.",
-         enumeration = {Result.RESULT_PASSED, Result.RESULT_FAILED, Result.RESULT_INCONCLUSIVE}
+         enumeration = {
+                 Result.RESULT_PASSED_WITH_WARNINGS,
+                 Result.RESULT_PASSED,
+                 Result.RESULT_FAILED,
+                 Result.RESULT_INCONCLUSIVE
+         }
    )
    @JsonProperty("result")
    public String getResult() {

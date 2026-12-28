@@ -37,6 +37,12 @@ public enum GradingResult {
 
     /**
      * Indicates that the grading process has passed validation
+     * or met the required criteria, but with warnings.
+     */
+    PASSED_WITH_WARNINGS,
+
+    /**
+     * Indicates that the grading process has passed validation
      * or met the required criteria.
      */
     PASSED,
@@ -49,6 +55,9 @@ public enum GradingResult {
 
     /** String constant for {@link #REQUEST_EVIDENCE}. */
     public static final String RESULT_REQUEST_EVIDENCE = "REQUEST_EVIDENCE";
+
+    /** String constant for {@link #PASSED_WITH_WARNINGS}. */
+    public static final String RESULT_PASSED_WITH_WARNINGS = "PASSED_WITH_WARNINGS";
 
     /** String constant for {@link #PASSED}. */
     public static final String RESULT_PASSED = "PASSED";

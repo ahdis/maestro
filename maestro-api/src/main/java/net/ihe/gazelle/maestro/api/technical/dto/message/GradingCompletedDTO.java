@@ -74,7 +74,12 @@ public class GradingCompletedDTO extends MessageDTO<GradingCompleted> implements
     @Schema(
             name = "result",
             description = "The result of the grading.",
-            enumeration = {GradingResult.RESULT_REQUEST_EVIDENCE, GradingResult.RESULT_PASSED, GradingResult.RESULT_FAILED}
+            enumeration = {
+                    GradingResult.RESULT_REQUEST_EVIDENCE,
+                    GradingResult.RESULT_PASSED_WITH_WARNINGS,
+                    GradingResult.RESULT_PASSED,
+                    GradingResult.RESULT_FAILED
+            }
     )
     @JsonProperty("result")
     public String getResult() {

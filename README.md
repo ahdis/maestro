@@ -22,6 +22,25 @@ Default local URL:
 - Swagger UI: `http://localhost:8150/maestro/swagger-ui`
 - OpenAPI: `http://localhost:8150/maestro/openapi`
 
+## Update AsyncAPI documentation
+
+First, update the content of the file
+`maestro/maestro-quarkus/src/main/resources/META-INF/resources/test-run-stream-api/asyncapi.yaml` according to
+the modifications of the API.
+
+Then, run the following command:
+
+```shell
+sudo asyncapi generate fromTemplate\
+ maestro-quarkus/src/main/resources/META-INF/resources/test-run-stream-api/asyncapi.yaml\
+ -o maestro-quarkus/src/main/resources/META-INF/resources/test-run-stream-api/\
+ @asyncapi/html-template@3.5.4 -p singleFile=true --force-write
+```
+
+It requires the `asyncapi` CLI to be installed.
+See [https://www.asyncapi.com/docs/tools/cli/installation](https://www.asyncapi.com/docs/tools/cli/installation).
+
+
 ## REST TestRun Examples by Step
 
 All examples below use:
