@@ -102,7 +102,12 @@ public class TestReportDTO implements DTO<TestReport> {
     @Schema(
             name = "result",
             description = "The global result of the test suite.",
-            enumeration = {Result.RESULT_PASSED, Result.RESULT_FAILED, Result.RESULT_UNDEFINED},
+            enumeration = {
+                    Result.RESULT_PASSED_WITH_WARNINGS,
+                    Result.RESULT_PASSED,
+                    Result.RESULT_FAILED,
+                    Result.RESULT_UNDEFINED
+            },
             required = true
     )
     @JsonProperty(value = "result")

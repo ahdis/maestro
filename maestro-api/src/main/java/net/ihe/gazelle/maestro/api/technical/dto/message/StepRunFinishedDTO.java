@@ -91,6 +91,7 @@ public class StepRunFinishedDTO extends MessageDTO<StepRunFinished> {
             enumeration = {
                     StepResult.RESULT_DONE,
                     StepResult.RESULT_SKIPPED,
+                    StepResult.RESULT_PASSED_WITH_WARNINGS,
                     StepResult.RESULT_PASSED,
                     StepResult.RESULT_FAILED,
                     StepResult.RESULT_UNDEFINED
