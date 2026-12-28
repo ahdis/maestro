@@ -11,55 +11,35 @@ At the end of execution, Maestro return a TestReport containing sub report.
 
 ## Input data
 
-The Maestro rest API endpoint is at https://FQDN/maestro/testRun/run?callback=callbackUri
-This endpoint can run Synchronously or Asynchronously depending on the presence of a callback URI as a query parameter :
-* If the callback query parameter is not set, this will run synchronously and directly send the Test report as a response.
-* If the callback query parameter is set, this will run asynchronously and will send the Test report to the specified callback URI later on.
+The current REST API exposes `POST /v1/test/run` to run a test and `POST /v1/test-suite/run` to run a test suite.
+See [Interfaces](interface.md) for the API base path and the ITB callback endpoint.
 
-It consumes a JsonArray for inputs following this syntax :
+The test run endpoint consumes a JSON object following this syntax:
 
 ```json
-[
-  {
-    "testSetId": "",
-    "test": {
-      "id": "1",
-      "name": "name1",
-      "steps": [
-        {
-          "type": "VALIDATION",
-          "name": "step1",
-          "properties": [
-            {
-              "name": "validationService",
-              "value": "matchbox",
-              "type": "string"
-            },
-            {
-              "name": "validationProfile",
-              "value": "parameters",
-              "type": "string"
-            },
-            {
-              "name": "contentToValidate",
-              "value": "${inputFile1}",
-              "type": "string"
-            }
-          ]
-        }
-      ]
-    },
-    "inputs": [
+{
+  "testRunId": "validation-run",
+  "test": {
+    "id": "validation-test",
+    "name": "Validation example",
+    "steps": [
       {
-        "name": "inputFile1",
-        "value": "ihfeorhqifrghqpervgh",
-        "type": "byteArray"
+        "id": "validation-step",
+        "name": "Validate input",
+        "type": "VALIDATION",
+        "properties": [
+          { "name": "validationService", "type": "STRING", "value": "Matchbox" },
+          { "name": "validationProfile", "type": "STRING", "value": "sample-profile" },
+          { "name": "contentToValidate", "type": "BYTE_ARRAY", "value": "${inputFile1}" }
+        ]
       }
     ]
-  }
-]
+  },
+  "inputs": [
+    { "name": "inputFile1", "type": "BYTE_ARRAY", "value": "PHJvb3Q+T0s8L3Jvb3Q+" }
+  ]
+}
 ```
-There should be at least one TestRun in the Array. 
 Each TestRun contains at least one step.
 Each step has a unique name, a step type and a property list (empty or not) depending on step definition.
 Each TestRun contains a list (empty or not) of input
@@ -68,37 +48,31 @@ Entries from properties list and input list contains 3 field :
 - name : name of the property/input
 - value : the value of the property or a reference to an entry of inputs
 - type : type of the property (string when it's a reference)
-- Type can be :
-- string
-- integer
-- boolean
-- double
-- byteArray
-- date
+- Property types supported by the current API include `STRING`, `INTEGER`, `BOOLEAN`, `FLOAT`, `DATE`, `BYTE_ARRAY`,
+  `BYTE_ARRAY_ITEM`, `LINK`, `STRING_LIST`, and `SUPPORTED_INPUTS`.
 
 A reference is a string field following this syntax : ${INPUT_NAME}. An entry from inputs list will contains INPUT_NAME as name.
 
 ### Implemented step types
-**ValidationStep**
 
-A validation step will send inputs to validate to a validation service which return a validation report.
+Step types are identifiers in the `type` field of each test step. Inputs listed below are property names; their
+types and any service-specific requirements are described by each step definition and deployment configuration.
 
-A validation step contains :
-- A unique id
-- A unique name
-- A list of 3 properties
-- validationService : name of the validation service (String property)
-- validationProfile : Validation Profile tu use io*n the validation service (String property)
-- contentToValidate : The content maestro will send to validationService (ByteArray property)
+| Type | Purpose | Inputs |
+| --- | --- | --- |
+| `VALIDATION` | Sends content to a configured validation service and returns its report. | `validationService`, `validationProfile`, optional `contentToValidate` (file content; profiles can define their own inputs). |
+| `ITB` | Starts a test case on an external ITB platform. | `testCase`, `actorID`, `systemID`; optional `executionMode` (`ASYNC` or `SYNC`) and `itbPayloadMode` (`FLAT` or `USER_INPUT_MAP`); other properties are passed as business inputs. |
+| `SIMULATION` | Executes a sequence on a simulation service. | `simulationService`, `sequenceId`; sequence parameters may be additional properties. |
+| `ASSERT_EQUALS` | Checks that two string values are equal. | `expected`, `actual`. |
+| `ASSERT_CONTAINS` | Checks that `actual` contains `expected` as a substring. | `expected`, `actual`. |
+| `USER_INTERACTION` | Displays a message and waits for user acknowledgment. | `interactionTitle`, `message`; optional `interactionInputs` can define values collected from the user. |
+| `GRADING` | Collects a user's grading decisions against criteria. | Optional `criteria`; grading results are returned as outputs, with an optional `note`. |
+| `TRANSACTION` | Presents transaction details and collects the configured transaction inputs from a user. | `from`, `to`, `transactionId`, `request`, `isSecured`; optional `operationId`, `response`, `transactionInputs`. |
 
-**ITBStep**
+The `USER_INTERACTION`, `GRADING`, and `TRANSACTION` steps are manual and may wait up to the step's `timeout`.
+Their result depends on the user's completion. `ASSERT_EQUALS` and `ASSERT_CONTAINS` compare string properties;
+they do not call an external service.
 
-An ITB step will send inputs to an external ITB service which return a validation report.
-
-An ITB step contains :
-- A unique id
-- A unique name
-- A list of 6 properties
 ### Inputs
 
 When we send data to Maestro, we can store it in TestRun inputs instead of step's properties. 
