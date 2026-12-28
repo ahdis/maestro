@@ -26,6 +26,12 @@ package net.ihe.gazelle.maestro.api.business.testreport;
 public enum Result {
 
     /**
+     * Indicates that the grading process has passed validation
+     * or met the required criteria, but with warnings.
+     */
+    PASSED_WITH_WARNINGS,
+
+    /**
      * Indicates that the process or operation has passed validation
      * or met the required criteria.
      */
@@ -42,6 +48,11 @@ public enum Result {
      * could not be determined.
      */
     UNDEFINED;
+
+    /**
+     * String constant for {@link #PASSED_WITH_WARNINGS}.
+     */
+    public static final String RESULT_PASSED_WITH_WARNINGS = "PASSED_WITH_WARNINGS";
 
     /**
      * String constant for {@link #PASSED}.
