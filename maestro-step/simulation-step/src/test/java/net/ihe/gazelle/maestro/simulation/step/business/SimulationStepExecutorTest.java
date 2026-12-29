@@ -105,7 +105,7 @@ class SimulationStepExecutorTest {
 
       SimulationStepExecutor runner = new SimulationStepExecutor(simHandler, ui, serializer);
       StepRunReport report = runner.execute(stepRun());
-      assertEquals(StepResult.UNDEFINED, report.getResult());
+      assertEquals(StepResult.INCONCLUSIVE, report.getResult());
       assertFalse(report.getUnexpectedErrors().isEmpty());
       assertEquals("ServiceUnavailableException", report.getUnexpectedErrors().getFirst().getName());
    }
@@ -119,7 +119,7 @@ class SimulationStepExecutorTest {
       SimulationStepExecutor runner = new SimulationStepExecutor(simHandler, mock(UserInteractionHandler.class),
             mock(ReportSerializer.class));
       StepRunReport report = runner.execute(stepRun());
-      assertEquals(StepResult.UNDEFINED, report.getResult());
+      assertEquals(StepResult.INCONCLUSIVE, report.getResult());
       assertEquals("MissingRequiredParameterException", report.getUnexpectedErrors().getFirst().getName());
    }
 

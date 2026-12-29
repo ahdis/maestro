@@ -94,7 +94,7 @@ public class StepRunFinishedDTO extends MessageDTO<StepRunFinished> {
                     StepResult.RESULT_PASSED_WITH_WARNINGS,
                     StepResult.RESULT_PASSED,
                     StepResult.RESULT_FAILED,
-                    StepResult.RESULT_UNDEFINED
+                    StepResult.RESULT_INCONCLUSIVE
             }
     )
     @JsonProperty("result")

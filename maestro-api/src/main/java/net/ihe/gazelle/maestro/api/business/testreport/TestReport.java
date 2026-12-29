@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-import static net.ihe.gazelle.maestro.api.business.testreport.Result.UNDEFINED;
+import static net.ihe.gazelle.maestro.api.business.testreport.Result.INCONCLUSIVE;
 
 
 /**
@@ -42,11 +42,11 @@ import static net.ihe.gazelle.maestro.api.business.testreport.Result.UNDEFINED;
  * at least 1 subReport or 1 testRunReport or 1 unexpectedError <br>
  * <p>
  * Result computation to be done here: <br>
- * if 0 unexpectedError and 0 FAILED and 0 PASSED and 0 UNDEFINED -> UNDEFINED <br>
- * if 1 unexpectedError -> UNDEFINED <br>
- * if 1 UNDEFINED -> UNDEFINED <br>
- * if 0 unexpectedError and 0 UNDEFINED and at least 1 FAILED -> FAILED <br>
- * if 0 unexpectedError and 0 UNDEFINED and 0 FAILED and at least 1 PASSED -> PASSED <br>
+ * if 0 unexpectedError and 0 FAILED and 0 PASSED and 0 INCONCLUSIVE -> INCONCLUSIVE <br>
+ * if 1 unexpectedError -> INCONCLUSIVE <br>
+ * if 1 INCONCLUSIVE -> INCONCLUSIVE <br>
+ * if 0 unexpectedError and 0 INCONCLUSIVE and at least 1 FAILED -> FAILED <br>
+ * if 0 unexpectedError and 0 INCONCLUSIVE and 0 FAILED and at least 1 PASSED -> PASSED <br>
  * <p>
  * Counters computation: <br>
  * count all testRunReport result + all sub testreport counters <br>
@@ -150,7 +150,7 @@ public class TestReport implements ProtectedResource, Serializable {
     public TestReport() {
         reportVersion = REPORT_VERSION;
         dateTime = Instant.now();
-        result = Result.UNDEFINED;
+        result = Result.INCONCLUSIVE;
         systemsUnderTest = new ArrayList<>();
         criteriaReport = new ArrayList<>();
         subReports = new ArrayList<>();
@@ -628,7 +628,7 @@ public class TestReport implements ProtectedResource, Serializable {
      * Computes and returns the resulting value by aggregating multiple possible results.
      *
      * @return the computed {@code Result}, which is the maximum value among valid results,
-     * or {@code UNDEFINED} if no valid results are found.
+     * or {@code INCONCLUSIVE} if no valid results are found.
      */
     public Result computeResult() {
         List<Optional<Result>> results = new ArrayList<>();
@@ -639,14 +639,14 @@ public class TestReport implements ProtectedResource, Serializable {
                 .filter(Optional::isPresent)
                 .map(Optional::get)
                 .max(Result::compareTo)
-                .orElse(UNDEFINED);
+                .orElse(INCONCLUSIVE);
         return result;
     }
 
     private Optional<Result> getErrorsResult() {
         return unexpectedErrors.isEmpty()
                 ? Optional.empty()
-                : Optional.of(UNDEFINED);
+                : Optional.of(INCONCLUSIVE);
     }
 
     private Optional<Result> getTestRunsResult() {
@@ -674,8 +674,8 @@ public class TestReport implements ProtectedResource, Serializable {
             }
             case FAILED -> testCounters.incrementFailed();
             case PASSED -> testCounters.incrementPassed();
-            case UNDEFINED -> {
-                testCounters.incrementUndefined();
+            case INCONCLUSIVE -> {
+                testCounters.incrementInconclusive();
                 if (!testRunReport.getUnexpectedErrors().isEmpty()) {
                     testCounters.incrementUnexpectedErrors(testRunReport.getUnexpectedErrors().size());
                 }

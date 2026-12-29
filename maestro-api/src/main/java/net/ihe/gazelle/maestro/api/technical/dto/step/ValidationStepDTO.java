@@ -22,9 +22,14 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import net.ihe.gazelle.maestro.api.business.property.StringProperty;
 import net.ihe.gazelle.maestro.api.business.test.Step;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 import java.util.List;
 
+@Schema(
+        name = "ValidationStep",
+        description = "A Validation Step is an automated step used to validate some content with validation service."
+)
 @JsonTypeName(ValidationStepDTO.TYPE)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 public class ValidationStepDTO extends StepDTO {
@@ -68,6 +73,10 @@ public class ValidationStepDTO extends StepDTO {
         );
     }
 
+    @Schema(
+            name = VALIDATION_SERVICE,
+            description = "The name of the validation service that will be called to validate the content."
+    )
     @JsonProperty(VALIDATION_SERVICE)
     public String getValidationService() {
         return step.getPropertyValue(VALIDATION_SERVICE);
@@ -77,6 +86,10 @@ public class ValidationStepDTO extends StepDTO {
         step.addProperty(new StringProperty(VALIDATION_SERVICE, validationService));
     }
 
+    @Schema(
+            name = VALIDATION_PROFILE,
+            description = "The name of the validation profile that will be used to validate the content."
+    )
     @JsonProperty(VALIDATION_PROFILE)
     public String getValidationProfile() {
         return step.getPropertyValue(VALIDATION_PROFILE);
@@ -86,6 +99,10 @@ public class ValidationStepDTO extends StepDTO {
         step.addProperty(new StringProperty(VALIDATION_PROFILE, validationProfile));
     }
 
+    @Schema(
+            name = CONTENT_TO_VALIDATE,
+            description = "The content to validate."
+    )
     @JsonProperty(CONTENT_TO_VALIDATE)
     public String getContentToValidate() {
         return step.getOptionalPropertyValue(CONTENT_TO_VALIDATE);

@@ -47,7 +47,7 @@ public enum Result {
      * Indicates that the outcome of the process or operation
      * could not be determined.
      */
-    UNDEFINED;
+    INCONCLUSIVE;
 
     /**
      * String constant for {@link #PASSED_WITH_WARNINGS}.
@@ -65,7 +65,7 @@ public enum Result {
     public static final String RESULT_FAILED = "FAILED";
 
     /**
-     * String constant for {@link #UNDEFINED}.
+     * String constant for {@link #INCONCLUSIVE}.
      */
-    public static final String RESULT_UNDEFINED = "UNDEFINED";
+    public static final String RESULT_INCONCLUSIVE = "INCONCLUSIVE";
 }

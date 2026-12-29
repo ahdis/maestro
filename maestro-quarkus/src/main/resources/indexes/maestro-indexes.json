@@ -164,12 +164,12 @@
     }
   },
   {
-    "logicalName": "validation_undefined_assertions",
+    "logicalName": "validation_inconclusive_assertions",
     "itemType": "VALIDATION_REPORT",
     "fieldType": "INTEGER",
-    "fullName": "content.counters.numberOfUndefined",
+    "fullName": "content.counters.numberOfInconclusive",
     "keys": {
-      "content.counters.numberOfUndefined": 1,
+      "content.counters.numberOfInconclusive": 1,
       "type": 1,
       "content.dateTime": -1,
       "accessControlListMongo.public": 1,
@@ -373,12 +373,12 @@
     }
   },
   {
-    "logicalName": "test_report_undefined_tests",
+    "logicalName": "test_report_inconclusive_tests",
     "itemType": "TEST_REPORT",
     "fieldType": "INTEGER",
-    "fullName": "content.testCounters.undefined",
+    "fullName": "content.testCounters.inconclusive",
     "keys": {
-      "content.testCounters.undefined": 1,
+      "content.testCounters.inconclusive": 1,
       "type": 1,
       "content.dateTime": -1,
       "accessControlListMongo.public": 1,

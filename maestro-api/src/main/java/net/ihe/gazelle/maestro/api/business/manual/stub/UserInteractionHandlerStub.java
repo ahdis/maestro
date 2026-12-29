@@ -18,26 +18,29 @@ package net.ihe.gazelle.maestro.api.business.manual.stub;
 
 import net.ihe.gazelle.maestro.api.business.manual.UserInteractionHandler;
 import net.ihe.gazelle.maestro.api.business.message.UserInteractionCompleted;
+import net.ihe.gazelle.maestro.api.business.test.SupportedInput;
+
+import java.util.List;
 
 /**
  * Stub used for tests
  */
 public class UserInteractionHandlerStub implements UserInteractionHandler {
 
-   /**
-    * Default constructor
-    */
-   public UserInteractionHandlerStub() {
-      // Empty
-   }
+    /**
+     * Default constructor
+     */
+    public UserInteractionHandlerStub() {
+        // Empty
+    }
 
-   @Override
-   public UserInteractionCompleted displayMessage(String interactionTitle, String message, long timeout) {
-      return new UserInteractionCompleted();
-   }
+    @Override
+    public UserInteractionCompleted displayMessage(String interactionTitle, String message, long timeout, List<SupportedInput> supportedInputs) {
+        return new UserInteractionCompleted();
+    }
 
-   @Override
-   public boolean isAvailable() {
-      return true;
-   }
+    @Override
+    public boolean isAvailable() {
+        return true;
+    }
 }

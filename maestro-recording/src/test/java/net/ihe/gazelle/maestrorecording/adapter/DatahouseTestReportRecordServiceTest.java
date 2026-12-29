@@ -274,7 +274,7 @@ class DatahouseTestReportRecordServiceTest {
         TestReport report = new TestReport()
               .setUuid("R-overlap")
               .setDateTime(Instant.now())
-              .setResult(Result.UNDEFINED)
+              .setResult(Result.INCONCLUSIVE)
               .addTestRunReport(firstRun)
               .addTestRunReport(secondRun);
 
@@ -325,7 +325,7 @@ class DatahouseTestReportRecordServiceTest {
         return new TestReport()
                 .setUuid(uuid)
                 .setDateTime(Instant.now())
-                .setResult(Result.UNDEFINED)
+                .setResult(Result.INCONCLUSIVE)
                 .addTestRunReport(run);
     }
 
@@ -333,7 +333,7 @@ class DatahouseTestReportRecordServiceTest {
         return new TestRunReport()
                 .setRunId(runId)
                 .setDateTime(Instant.now())
-                .setResult(Result.UNDEFINED)
+                .setResult(Result.INCONCLUSIVE)
                 .setTest(new net.ihe.gazelle.maestro.api.business.testreport.Test().setName("T"));
     }
 

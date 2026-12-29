@@ -196,7 +196,7 @@ public class ValidationStepExecutor implements StepExecutor {
       return switch (validationResult) {
          case PASSED -> StepResult.PASSED;
          case FAILED -> StepResult.FAILED;
-         default -> StepResult.UNDEFINED;
+         default -> StepResult.INCONCLUSIVE;
       };
    }
 

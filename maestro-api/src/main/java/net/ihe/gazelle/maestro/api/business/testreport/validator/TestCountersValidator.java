@@ -50,11 +50,11 @@ public class TestCountersValidator extends AbstractValidator<TestCounters> {
    @Override
    protected void addRulesAndMembers(ValidatorBuilder<? extends TestCounters> validatorBuilder) {
       validatorBuilder
-            .addRule(TestCounters::isTotalEqualsToSumOfPassedFailedAndUndefined,
-            "Total must be equal to the sum of passed, failed and undefined tests")
+            .addRule(TestCounters::isTotalEqualsToSumOfPassedFailedAndInconclusive,
+            "Total must be equal to the sum of passed, failed and inconclusive tests")
             .addRule(TestCounters::isPassedPositive, "Passed must be positive")
             .addRule(TestCounters::isFailedPositive, "Failed must be positive")
-            .addRule(TestCounters::isUndefinedPositive, "Undefined must be positive")
+            .addRule(TestCounters::isInconclusivePositive, "Inconclusive must be positive")
             .addRule(TestCounters::isUnexpectedPositive, "Unexpected must be positive");
    }
 }

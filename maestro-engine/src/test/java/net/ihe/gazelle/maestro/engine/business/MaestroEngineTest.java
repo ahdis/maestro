@@ -325,7 +325,7 @@ class MaestroEngineTest {
                 hasProperty("name", equalTo("Test with only DONE results error")),
                 hasProperty("message", equalTo("This test does not contain any step with a result from which a PASSED or FAILED conclusion can be drawn."))
         )));
-        assertThat(report.getResult(), equalTo(Result.UNDEFINED));
+        assertThat(report.getResult(), equalTo(Result.INCONCLUSIVE));
     }
 
     @org.junit.jupiter.api.Test
@@ -611,7 +611,7 @@ class MaestroEngineTest {
     }
 
     @org.junit.jupiter.api.Test
-    void stepExecutorTypeMismatchProducesUndefinedStepReport() {
+    void stepExecutorTypeMismatchProducesInconclusiveStepReport() {
         RecordingMaestroObserver observer = new RecordingMaestroObserver();
         Step producer = step("Producer")
                 .setOutputMappings(Map.of(
@@ -643,7 +643,7 @@ class MaestroEngineTest {
 
         StepRunReport failingReport = reportRecordService.getRecordedReports().getFirst()
                 .getTestRunReports().getFirst().getStepRunReports().get(1);
-        assertThat(failingReport.getResult(), is(StepResult.UNDEFINED));
+        assertThat(failingReport.getResult(), is(StepResult.INCONCLUSIVE));
         assertThat(failingReport.getUnexpectedErrors(), is(not(empty())));
     }
 

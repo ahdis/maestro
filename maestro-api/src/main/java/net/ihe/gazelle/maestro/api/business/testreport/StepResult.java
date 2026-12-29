@@ -59,7 +59,7 @@ public enum StepResult {
      * Indicates that the outcome of the process or operation
      * could not be determined.
      */
-    UNDEFINED;
+    INCONCLUSIVE;
 
     /**
      * String constant for {@link #DONE}.
@@ -87,9 +87,9 @@ public enum StepResult {
     public static final String RESULT_FAILED = "FAILED";
 
     /**
-     * String constant for {@link #UNDEFINED}.
+     * String constant for {@link #INCONCLUSIVE}.
      */
-    public static final String RESULT_UNDEFINED = "UNDEFINED";
+    public static final String RESULT_INCONCLUSIVE = "INCONCLUSIVE";
 
     /**
      * Converts a {@link StepResult} to a {@link Result}.
@@ -98,13 +98,13 @@ public enum StepResult {
      * @return the corresponding result
      */
     public static Result toResult(StepResult stepResult) {
-        Result result = Result.UNDEFINED;
+        Result result = Result.INCONCLUSIVE;
         switch (stepResult) {
             case PASSED_WITH_WARNINGS -> result = Result.PASSED_WITH_WARNINGS;
             case PASSED -> result = Result.PASSED;
             case FAILED -> result = Result.FAILED;
-            case DONE, SKIPPED, UNDEFINED -> {
-                // Let UNDEFINED
+            case DONE, SKIPPED, INCONCLUSIVE -> {
+                // Let INCONCLUSIVE
             }
         }
         return result;

@@ -224,7 +224,7 @@ class RecordingPlanTest {
       return new TestReport()
             .setUuid("report-1")
             .setDateTime(Instant.now())
-            .setResult(Result.UNDEFINED);
+            .setResult(Result.INCONCLUSIVE);
    }
 
    private static final class NoOpFutureReferenceCallbackRegistry implements FutureReferenceCallbackRegistry {

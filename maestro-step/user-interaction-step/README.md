@@ -9,7 +9,7 @@ the User interaction step is a blocking step that pauses the execution until the
 
 Possible results :
 - `DONE`: The user completed the interaction on time.
-- `UNDEFINED`: An error occurred during the interaction, the user might have taken too much time to complete.
+- `INCONCLUSIVE`: An error occurred during the interaction, the user might have taken too much time to complete.
 - `PASSED`: NOT POSSIBLE for this step.
 - `FAILED`: NOT POSSIBLE for this step.
 

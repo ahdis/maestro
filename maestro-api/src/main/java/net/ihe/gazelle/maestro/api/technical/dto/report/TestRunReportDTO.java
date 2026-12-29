@@ -108,7 +108,7 @@ public class TestRunReportDTO implements DTO<TestRunReport> {
                  Result.RESULT_PASSED_WITH_WARNINGS,
                  Result.RESULT_PASSED,
                  Result.RESULT_FAILED,
-                 Result.RESULT_UNDEFINED
+                 Result.RESULT_INCONCLUSIVE
          },
          required = true
    )

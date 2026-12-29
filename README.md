@@ -200,6 +200,83 @@ Use this step to execute a sequence on a simulation service.
 
 If your selected simulation sequence defines required parameters, add them as additional step properties with the expected types.
 
+### Grading Step (`GRADING`)
+
+This manual step asks the user to grade the configured criteria. The optional `criteria` property supplies the criteria;
+the step returns criterion results and may include a `note` output.
+
+```json
+{
+  "testRunId": "grading-run",
+  "systemsUnderTest": [],
+  "test": {
+    "id": "grading-test",
+    "name": "Grading Example",
+    "steps": [
+      {
+        "id": "grading-step",
+        "name": "Grade the test",
+        "type": "GRADING",
+        "timeout": 300000,
+        "properties": [
+          {
+            "name": "criteria",
+            "type": "STRING_LIST",
+            "value": ["All required fields are present", "The response is accurate"]
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+### Transaction Step (`TRANSACTION`)
+
+This manual step presents transaction details and collects the configured transaction inputs. Required properties are
+`from`, `to`, `transactionId`, `request`, and `isSecured`. Optional properties are `operationId`, `response`, and
+`transactionInputs`.
+
+```json
+{
+  "testRunId": "transaction-run",
+  "systemsUnderTest": [],
+  "test": {
+    "id": "transaction-test",
+    "name": "Transaction Example",
+    "steps": [
+      {
+        "id": "transaction-step",
+        "name": "Review the transaction",
+        "type": "TRANSACTION",
+        "timeout": 300000,
+        "properties": [
+          { "name": "from", "type": "STRING", "value": "System A" },
+          { "name": "to", "type": "STRING", "value": "System B" },
+          { "name": "transactionId", "type": "STRING", "value": "txn-12345" },
+          { "name": "operationId", "type": "STRING", "value": "operation-1" },
+          { "name": "request", "type": "STRING", "value": "Submit the patient record" },
+          { "name": "response", "type": "STRING", "value": "Record accepted" },
+          { "name": "isSecured", "type": "BOOLEAN", "value": true },
+          {
+            "name": "transactionInputs",
+            "type": "SUPPORTED_INPUTS",
+            "value": [
+              {
+                "id": "reviewComment",
+                "type": "TEXT",
+                "label": "Review comment",
+                "required": false
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
 ## ITB Section
 
 Use ITB when the test case must be executed on an external ITB platform.

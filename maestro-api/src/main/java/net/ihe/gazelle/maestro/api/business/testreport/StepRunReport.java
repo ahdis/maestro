@@ -80,7 +80,7 @@ public class StepRunReport implements Serializable {
      */
     public StepRunReport() {
         dateTime = Instant.now();
-        result = StepResult.UNDEFINED;
+        result = StepResult.INCONCLUSIVE;
         inputs = new ArrayList<>();
         evidences = new ArrayList<>();
         outputs = new ArrayList<>();
@@ -364,14 +364,14 @@ public class StepRunReport implements Serializable {
 
     /**
      * Computes and returns the result of a step or process execution.
-     * If there are any unexpected errors, the result is set to {@link StepResult#UNDEFINED}.
+     * If there are any unexpected errors, the result is set to {@link StepResult#INCONCLUSIVE}.
      *
      * @return the computed {@link StepResult}, which may reflect the current value
-     * of the result or {@link StepResult#UNDEFINED} if unexpected errors exist.
+     * of the result or {@link StepResult#INCONCLUSIVE} if unexpected errors exist.
      */
     public StepResult computeResult() {
         if (!unexpectedErrors.isEmpty()) {
-            result = StepResult.UNDEFINED;
+            result = StepResult.INCONCLUSIVE;
         }
         return result;
     }

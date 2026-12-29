@@ -22,9 +22,14 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import net.ihe.gazelle.maestro.api.business.property.StringListProperty;
 import net.ihe.gazelle.maestro.api.business.test.Step;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 import java.util.List;
 
+@Schema(
+        name = "GradingStep",
+        description = "A Grading Step is a manual step used to give a final grading to a test."
+)
 @JsonTypeName(GradingStepDTO.TYPE)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 public class GradingStepDTO extends StepDTO {
@@ -56,6 +61,10 @@ public class GradingStepDTO extends StepDTO {
         return List.of(CRITERIA);
     }
 
+    @Schema(
+            name = CRITERIA,
+            description = "A list of acceptance criterion that represents what shall be verified to grade the test."
+    )
     @JsonProperty(CRITERIA)
     public List<String> getCriteria() {
         return step.getOptionalPropertyValue(CRITERIA);
