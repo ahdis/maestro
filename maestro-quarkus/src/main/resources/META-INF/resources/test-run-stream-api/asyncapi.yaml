@@ -440,7 +440,7 @@ components:
             - 2025-01-01T16:30:00.387+01:00
         result:
           description: The result of the step execution.
-          enum: [ DONE, SKIPPED, PASSED, FAILED, INCONCLUSIVE ]
+          enum: [ DONE, SKIPPED, PASSED_WITH_WARNINGS, PASSED, FAILED, INCONCLUSIVE ]
         outputs:
           type: array
           items:
@@ -472,7 +472,7 @@ components:
             - 2025-01-01T16:30:00.387+01:00
         result:
           description: The result of the test execution.
-          enum: [ PASSED, FAILED, INCONCLUSIVE ]
+          enum: [ PASSED_WITH_WARNINGS, PASSED, FAILED, INCONCLUSIVE ]
         unexpectedErrors:
           description: A list of unexpected errors that can occur during test execution.
           type: array
@@ -632,7 +632,7 @@ components:
           type: string
         result:
           description: The global result of the test suite.
-          enum: [ PASSED, FAILED, INCONCLUSIVE ]
+          enum: [ PASSED_WITH_WARNINGS, PASSED, FAILED, INCONCLUSIVE ]
         dateTime:
           description: The zoned date time of the test suite execution.
           type: string
@@ -698,7 +698,7 @@ components:
             - 2025-01-01T16:30:00.387+01:00
         result:
           description: The result of the test execution.
-          enum: [ PASSED, FAILED, INCONCLUSIVE ]
+          enum: [ PASSED_WITH_WARNINGS, PASSED, FAILED, INCONCLUSIVE ]
         test:
           description: The test that has been executed.
           $ref: '#/components/schemas/Test'
@@ -747,7 +747,7 @@ components:
             - 2025-01-01T16:30:00.387+01:00
         result:
           description: The result of the test step.
-          enum: [ PASSED, FAILED, INCONCLUSIVE ]
+          enum: [ DONE, SKIPPED, PASSED_WITH_WARNINGS, PASSED, FAILED, INCONCLUSIVE ]
         inputs:
           description: The input of the step execution.
           type: array

@@ -49,7 +49,7 @@ public interface UserInteractionHandler extends Handler {
     * @return the result of the user interaction
     */
    default UserInteractionCompleted displayMessage(String interactionTitle, String message, long timeout) {
-      return null;
+      return displayMessage(interactionTitle, message, timeout, List.of());
    }
 
    /**
@@ -64,7 +64,5 @@ public interface UserInteractionHandler extends Handler {
     * @throws ExecutionRuntimeException if the future completes exceptionally
     * @throws InterruptedRuntimeException if the waiting thread is interrupted
     */
-   default UserInteractionCompleted displayMessage(String interactionTitle, String message, long timeout, List<SupportedInput> supportedInputs) {
-      return displayMessage(interactionTitle, message, timeout);
-   }
+   UserInteractionCompleted displayMessage(String interactionTitle, String message, long timeout, List<SupportedInput> supportedInputs);
 }

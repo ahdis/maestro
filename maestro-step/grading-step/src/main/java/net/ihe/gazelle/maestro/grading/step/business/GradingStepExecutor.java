@@ -63,7 +63,7 @@ public class GradingStepExecutor implements StepExecutor {
                                 .setUserId(criterion.getUserId())
                                 .setDateTime(criterion.getDateTime()))
                         .toList())
-                .setResult(gradingCompleted.getResult().toStepResult());
+                .setResult(gradingCompleted.getResult());
         if (gradingCompleted.getNote() != null && !gradingCompleted.getNote().isBlank()) {
             report.addOutput(new StringProperty(GradingStepDefinition.NOTE, gradingCompleted.getNote())
                     .setUserId(gradingCompleted.getUserId())

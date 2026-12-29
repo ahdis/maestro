@@ -19,7 +19,6 @@ package net.ihe.gazelle.maestro.grading.step.business;
 import net.ihe.gazelle.maestro.api.business.grading.GradingHandlerStub;
 import net.ihe.gazelle.maestro.api.business.grading.GradingStepDefinition;
 import net.ihe.gazelle.maestro.api.business.message.GradingCompleted;
-import net.ihe.gazelle.maestro.api.business.message.GradingResult;
 import net.ihe.gazelle.maestro.api.business.property.Property;
 import net.ihe.gazelle.maestro.api.business.property.StringListProperty;
 import net.ihe.gazelle.maestro.api.business.test.Step;
@@ -59,7 +58,7 @@ class GradingStepExecutorTest {
             public GradingCompleted askGrading(List<String> criteria, long timeout) {
                 assertEquals(List.of("Check A", "Check B"), criteria);
                 return new GradingCompleted()
-                        .setResult(GradingResult.FAILED)
+                        .setResult(StepResult.FAILED)
                         .setGradingCriteria(List.of(
                                 new GradingCriterion()
                                         .setDescription("Check A")
@@ -84,7 +83,7 @@ class GradingStepExecutorTest {
         GradingStepExecutor executor = new GradingStepExecutor(new GradingHandlerStub() {
             @Override
             public GradingCompleted askGrading(List<String> criteria, long timeout) {
-                return new GradingCompleted().setResult(GradingResult.PASSED).setNote(note)
+                return new GradingCompleted().setResult(StepResult.PASSED).setNote(note)
                         .setUserId("reviewer").setDateTime(Instant.parse("2026-11-04T12:00:00Z"));
             }
         });
