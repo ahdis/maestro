@@ -17,6 +17,7 @@
 package net.ihe.gazelle.maestro.api.business.message;
 
 import net.ihe.gazelle.maestro.api.business.testreport.GradingCriterion;
+import net.ihe.gazelle.maestro.api.business.testreport.StepResult;
 
 import java.io.Serial;
 import java.time.Instant;
@@ -39,7 +40,7 @@ public class GradingCompleted implements Message {
     /**
      * The result of the grading
      */
-    private GradingResult result;
+    private StepResult result;
 
     /**
      * The criteria report associated with the grading
@@ -91,19 +92,19 @@ public class GradingCompleted implements Message {
     /**
      * Retrieves the result of the grading.
      *
-     * @return the grading result, represented as an instance of {@code GradingResult}
+     * @return the grading result, represented as an instance of {@link StepResult}
      */
-    public GradingResult getResult() {
+    public StepResult getResult() {
         return result;
     }
 
     /**
      * Sets the result of the grading.
      *
-     * @param result the result to associate with this grading, represented as an instance of {@code GradingResult}
+     * @param result the result to associate with this grading, represented as an instance of {@link StepResult}
      * @return the current instance of {@code GradingCompleted}
      */
-    public GradingCompleted setResult(GradingResult result) {
+    public GradingCompleted setResult(StepResult result) {
         this.result = result;
         return this;
     }

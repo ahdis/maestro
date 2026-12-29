@@ -23,6 +23,7 @@ import net.ihe.gazelle.lang.TimeoutRuntimeException;
 import net.ihe.gazelle.maestro.api.business.message.*;
 import net.ihe.gazelle.maestro.api.business.testreport.CriterionResult;
 import net.ihe.gazelle.maestro.api.business.testreport.GradingCriterion;
+import net.ihe.gazelle.maestro.api.business.testreport.StepResult;
 import net.ihe.gazelle.maestro.api.business.testreport.TestReport;
 import net.ihe.gazelle.maestro.api.technical.dto.message.*;
 import net.ihe.gazelle.modelmarshaller.technical.jackson.JacksonSerDes;
@@ -115,7 +116,7 @@ public class TestWebSocketClient {
                         .toList())
                 .setUserId("Unit Test")
                 .setSessionId(session.getId())
-                .setResult(GradingResult.PASSED)
+                .setResult(StepResult.PASSED)
                 .setDateTime(Instant.now());
         String token = OIDCJWTGenerator.getValidJwt();
         String response = serDes.serializeAsString(new GradingCompletedDTO(gradingCompleted, token));
