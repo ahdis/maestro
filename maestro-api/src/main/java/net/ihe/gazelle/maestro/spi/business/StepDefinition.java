@@ -50,24 +50,6 @@ public interface StepDefinition extends Serializable {
    Map<String, Class<? extends Property>> getOutputsDefinition();
 
    /**
-    * Lists the allowed values of each input with a fixed set of choices.
-    *
-    * @return input IDs mapped to choices in declaration order
-    */
-   default Map<String, List<String>> inputChoices() {
-      return Map.of();
-   }
-
-   /**
-    * Describes the values used when optional inputs are omitted.
-    *
-    * @return input IDs mapped to their default values
-    */
-   default Map<String, String> inputDefaults() {
-      return Map.of();
-   }
-
-   /**
     * Indicates whether callers can supply inputs beyond {@link #getSupportedInputs()}.
     *
     * @return true if the step accepts additional inputs

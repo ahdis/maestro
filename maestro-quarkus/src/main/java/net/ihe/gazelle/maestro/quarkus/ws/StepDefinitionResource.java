@@ -92,17 +92,12 @@ public class StepDefinitionResource {
     }
 
     private static Descriptor describe(StepDefinition step) {
-        Map<String, List<String>> inputChoices = step.inputChoices();
-        Map<String, String> inputDefaults = step.inputDefaults();
-        List<Field> inputs = step.getSupportedInputs().stream().map(input -> {
-            String type = switch (input) {
-                case SupportedFileInput _ -> "BYTE_ARRAY";
-                case SupportedTextInput _ -> "STRING";
-                default -> throw new IllegalArgumentException("Unsupported input " + input.getId());
-            };
-            List<String> choices = inputChoices.getOrDefault(input.getId(), List.of());
-            return new Field(input.getId(), input.getLabel(), type, input.isRequired(), choices,
-                    inputDefaults.get(input.getId()));
+        List<Field> inputs = step.getSupportedInputs().stream().map(input -> switch (input) {
+            case SupportedFileInput file -> new Field(file.getId(), file.getLabel(), "BYTE_ARRAY",
+                    file.isRequired(), List.of(), null);
+            case SupportedTextInput text -> new Field(text.getId(), text.getLabel(), "STRING",
+                    text.isRequired(), text.getPossibleValues(), text.getDefaultValue());
+            default -> throw new IllegalArgumentException("Unsupported input " + input.getId());
         }).toList();
         Map<String, String> outputs = new TreeMap<>();
         step.getOutputsDefinition().forEach((name, type) -> {

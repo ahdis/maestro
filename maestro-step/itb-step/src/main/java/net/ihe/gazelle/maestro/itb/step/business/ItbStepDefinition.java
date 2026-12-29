@@ -63,18 +63,6 @@ public class ItbStepDefinition implements StepDefinition {
    static final ItbPayloadMode DEFAULT_PAYLOAD = ItbPayloadMode.FLAT;
 
    @Override
-   public Map<String, List<String>> inputChoices() {
-      return Map.of(
-            EXECUTION_MODE, Arrays.stream(ItbExecutionMode.values()).map(Enum::name).toList(),
-            ITB_PAYLOAD_MODE, Arrays.stream(ItbPayloadMode.values()).map(Enum::name).toList());
-   }
-
-   @Override
-   public Map<String, String> inputDefaults() {
-      return Map.of(EXECUTION_MODE, DEFAULT_EXECUTION.name(), ITB_PAYLOAD_MODE, DEFAULT_PAYLOAD.name());
-   }
-
-   @Override
    public boolean acceptsAdditionalInputs() { return true; }
 
    @Override
@@ -116,8 +104,12 @@ public class ItbStepDefinition implements StepDefinition {
       return List.of(
             new SupportedTextInput().setId(TEST_CASE).setLabel("Test Case").setRequired(true),
             new SupportedTextInput().setId(ACTOR_ID).setLabel("Actor ID").setRequired(true),
-            new SupportedTextInput().setId(EXECUTION_MODE).setLabel("Execution Mode").setRequired(false),
-            new SupportedTextInput().setId(ITB_PAYLOAD_MODE).setLabel("ITB Payload Mode").setRequired(false),
+            new SupportedTextInput().setId(EXECUTION_MODE).setLabel("Execution Mode").setRequired(false)
+                  .setPossibleValues(Arrays.stream(ItbExecutionMode.values()).map(Enum::name).toList())
+                  .setDefaultValue(DEFAULT_EXECUTION.name()),
+            new SupportedTextInput().setId(ITB_PAYLOAD_MODE).setLabel("ITB Payload Mode").setRequired(false)
+                  .setPossibleValues(Arrays.stream(ItbPayloadMode.values()).map(Enum::name).toList())
+                  .setDefaultValue(DEFAULT_PAYLOAD.name()),
             new SupportedTextInput().setId(SYSTEM_ID).setLabel("System ID").setRequired(true)
       );
    }
