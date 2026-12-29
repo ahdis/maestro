@@ -104,7 +104,12 @@ public class TestRunReportDTO implements DTO<TestRunReport> {
    @Schema(
          name = "result",
          description = "The result of the test execution.",
-         enumeration = {Result.RESULT_PASSED, Result.RESULT_FAILED, Result.RESULT_UNDEFINED},
+         enumeration = {
+                 Result.RESULT_PASSED_WITH_WARNINGS,
+                 Result.RESULT_PASSED,
+                 Result.RESULT_FAILED,
+                 Result.RESULT_UNDEFINED
+         },
          required = true
    )
    @JsonProperty(value = "result")

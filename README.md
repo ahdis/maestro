@@ -22,6 +22,25 @@ Default local URL:
 - Swagger UI: `http://localhost:8150/maestro/swagger-ui`
 - OpenAPI: `http://localhost:8150/maestro/openapi`
 
+## Update AsyncAPI documentation
+
+First, update the content of the file
+`maestro/maestro-quarkus/src/main/resources/META-INF/resources/test-run-stream-api/asyncapi.yaml` according to
+the modifications of the API.
+
+Then, run the following command:
+
+```shell
+sudo asyncapi generate fromTemplate\
+ maestro-quarkus/src/main/resources/META-INF/resources/test-run-stream-api/asyncapi.yaml\
+ -o maestro-quarkus/src/main/resources/META-INF/resources/test-run-stream-api/\
+ @asyncapi/html-template@3.5.4 -p singleFile=true --force-write
+```
+
+It requires the `asyncapi` CLI to be installed.
+See [https://www.asyncapi.com/docs/tools/cli/installation](https://www.asyncapi.com/docs/tools/cli/installation).
+
+
 ## REST TestRun Examples by Step
 
 All examples below use:
@@ -180,6 +199,83 @@ Use this step to execute a sequence on a simulation service.
 ```
 
 If your selected simulation sequence defines required parameters, add them as additional step properties with the expected types.
+
+### Grading Step (`GRADING`)
+
+This manual step asks the user to grade the configured criteria. The optional `criteria` property supplies the criteria;
+the step returns criterion results and may include a `note` output.
+
+```json
+{
+  "testRunId": "grading-run",
+  "systemsUnderTest": [],
+  "test": {
+    "id": "grading-test",
+    "name": "Grading Example",
+    "steps": [
+      {
+        "id": "grading-step",
+        "name": "Grade the test",
+        "type": "GRADING",
+        "timeout": 300000,
+        "properties": [
+          {
+            "name": "criteria",
+            "type": "STRING_LIST",
+            "value": ["All required fields are present", "The response is accurate"]
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+### Transaction Step (`TRANSACTION`)
+
+This manual step presents transaction details and collects the configured transaction inputs. Required properties are
+`from`, `to`, `transactionId`, `request`, and `isSecured`. Optional properties are `operationId`, `response`, and
+`transactionInputs`.
+
+```json
+{
+  "testRunId": "transaction-run",
+  "systemsUnderTest": [],
+  "test": {
+    "id": "transaction-test",
+    "name": "Transaction Example",
+    "steps": [
+      {
+        "id": "transaction-step",
+        "name": "Review the transaction",
+        "type": "TRANSACTION",
+        "timeout": 300000,
+        "properties": [
+          { "name": "from", "type": "STRING", "value": "System A" },
+          { "name": "to", "type": "STRING", "value": "System B" },
+          { "name": "transactionId", "type": "STRING", "value": "txn-12345" },
+          { "name": "operationId", "type": "STRING", "value": "operation-1" },
+          { "name": "request", "type": "STRING", "value": "Submit the patient record" },
+          { "name": "response", "type": "STRING", "value": "Record accepted" },
+          { "name": "isSecured", "type": "BOOLEAN", "value": true },
+          {
+            "name": "transactionInputs",
+            "type": "SUPPORTED_INPUTS",
+            "value": [
+              {
+                "id": "reviewComment",
+                "type": "TEXT",
+                "label": "Review comment",
+                "required": false
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
+```
 
 ## ITB Section
 

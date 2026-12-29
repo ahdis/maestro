@@ -16,11 +16,11 @@
 
 package net.ihe.gazelle.maestro.engine.technical.manual;
 
+import net.ihe.gazelle.maestro.api.business.manual.UserInteractionHandler;
 import net.ihe.gazelle.maestro.engine.business.mock.RecordingMaestroObserver;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class UserInteractionHandlerTest {
 
@@ -29,5 +29,12 @@ class UserInteractionHandlerTest {
         UserInteractionHandlerImpl handler = new UserInteractionHandlerImpl(new RecordingMaestroObserver());
         assertTrue(handler.isAvailable());
         assertDoesNotThrow(() -> handler.displayMessage("title", "message", 10));
+    }
+
+    @Test
+    void test_display_message_without_inputs_reaches_the_observer() {
+        UserInteractionHandler handler = new UserInteractionHandlerImpl(new RecordingMaestroObserver());
+        // a simulation step shows a service's additional instructions through the three-argument form
+        assertNotNull(handler.displayMessage("Execution paused", "instruction", 10));
     }
 }

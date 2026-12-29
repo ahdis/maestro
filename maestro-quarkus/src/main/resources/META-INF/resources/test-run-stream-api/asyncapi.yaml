@@ -26,6 +26,8 @@ channels:
         $ref: '#/components/messages/startTestSuiteRun'
       startTestRun:
         $ref: '#/components/messages/startTestRun'
+      restoreTestRun:
+        $ref: '#/components/messages/restoreTestRun'
       testRunStarted:
         $ref: '#/components/messages/testRunStarted'
       stepRunStarted:
@@ -34,6 +36,28 @@ channels:
         $ref: '#/components/messages/interactWithUser'
       userInteractionCompleted:
         $ref: '#/components/messages/userInteractionCompleted'
+      transactionCompleted:
+        $ref: '#/components/messages/transactionCompleted'
+      putEvidence:
+        $ref: '#/components/messages/putEvidence'
+      deleteEvidence:
+        $ref: '#/components/messages/deleteEvidence'
+      abortExecution:
+        $ref: '#/components/messages/abortExecution'
+      skipTestStep:
+        $ref: '#/components/messages/skipTestStep'
+      gradingCompleted:
+        $ref: '#/components/messages/gradingCompleted'
+      askTransaction:
+        $ref: '#/components/messages/askTransaction'
+      askGrading:
+        $ref: '#/components/messages/askGrading'
+      evidenceRecorded:
+        $ref: '#/components/messages/evidenceRecorded'
+      stepOutputsAvailable:
+        $ref: '#/components/messages/stepOutputsAvailable'
+      error:
+        $ref: '#/components/messages/error'
       stepRunFinished:
         $ref: '#/components/messages/stepRunFinished'
       testRunFinished:
@@ -61,9 +85,15 @@ operations:
       messages:
         - $ref: '#/channels/test-execution/messages/testRunStarted'
         - $ref: '#/channels/test-execution/messages/stepRunStarted'
+        - $ref: '#/channels/test-execution/messages/interactWithUser'
+        - $ref: '#/channels/test-execution/messages/askTransaction'
+        - $ref: '#/channels/test-execution/messages/askGrading'
         - $ref: '#/channels/test-execution/messages/stepRunFinished'
+        - $ref: '#/channels/test-execution/messages/evidenceRecorded'
+        - $ref: '#/channels/test-execution/messages/stepOutputsAvailable'
         - $ref: '#/channels/test-execution/messages/testRunFinished'
         - $ref: '#/channels/test-execution/messages/executionFinished'
+        - $ref: '#/channels/test-execution/messages/error'
   executeTest:
     title: Execute a test
     action: send
@@ -76,10 +106,17 @@ operations:
       channel:
         $ref: '#/channels/test-execution'
       messages:
-        - $ref: '#/channels/test-execution/messages/startTestRun'
+        - $ref: '#/channels/test-execution/messages/testRunStarted'
         - $ref: '#/channels/test-execution/messages/stepRunStarted'
+        - $ref: '#/channels/test-execution/messages/interactWithUser'
+        - $ref: '#/channels/test-execution/messages/askTransaction'
+        - $ref: '#/channels/test-execution/messages/askGrading'
         - $ref: '#/channels/test-execution/messages/stepRunFinished'
+        - $ref: '#/channels/test-execution/messages/evidenceRecorded'
+        - $ref: '#/channels/test-execution/messages/stepOutputsAvailable'
+        - $ref: '#/channels/test-execution/messages/testRunFinished'
         - $ref: '#/channels/test-execution/messages/executionFinished'
+        - $ref: '#/channels/test-execution/messages/error'
   interactWithUser:
     title: User interaction
     action: receive
@@ -92,6 +129,39 @@ operations:
         $ref: '#/channels/test-execution'
       messages:
         - $ref: '#/channels/test-execution/messages/userInteractionCompleted'
+  respondToExecutionPrompts:
+    title: Respond to execution prompts
+    action: send
+    description: Complete a user interaction, manual transaction, or grading request from the server.
+    channel:
+      $ref: '#/channels/test-execution'
+    messages:
+      - $ref: '#/channels/test-execution/messages/userInteractionCompleted'
+      - $ref: '#/channels/test-execution/messages/transactionCompleted'
+      - $ref: '#/channels/test-execution/messages/gradingCompleted'
+  manageExecution:
+    title: Manage an execution
+    action: send
+    description: Restore, abort, or skip a step in an execution, and manage its recorded evidence.
+    channel:
+      $ref: '#/channels/test-execution'
+    messages:
+      - $ref: '#/channels/test-execution/messages/restoreTestRun'
+      - $ref: '#/channels/test-execution/messages/abortExecution'
+      - $ref: '#/channels/test-execution/messages/skipTestStep'
+      - $ref: '#/channels/test-execution/messages/putEvidence'
+      - $ref: '#/channels/test-execution/messages/deleteEvidence'
+  executionNotifications:
+    title: Execution notifications
+    action: receive
+    channel:
+      $ref: '#/channels/test-execution'
+    messages:
+      - $ref: '#/channels/test-execution/messages/askTransaction'
+      - $ref: '#/channels/test-execution/messages/askGrading'
+      - $ref: '#/channels/test-execution/messages/evidenceRecorded'
+      - $ref: '#/channels/test-execution/messages/stepOutputsAvailable'
+      - $ref: '#/channels/test-execution/messages/error'
 components:
   messages:
     startTestSuiteRun:
@@ -104,6 +174,11 @@ components:
       summary: Message to start a test run
       payload:
         $ref: '#/components/schemas/StartTestRun'
+    restoreTestRun:
+      title: Restore Test Run
+      summary: Resume a test run from a previously finished step.
+      payload:
+        $ref: '#/components/schemas/RestoreTestRun'
     testRunStarted:
       title: Test Run Started
       summary: Notification that a test run has started
@@ -124,6 +199,61 @@ components:
       summary: Message sent when a user interaction is completed.
       payload:
         $ref: '#/components/schemas/UserInteractionCompleted'
+    transactionCompleted:
+      title: Transaction Completed
+      summary: Submit inputs after completing a manual transaction.
+      payload:
+        $ref: '#/components/schemas/TransactionCompleted'
+    putEvidence:
+      title: Put Evidence
+      summary: Record evidence for a step.
+      payload:
+        $ref: '#/components/schemas/PutEvidence'
+    deleteEvidence:
+      title: Delete Evidence
+      summary: Delete evidence from a step.
+      payload:
+        $ref: '#/components/schemas/DeleteEvidence'
+    abortExecution:
+      title: Abort Execution
+      summary: Abort an active test execution.
+      payload:
+        $ref: '#/components/schemas/AbortExecution'
+    skipTestStep:
+      title: Skip Test Step
+      summary: Skip the current step in a test run.
+      payload:
+        $ref: '#/components/schemas/SkipTestStep'
+    gradingCompleted:
+      title: Grading Completed
+      summary: Submit the result of a grading request.
+      payload:
+        $ref: '#/components/schemas/GradingCompleted'
+    askTransaction:
+      title: Ask Transaction
+      summary: Request completion of a manual transaction.
+      payload:
+        $ref: '#/components/schemas/AskTransaction'
+    askGrading:
+      title: Ask Grading
+      summary: Request user grading of a test.
+      payload:
+        $ref: '#/components/schemas/AskGrading'
+    evidenceRecorded:
+      title: Evidence Recorded
+      summary: Acknowledge that evidence was recorded.
+      payload:
+        $ref: '#/components/schemas/EvidenceRecorded'
+    stepOutputsAvailable:
+      title: Step Outputs Available
+      summary: Publish step outputs while live output streaming is enabled.
+      payload:
+        $ref: '#/components/schemas/StepOutputsAvailable'
+    error:
+      title: Error
+      summary: Report an execution error.
+      payload:
+        $ref: '#/components/schemas/Error'
     stepRunFinished:
       title: Step Run Finished
       summary: Notification that a step run has finished
@@ -140,6 +270,286 @@ components:
       payload:
         $ref: '#/components/schemas/ExecutionFinished'
   schemas:
+    RestoreTestRun:
+      description: Message sent when to restore test run.
+      type: object
+      required:
+        - type
+        - testRun
+      properties:
+        type:
+          type: string
+          const: RESTORE_TEST_RUN
+        maestroSessionId:
+          description: The id of the maestro execution session where this test run is restored.
+          type: string
+        lastFinishedStepName:
+          description: The name of the last step finished before restoring.
+          type: string
+        expirationTimestamp:
+          description: The dateTime of the test run to restore.
+          type: string
+          format: date-time
+        testRun:
+          description: The test run to restore.
+          $ref: '#/components/schemas/TestRun'
+    TransactionCompleted:
+      description: Message sent when the transaction is completed.
+      type: object
+      required:
+        - type
+      properties:
+        type:
+          type: string
+          const: TRANSACTION_COMPLETED
+        maestroSessionId:
+          description: The id of the maestro execution session where this transaction is completed.
+          type: string
+        userId:
+          description: The id of the user who assessed the criterion.
+          type: string
+        dateTime:
+          description: The date time of the criterion assessment.
+          type: string
+          format: date-time
+        inputs:
+          description: The inputs provided by the user.
+          type: array
+          items:
+            $ref: '#/components/schemas/Property'
+    PutEvidence:
+      description: Message sent when a new evidence is added to a test step.
+      type: object
+      required:
+        - type
+        - maestroSessionId
+        - runId
+        - stepName
+        - content
+      properties:
+        type:
+          type: string
+          const: PUT_EVIDENCE
+        maestroSessionId:
+          description: The id of the maestro execution session where this evidence is added.
+          type: string
+        runId:
+          description: The id of the test run execution where this evidence is added.
+          type: integer
+        stepName:
+          description: The name of the step where this evidence is added.
+          type: string
+        content:
+          description: The content of the evidence.
+          $ref: '#/components/schemas/Property'
+    DeleteEvidence:
+      description: Message sent when an evidence is deleted from a test step.
+      type: object
+      required:
+        - type
+        - maestroSessionId
+        - runId
+        - stepName
+        - evidenceName
+      properties:
+        type:
+          type: string
+          const: DELETE_EVIDENCE
+        maestroSessionId:
+          description: The id of maestro the execution session where this evidence is deleted.
+          type: string
+        runId:
+          description: The id of the test run execution where this evidence is deleted.
+          type: integer
+        stepName:
+          description: The name of the step where this evidence is deleted.
+          type: string
+        evidenceName:
+          description: The name of the evidence to delete.
+          type: string
+    AbortExecution:
+      description: Message sent when execution is aborted.
+      type: object
+      required:
+        - type
+        - maestroSessionId
+      properties:
+        type:
+          type: string
+          const: ABORT_TEST_RUN
+        maestroSessionId:
+          description: The id of the maestro execution session where this test aborted.
+          type: string
+        userId:
+          description: The id of the user who aborted the test.
+          type: string
+        dateTime:
+          description: The date time of abort.
+          type: string
+          format: date-time
+    SkipTestStep:
+      description: Message sent when a step is skipped.
+      type: object
+      required:
+        - type
+        - maestroSessionId
+        - testId
+        - stepName
+      properties:
+        type:
+          type: string
+          const: SKIP_TEST_STEP
+        maestroSessionId:
+          description: The id of the maestro execution session where this step is skipped.
+          type: string
+        testId:
+          description: The id of the test where this step is skipped.
+          type: string
+        stepName:
+          description: The name of the step where this evidence is added.
+          type: string
+    GradingCompleted:
+      description: Message sent when the grading is completed.
+      type: object
+      required:
+        - type
+        - maestroSessionId
+        - result
+      properties:
+        type:
+          type: string
+          const: GRADING_COMPLETED
+        maestroSessionId:
+          description: The id of the maestro execution session where this test is grading.
+          type: string
+        result:
+          description: The result of the grading.
+          type: string
+          enum: [PASSED_WITH_WARNINGS, PASSED, FAILED]
+        gradingCriteria:
+          description: The list of acceptance criterion associated to this test.
+          type: array
+          items:
+            $ref: '#/components/schemas/GradingCriterion'
+        note:
+          description: The note associated with the grading.
+          type: string
+        userId:
+          description: The id of the user who assessed the criterion.
+          type: string
+        dateTime:
+          description: The date time of the criterion assessment.
+          type: string
+          format: date-time
+    GradingCriterion:
+      description: User assessment for one grading criterion.
+      type: object
+      required:
+        - criterionDescription
+        - criterionResult
+      properties:
+        criterionDescription:
+          description: The description of the criterion.
+          type: string
+        criterionResult:
+          description: The result of the criterion.
+          type: string
+          enum: [PASSED, FAILED, NOT_VERIFIED]
+        userId:
+          description: The id of the user who assessed the criterion.
+          type: string
+        dateTime:
+          description: The date time of the criterion assessment.
+          type: string
+          format: date-time
+    AskTransaction:
+      description: Request completion of a manual transaction.
+      type: object
+      required:
+        - type
+      properties:
+        type:
+          type: string
+          const: ASK_TRANSACTION
+    AskGrading:
+      description: Message sent when waiting for user grading.
+      type: object
+      required:
+        - type
+      properties:
+        type:
+          type: string
+          const: ASK_GRADING
+        criteria:
+          description: The list of acceptance criterion for grading the test.
+          type: array
+          items:
+            type: string
+    EvidenceRecorded:
+      description: Acknowledgement of recorded evidence.
+      type: object
+      required:
+        - type
+        - runId
+        - stepName
+        - content
+      properties:
+        type:
+          type: string
+          const: EVIDENCE_RECORDED
+        runId:
+          description: The id of the test run execution where this evidence is recorded.
+          type: integer
+        stepName:
+          description: The name of the step where this evidence is recorded.
+          type: string
+        content:
+          description: The content of the evidence that was recorded.
+          $ref: '#/components/schemas/Property'
+    StepOutputsAvailable:
+      description: Step outputs made available during execution when live output streaming is enabled.
+      type: object
+      required:
+        - type
+        - testId
+        - stepName
+        - dateTime
+        - outputs
+      properties:
+        type:
+          type: string
+          const: STEP_OUTPUTS_AVAILABLE
+        testId:
+          description: The unique identifier of the test.
+          type: string
+        stepName:
+          description: The name of the step that produced these outputs.
+          type: string
+        dateTime:
+          description: The date and time when the outputs were recorded.
+          type: string
+          format: date-time
+        outputs:
+          description: The outputs produced by the step execution.
+          type: array
+          items:
+            $ref: '#/components/schemas/Property'
+    Error:
+      description: Message sent when an error occurs.
+      type: object
+      required:
+        - type
+        - errorMessage
+      properties:
+        type:
+          type: string
+          const: ERROR
+        maestroSessionId:
+          description: The id of the maestro execution session where this test run fails.
+          type: string
+        errorMessage:
+          description: The error message describing the failure.
+          type: string
     StartTestSuiteRun:
       description: Message to start a test suite run
       type: object
@@ -157,6 +567,16 @@ components:
           description: Whether the test suite report should be persisted.
           type: boolean
           default: true
+        testSessionId:
+          description: The id of the test session in which the test run is executed.
+          type: string
+        timeoutSeconds:
+          description: The timeout in seconds for the test suite run.
+          type: integer
+          format: int64
+        liveOutputs:
+          description: Whether to persist step outputs in real time or not.
+          type: boolean
     StartTestRun:
       description: Message to start a test run
       type: object
@@ -174,6 +594,16 @@ components:
           description: Whether the test suite report should be persisted.
           type: boolean
           default: true
+        testSessionId:
+          description: The id of the test session in which the test run is executed.
+          type: string
+        timeoutSeconds:
+          description: The timeout in seconds for the test run.
+          type: integer
+          format: int64
+        liveOutputs:
+          description: Whether to persist step outputs in real time or not.
+          type: boolean
     TestRunStarted:
       description: Notification that a test run has started
       type: object
@@ -283,7 +713,7 @@ components:
             - 2025-01-01T16:30:00.387+01:00
         result:
           description: The result of the step execution.
-          enum: [ DONE, PASSED, FAILED, UNDEFINED ]
+          enum: [ DONE, SKIPPED, PASSED_WITH_WARNINGS, PASSED, FAILED, UNDEFINED ]
         unexpectedErrors:
           description: A list of unexpected errors that can occur during step execution.
           type: array
@@ -311,7 +741,7 @@ components:
             - 2025-01-01T16:30:00.387+01:00
         result:
           description: The result of the test execution.
-          enum: [ PASSED, FAILED, UNDEFINED ]
+          enum: [ PASSED_WITH_WARNINGS, PASSED, FAILED, UNDEFINED ]
         unexpectedErrors:
           description: A list of unexpected errors that can occur during test execution.
           type: array
@@ -479,7 +909,7 @@ components:
           type: string
         result:
           description: The global result of the test suite.
-          enum: [ PASSED, FAILED, UNDEFINED ]
+          enum: [ PASSED_WITH_WARNINGS, PASSED, FAILED, UNDEFINED ]
         dateTime:
           description: The zoned date time of the test suite execution.
           type: string
@@ -541,7 +971,7 @@ components:
             - 2025-01-01T16:30:00.387+01:00
         result:
           description: The result of the test execution.
-          enum: [ PASSED, FAILED, UNDEFINED ]
+          enum: [ PASSED_WITH_WARNINGS, PASSED, FAILED, UNDEFINED ]
         test:
           description: The test that has been executed.
           $ref: '#/components/schemas/Test'
@@ -590,7 +1020,7 @@ components:
             - 2025-01-01T16:30:00.387+01:00
         result:
           description: The result of the test step.
-          enum: [ PASSED, FAILED, UNDEFINED ]
+          enum: [ DONE, SKIPPED, PASSED_WITH_WARNINGS, PASSED, FAILED, UNDEFINED ]
         inputs:
           description: The input of the step execution.
           type: array

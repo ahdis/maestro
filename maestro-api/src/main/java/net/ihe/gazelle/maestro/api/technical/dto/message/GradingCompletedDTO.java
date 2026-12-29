@@ -18,7 +18,7 @@ package net.ihe.gazelle.maestro.api.technical.dto.message;
 
 import com.fasterxml.jackson.annotation.*;
 import net.ihe.gazelle.maestro.api.business.message.GradingCompleted;
-import net.ihe.gazelle.maestro.api.business.message.GradingResult;
+import net.ihe.gazelle.maestro.api.business.testreport.StepResult;
 import net.ihe.gazelle.maestro.api.technical.dto.report.GradingCriterionDTO;
 import net.ihe.gazelle.oidc.common.technical.dto.SecuredMessageDTO;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -74,7 +74,11 @@ public class GradingCompletedDTO extends MessageDTO<GradingCompleted> implements
     @Schema(
             name = "result",
             description = "The result of the grading.",
-            enumeration = {GradingResult.RESULT_REQUEST_EVIDENCE, GradingResult.RESULT_PASSED, GradingResult.RESULT_FAILED}
+            enumeration = {
+                    StepResult.RESULT_PASSED_WITH_WARNINGS,
+                    StepResult.RESULT_PASSED,
+                    StepResult.RESULT_FAILED
+            }
     )
     @JsonProperty("result")
     public String getResult() {
@@ -82,7 +86,7 @@ public class GradingCompletedDTO extends MessageDTO<GradingCompleted> implements
     }
 
     public void setResult(String result) {
-        message.setResult(GradingResult.valueOf(result));
+        message.setResult(StepResult.valueOf(result));
     }
 
     @Schema(

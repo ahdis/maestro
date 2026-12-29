@@ -17,7 +17,7 @@
 package net.ihe.gazelle.maestro.api.business.grading;
 
 import net.ihe.gazelle.maestro.api.business.message.GradingCompleted;
-import net.ihe.gazelle.maestro.api.business.message.GradingResult;
+import net.ihe.gazelle.maestro.api.business.testreport.StepResult;
 
 import java.util.List;
 
@@ -35,7 +35,7 @@ public class GradingHandlerStub implements GradingHandler {
 
     @Override
     public GradingCompleted askGrading(List<String> criterion, long timeout) {
-        return new GradingCompleted().setResult(GradingResult.PASSED);
+        return new GradingCompleted().setResult(StepResult.PASSED);
     }
 
     @Override

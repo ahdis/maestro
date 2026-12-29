@@ -18,7 +18,6 @@ package net.ihe.gazelle.maestro.api.business.testreport;
 
 import net.ihe.gazelle.maestro.api.business.message.DeleteEvidence;
 import net.ihe.gazelle.maestro.api.business.message.GradingCompleted;
-import net.ihe.gazelle.maestro.api.business.message.GradingResult;
 import net.ihe.gazelle.maestro.api.technical.dto.message.DeleteEvidenceDTO;
 import net.ihe.gazelle.maestro.api.technical.dto.message.GradingCompletedDTO;
 import net.ihe.gazelle.maestro.api.technical.dto.report.GradingCriterionDTO;
@@ -46,7 +45,7 @@ class GradingReportTest {
                 .build();
         GradingCompleted completed = new GradingCompleted()
                 .setSessionId("execution")
-                .setResult(GradingResult.PASSED)
+                .setResult(StepResult.PASSED)
                 .setGradingCriteria(List.of(criterion))
                 .setNote("Reviewed");
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
@@ -58,7 +57,7 @@ class GradingReportTest {
             restored = (GradingCompleted) input.readObject();
         }
         assertEquals("execution", restored.getSessionId());
-        assertEquals(GradingResult.PASSED, restored.getResult());
+        assertEquals(StepResult.PASSED, restored.getResult());
         assertEquals("Reviewed", restored.getNote());
         assertEquals(List.of(criterion), restored.getGradingCriteria());
         assertEquals(criterion.hashCode(), restored.getGradingCriteria().getFirst().hashCode());
@@ -125,7 +124,7 @@ class GradingReportTest {
         assertEquals("reviewer", restored.getUserId());
         assertEquals(when, restored.getDateTime());
         GradingCompleted completed = new GradingCompleted()
-                .setResult(GradingResult.PASSED)
+                .setResult(StepResult.PASSED)
                 .setGradingCriteria(List.of(criterion))
                 .setUserId("reviewer")
                 .setDateTime(when);
