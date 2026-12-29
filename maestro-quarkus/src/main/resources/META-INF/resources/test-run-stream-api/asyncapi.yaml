@@ -425,7 +425,7 @@ components:
         result:
           description: The result of the grading.
           type: string
-          enum: [REQUEST_EVIDENCE, PASSED, FAILED]
+          enum: [PASSED_WITH_WARNINGS, PASSED, FAILED]
         gradingCriteria:
           description: The list of acceptance criterion associated to this test.
           type: array
@@ -713,7 +713,7 @@ components:
             - 2025-01-01T16:30:00.387+01:00
         result:
           description: The result of the step execution.
-          enum: [ DONE, PASSED, FAILED, UNDEFINED ]
+          enum: [ DONE, SKIPPED, PASSED_WITH_WARNINGS, PASSED, FAILED, UNDEFINED ]
         unexpectedErrors:
           description: A list of unexpected errors that can occur during step execution.
           type: array
@@ -741,7 +741,7 @@ components:
             - 2025-01-01T16:30:00.387+01:00
         result:
           description: The result of the test execution.
-          enum: [ PASSED, FAILED, UNDEFINED ]
+          enum: [ PASSED_WITH_WARNINGS, PASSED, FAILED, UNDEFINED ]
         unexpectedErrors:
           description: A list of unexpected errors that can occur during test execution.
           type: array
@@ -909,7 +909,7 @@ components:
           type: string
         result:
           description: The global result of the test suite.
-          enum: [ PASSED, FAILED, UNDEFINED ]
+          enum: [ PASSED_WITH_WARNINGS, PASSED, FAILED, UNDEFINED ]
         dateTime:
           description: The zoned date time of the test suite execution.
           type: string
@@ -971,7 +971,7 @@ components:
             - 2025-01-01T16:30:00.387+01:00
         result:
           description: The result of the test execution.
-          enum: [ PASSED, FAILED, UNDEFINED ]
+          enum: [ PASSED_WITH_WARNINGS, PASSED, FAILED, UNDEFINED ]
         test:
           description: The test that has been executed.
           $ref: '#/components/schemas/Test'
@@ -1020,7 +1020,7 @@ components:
             - 2025-01-01T16:30:00.387+01:00
         result:
           description: The result of the test step.
-          enum: [ PASSED, FAILED, UNDEFINED ]
+          enum: [ DONE, SKIPPED, PASSED_WITH_WARNINGS, PASSED, FAILED, UNDEFINED ]
         inputs:
           description: The input of the step execution.
           type: array
