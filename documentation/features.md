@@ -88,7 +88,7 @@ The root contains :
 - A report version
 - A unique identifier UUID
 - The date when it was generated
-- The overall result of the execution (PASSED, FAILED, INCONCLUSIVE)
+- The overall result of the execution (PASSED_WITH_WARNINGS, PASSED, FAILED, INCONCLUSIVE)
 - The list of unexpected errors if any
 - Test counters containing the number of total test runs, passed test runs, 
 failed test runs, inconclusive test runs, and number of unexpected errors.
@@ -98,13 +98,13 @@ failed test runs, inconclusive test runs, and number of unexpected errors.
 - Each test run report contains :
   - A unique id
   - The date when is was run
-  - The overall result of the test run (PASSED, FAILED, INCONCLUSIVE)
+  - The overall result of the test run (PASSED_WITH_WARNINGS, PASSED, FAILED, INCONCLUSIVE)
   - The list of unexpected errors if any
   - The list of step run reports
     - Each step run reports contains :
       - A unique identifier
       - The step type (ex : VALIDATION)
-      - The step result (PASSED, FAILED, DONE, INCONCLUSIVE)
+      - The step result (PASSED_WITH_WARNINGS, PASSED, FAILED, DONE, SKIPPED, INCONCLUSIVE)
       - The list if outputs returned by the step execution (validation report from validation report API)
       - The list of unexpected errors if any
 
@@ -115,7 +115,7 @@ failed test runs, inconclusive test runs, and number of unexpected errors.
 - If no unexpected error, the step run result is computed from the result of the validation report inside the list of outputs
 
 #### WARNING
-There is a slight difference between Step possible Result (PASSED, FAILED, INCONCLUSIVE, DONE) and Test possible Result (PASSED, FAILED, INCONCLUSIVE).
+There is a slight difference between Step possible Result (PASSED_WITH_WARNINGS, PASSED, FAILED, INCONCLUSIVE, DONE, SKIPPED) and Test possible Result (PASSED_WITH_WARNINGS, PASSED, FAILED, INCONCLUSIVE).
 This is because a Step in the Maestro context can end with an output report that does not contain any PASSED or FAILED global result.
 For example a step that does not trigger validation service but only some task that doesn't return any report. 
 These steps, when finished, will have a DONE status to tell that it has been done without any problem.
