@@ -21,11 +21,8 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.mock;
 
 class ItbReportingEnrichmentServiceTest {
-
-    private final ItbReportingEnrichmentService reporting = new ItbReportingEnrichmentService(mock(ItbClient.class));
 
     @Test
     void readsTheOverviewVerdictAfterEndTime() {
@@ -39,7 +36,7 @@ class ItbReportingEnrichmentServiceTest {
                 <steps><step><report><result>FAILURE</result></report></step></steps>
               </TestCaseOverviewReport>
               """;
-        assertEquals(ItbResult.SUCCESS, reporting.parseResult(report));
+        assertEquals(ItbResult.SUCCESS, ItbReportingEnrichmentService.parseResult(report));
     }
 
     @Test
@@ -47,7 +44,7 @@ class ItbReportingEnrichmentServiceTest {
         String report = """
               <r:TestCaseOverviewReport xmlns:r="http://www.gitb.com/tr/v1/"><r:result>FAILURE</r:result></r:TestCaseOverviewReport>
               """;
-        assertEquals(ItbResult.FAILURE, reporting.parseResult(report));
+        assertEquals(ItbResult.FAILURE, ItbReportingEnrichmentService.parseResult(report));
     }
 
     @Test
@@ -57,6 +54,6 @@ class ItbReportingEnrichmentServiceTest {
                 <steps><step><report><result>SUCCESS</result></report></step></steps>
               </TestCaseOverviewReport>
               """;
-        assertThrows(CatchItbReportServiceException.class, () -> reporting.parseResult(report));
+        assertThrows(CatchItbReportServiceException.class, () -> ItbReportingEnrichmentService.parseResult(report));
     }
 }

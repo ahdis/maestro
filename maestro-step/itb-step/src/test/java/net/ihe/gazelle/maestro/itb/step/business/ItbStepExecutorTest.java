@@ -24,6 +24,7 @@ import net.ihe.gazelle.itb.gateway.technical.client.ItbHttpClient;
 import net.ihe.gazelle.itb.gateway.technical.client.model.ItbInput;
 import net.ihe.gazelle.itb.gateway.technical.dao.ItbSessionStoreImpl;
 import net.ihe.gazelle.maestro.api.business.property.ByteArrayProperty;
+import net.ihe.gazelle.maestro.api.business.property.Property;
 import net.ihe.gazelle.maestro.api.business.property.StringProperty;
 import net.ihe.gazelle.maestro.api.business.test.Step;
 import net.ihe.gazelle.maestro.api.business.testreport.StepResult;
@@ -33,6 +34,7 @@ import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
@@ -61,9 +63,9 @@ class ItbStepExecutorTest {
 
         service.receiveReporting(getItbReporting().setPdfReport(new byte[]{1, 2}).setLogs("log"));
         StepRunReport report = reportFuture.join();
-        var outputs = new ItbStepDefinition().getOutputsDefinition();
+        Map<String, Class<? extends Property>> outputs = new ItbStepDefinition().getOutputsDefinition();
         assertEquals(outputs.size(), report.getOutputs().size());
-        for (var output : report.getOutputs()) {
+        for (Property output : report.getOutputs()) {
             assertEquals(outputs.get(output.getName()), output.getClass(), output.getName());
         }
         assertEquals(StepResult.PASSED, report.getResult());

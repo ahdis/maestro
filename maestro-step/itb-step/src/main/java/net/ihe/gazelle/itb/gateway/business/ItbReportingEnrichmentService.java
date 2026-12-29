@@ -88,7 +88,7 @@ public class ItbReportingEnrichmentService {
       }
    }
 
-   ItbResult parseResult(String itbReport) {
+   static ItbResult parseResult(String itbReport) {
       if (itbReport == null || itbReport.isBlank()) {
          return ItbResult.UNDEFINED;
       }

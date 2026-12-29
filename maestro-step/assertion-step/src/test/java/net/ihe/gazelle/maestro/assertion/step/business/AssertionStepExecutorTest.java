@@ -19,6 +19,7 @@ package net.ihe.gazelle.maestro.assertion.step.business;
 import net.ihe.gazelle.maestro.api.business.property.Property;
 import net.ihe.gazelle.maestro.api.business.property.StringProperty;
 import net.ihe.gazelle.maestro.api.business.test.Step;
+import net.ihe.gazelle.maestro.api.business.test.SupportedInput;
 import net.ihe.gazelle.maestro.api.business.testreport.StepResult;
 import net.ihe.gazelle.maestro.api.business.testreport.StepRunReport;
 import net.ihe.gazelle.maestro.api.business.testreport.validator.StepRunReportValidator;
@@ -26,13 +27,14 @@ import net.ihe.gazelle.maestro.assertion.step.business.contains.AssertContainsSt
 import net.ihe.gazelle.maestro.assertion.step.business.contains.AssertContainsStepExecutor;
 import net.ihe.gazelle.maestro.assertion.step.business.equals.AssertEqualsStepDefinition;
 import net.ihe.gazelle.maestro.assertion.step.business.equals.AssertEqualsStepExecutor;
+import net.ihe.gazelle.maestro.spi.business.StepDefinition;
 import net.ihe.gazelle.maestro.spi.business.StepRun;
-import org.junit.jupiter.api.Test;
 import net.ihe.gazelle.maestro.spi.technical.StepExecutorFactory;
-import java.util.ServiceLoader;
-import java.util.Map;
+import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
+import java.util.ServiceLoader;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -110,17 +112,18 @@ class AssertionStepExecutorTest {
     @Test
     void discoversPrefixAssertionAndExecutesItsDeclaredInputs() {
         StepExecutorFactory factory = ServiceLoader.load(StepExecutorFactory.class).stream()
-                .map(ServiceLoader.Provider::get).filter(f -> f.getSupportedStep().equals("ASSERT_STARTS_WITH"))
+                .map(ServiceLoader.Provider::get).filter(provider -> provider.getSupportedStep().equals("ASSERT_STARTS_WITH"))
                 .findFirst().orElseThrow();
-        var definition = factory.getStepDefinition().orElseThrow();
+        StepDefinition definition = factory.getStepDefinition().orElseThrow();
         assertEquals(factory.getSupportedStep(), definition.getType());
-        var inputs = definition.getSupportedInputs();
+        List<SupportedInput> inputs = definition.getSupportedInputs();
         assertEquals(2, inputs.size());
         for (String prefix : List.of("urn:", "URN:", "  ", "oid:")) {
             Step step = buildStep(definition.getType()).setProperties(List.of(
                     new StringProperty(inputs.getFirst().getId(), prefix),
                     new StringProperty(inputs.getLast().getId(), "urn:oid:1.2.3")));
-            var report = factory.createStepExecutor(step, Map.of()).execute(new StepRun(step, List.of()));
+            StepRunReport report = factory.createStepExecutor(step, Map.of())
+                    .execute(new StepRun(step, List.of()));
             assertEquals("urn:".equals(prefix) ? StepResult.PASSED : StepResult.FAILED, report.getResult());
         }
     }

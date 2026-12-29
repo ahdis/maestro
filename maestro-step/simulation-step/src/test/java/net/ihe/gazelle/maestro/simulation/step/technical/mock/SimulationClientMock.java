@@ -22,14 +22,51 @@ import net.ihe.gazelle.simulation.business.setup.AdditionalInstructions;
 import net.ihe.gazelle.simulation.business.setup.SimulationRequest;
 import net.ihe.gazelle.simulation.client.business.SimulationClient;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
 public class SimulationClientMock implements SimulationClient {
 
+    private final List<SimulationRequest> requests = new ArrayList<>();
+    private List<SimulationSequence> sequences = List.of();
+    private AdditionalInstructions instructions;
+    private SimulationReport report;
+    private RuntimeException failure;
+
+    public void setSequences(List<SimulationSequence> sequences) {
+        this.sequences = sequences;
+    }
+
+    public void setInstructions(AdditionalInstructions instructions) {
+        this.instructions = instructions;
+    }
+
+    public void setReport(SimulationReport report) {
+        this.report = report;
+    }
+
+    public void setFailure(RuntimeException failure) {
+        this.failure = failure;
+    }
+
+    public List<SimulationRequest> getRequests() {
+        return List.copyOf(requests);
+    }
+
     @Override
-    public void simulate(SimulationRequest request, Consumer<AdditionalInstructions> instructionHandler, Consumer<SimulationReport> reportConsumer) {
-        // Do nothing.
+    public void simulate(SimulationRequest request, Consumer<AdditionalInstructions> instructionHandler,
+                         Consumer<SimulationReport> reportConsumer) {
+        requests.add(request);
+        if (failure != null) {
+            throw failure;
+        }
+        if (instructions != null) {
+            instructionHandler.accept(instructions);
+        }
+        if (report != null) {
+            reportConsumer.accept(report);
+        }
     }
 
     @Override
@@ -39,6 +76,6 @@ public class SimulationClientMock implements SimulationClient {
 
     @Override
     public List<SimulationSequence> getSimulationSequences() {
-        return List.of();
+        return sequences;
     }
 }

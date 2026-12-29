@@ -57,6 +57,7 @@ public class ItbStepDefinition implements StepDefinition {
     */
    public static final String ITB_PAYLOAD_MODE = "itbPayloadMode";
 
+   /** Identifier of the system under test in ITB. */
    public static final String SYSTEM_ID = "systemID";
    static final ItbExecutionMode DEFAULT_EXECUTION = ItbExecutionMode.ASYNC;
    static final ItbPayloadMode DEFAULT_PAYLOAD = ItbPayloadMode.FLAT;

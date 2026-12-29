@@ -14,10 +14,14 @@ import java.util.Map;
 public final class AssertStartsWithStepDefinition implements StepDefinition {
     @Serial
     private static final long serialVersionUID = 1L;
+    /** Step type used by the executor factory and the discovery endpoint. */
     public static final String TYPE = "ASSERT_STARTS_WITH";
     static final String PREFIX = "prefix";
     static final String ACTUAL = "actual";
     static final String FAILURE_MESSAGE = "failureMessage";
+
+    /** Defines the required prefix and actual value for discovery. */
+    public AssertStartsWithStepDefinition() { /* No dependencies. */ }
 
     @Override
     public String getType() {

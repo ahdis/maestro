@@ -16,253 +16,193 @@
 package net.ihe.gazelle.maestro.simulation.step.business;
 
 import net.ihe.gazelle.maestro.api.business.manual.UserInteractionHandler;
-import net.ihe.gazelle.maestro.api.business.property.*;
+import net.ihe.gazelle.maestro.api.business.manual.stub.UserInteractionHandlerStub;
+import net.ihe.gazelle.maestro.api.business.message.UserInteractionCompleted;
+import net.ihe.gazelle.maestro.api.business.property.BooleanProperty;
+import net.ihe.gazelle.maestro.api.business.property.ByteArrayProperty;
+import net.ihe.gazelle.maestro.api.business.property.Property;
+import net.ihe.gazelle.maestro.api.business.property.PropertyBindingPayload;
+import net.ihe.gazelle.maestro.api.business.property.StringProperty;
 import net.ihe.gazelle.maestro.api.business.test.Step;
 import net.ihe.gazelle.maestro.api.business.testreport.StepResult;
 import net.ihe.gazelle.maestro.api.business.testreport.StepRunReport;
+import net.ihe.gazelle.maestro.simulation.step.technical.dto.ReportSerializerImpl;
+import net.ihe.gazelle.maestro.simulation.step.technical.handler.GazelleSimulationServiceHandler;
+import net.ihe.gazelle.maestro.simulation.step.technical.mock.SimulationClientMock;
 import net.ihe.gazelle.maestro.simulation.step.technical.record.SimulationStepOutputDissectorFactory;
-import net.ihe.gazelle.maestro.spi.technical.StepExecutorFactory;
+import net.ihe.gazelle.maestro.spi.business.StepDefinition;
+import net.ihe.gazelle.maestro.spi.business.StepExecutor;
 import net.ihe.gazelle.maestro.spi.business.StepRun;
+import net.ihe.gazelle.maestro.spi.technical.StepExecutorFactory;
 import net.ihe.gazelle.simulation.business.callback.Result;
-import net.ihe.gazelle.simulation.business.callback.TransactionReport;
 import net.ihe.gazelle.simulation.business.callback.Role;
-import java.time.Instant;
 import net.ihe.gazelle.simulation.business.callback.SimulationReport;
+import net.ihe.gazelle.simulation.business.callback.TransactionReport;
 import net.ihe.gazelle.simulation.business.sequence.ServiceUnavailableException;
 import net.ihe.gazelle.simulation.business.sequence.SimulationSequence;
 import net.ihe.gazelle.simulation.business.sequence.SupportedParameter;
-import net.ihe.gazelle.simulation.business.setup.*;
+import net.ihe.gazelle.simulation.business.setup.AdditionalInstructions;
+import net.ihe.gazelle.simulation.business.setup.AlreadyRunningException;
+import net.ihe.gazelle.simulation.business.setup.InvalidParameterValueException;
+import net.ihe.gazelle.simulation.business.setup.MissingRequiredParameterException;
+import net.ihe.gazelle.simulation.business.setup.Parameter;
+import net.ihe.gazelle.simulation.business.setup.ParameterType;
+import net.ihe.gazelle.simulation.business.setup.SimulationRequest;
+import net.ihe.gazelle.simulation.business.setup.UnknownSimulationException;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.ServiceLoader;
-import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
 
 class SimulationStepExecutorTest {
 
+   private final SimulationClientMock client = new SimulationClientMock();
+   private final SimulationHandler handler = new GazelleSimulationServiceHandler(client);
+   private final UserInteractionHandler interaction = new UserInteractionHandlerStub();
+   private final SimulationStepExecutor runner = new SimulationStepExecutor(handler, interaction, new ReportSerializerImpl());
+
+   @BeforeEach
+   void registerSequence() {
+      client.setSequences(getSimulationSequences());
+   }
+
    @Test
    void discoversAndExecutesTypedSimulationParameters() {
-      var factory = ServiceLoader.load(StepExecutorFactory.class).stream().map(ServiceLoader.Provider::get)
-            .filter(provider -> SimulationStepDefinition.TYPE.equals(provider.getSupportedStep())).findFirst().orElseThrow();
-      var definition = factory.getStepDefinition().orElseThrow();
+      StepExecutorFactory factory = ServiceLoader.load(StepExecutorFactory.class).stream()
+            .map(ServiceLoader.Provider::get)
+            .filter(provider -> SimulationStepDefinition.TYPE.equals(provider.getSupportedStep()))
+            .findFirst().orElseThrow();
+      StepDefinition definition = factory.getStepDefinition().orElseThrow();
       assertEquals(factory.getSupportedStep(), definition.getType());
       assertFalse(definition.acceptsAdditionalInputs());
       assertTrue(definition.supportsTimeout());
       assertEquals(new SimulationStepDefinition().getOutputsDefinition(), definition.getOutputsDefinition());
       Step sequence = step().setType(definition.getType()).setTimeout(45000L);
-      SimulationHandler handler = mock(SimulationHandler.class);
-      when(handler.getSimulationSequences()).thenReturn(getSimulationSequences());
-      doAnswer(invocation -> {
-         SimulationRequest request = invocation.getArgument(0);
-         assertEquals("SEQ-1", request.getSequenceId());
-         assertEquals(45, request.getTimeoutSeconds());
-         assertEquals(List.of("v", "true", "ZGF0YQ=="),
-               request.getSimulationParameters().stream().map(parameter -> parameter.getValue()).toList());
-         Consumer<SimulationReport> callback = invocation.getArgument(2);
-         var transaction = new TransactionReport().setTransaction("Send").setStandards(List.of("FHIR"))
-               .setInitiator(new Role().setName("Source").setSimulated(true))
-               .setResponder(new Role().setName("Receiver")).setResult(Result.PASSED);
-         callback.accept(new SimulationReport().setSequenceId("SEQ-1").setDateTime(Instant.now())
-               .setUuid("e1f3b8c5-82d7-4885-9015-0d38b7457203").setServiceName("svc").setServiceVersion("1.0")
-               .setTransactionReports(List.of(transaction)).setResult(Result.PASSED));
-         return null;
-      }).when(handler).simulate(any(), any(), any());
-      var executor = factory.createStepExecutor(sequence, Map.of("svc", handler,
-            UserInteractionHandler.SERVICE_NAME, mock(UserInteractionHandler.class)));
-      var report = executor.execute(new StepRun(sequence, List.of()));
+      client.setReport(simulationReport(Result.PASSED));
+      StepExecutor executor = factory.createStepExecutor(sequence, Map.of(
+            "svc", handler, UserInteractionHandler.SERVICE_NAME, interaction));
+
+      StepRunReport report = executor.execute(new StepRun(sequence, List.of()));
+
       assertEquals(StepResult.PASSED, report.getResult(), () -> report.getUnexpectedErrors().toString());
       assertTrue(report.getUnexpectedErrors().isEmpty(), () -> report.getUnexpectedErrors().toString());
+      SimulationRequest request = client.getRequests().getFirst();
+      assertEquals("SEQ-1", request.getSequenceId());
+      assertEquals(45, request.getTimeoutSeconds());
+      assertEquals(List.of("v", "true", "ZGF0YQ=="),
+            request.getSimulationParameters().stream().map(Parameter::getValue).toList());
       assertEquals(sequence.getType(), report.getType());
       assertTrue(new SimulationStepOutputDissectorFactory().supports(report));
       ByteArrayProperty file = report.getOutput(SimulationStepDefinition.REPORT);
       assertEquals("application/json", file.getMimeType());
       assertEquals("simulation-report.json", file.getFileName());
 
-      when(handler.getSimulationSequences()).thenReturn(List.of());
-      var failure = executor.execute(new StepRun(sequence, List.of()));
+      client.setSequences(List.of());
+      StepRunReport failure = executor.execute(new StepRun(sequence, List.of()));
       assertEquals("UnknownSequenceException", failure.getUnexpectedErrors().getFirst().getName());
       assertEquals(sequence.getType(), failure.getType());
-      verify(handler, times(1)).simulate(any(), any(), any());
+      assertEquals(1, client.getRequests().size());
    }
 
    @Test
-   void run_returnsPassed_and_output_and_showsInstructions() {
-      ReportSerializer serializer = mock(ReportSerializer.class);
-      when(serializer.toByteArray(any())).thenReturn("{}".getBytes(StandardCharsets.UTF_8));
-      SimulationHandler simHandler = mock(SimulationHandler.class);
-      UserInteractionHandler ui = mock(UserInteractionHandler.class);
+   void showsInstructionsAndReturnsOutputsWhenSimulationPasses() {
+      List<String> messages = new ArrayList<>();
+      UserInteractionHandler user = new UserInteractionHandlerStub() {
+         @Override
+         public UserInteractionCompleted displayMessage(String title, String message, long timeout) {
+            assertEquals("Execution paused", title);
+            assertEquals(1000L, timeout);
+            messages.add(message);
+            return new UserInteractionCompleted();
+         }
+      };
+      Parameter parameter = new Parameter().setName("status").setValue("ready");
+      client.setInstructions(new AdditionalInstructions().setInstruction("Do this").setParameters(List.of(parameter)));
+      client.setReport(simulationReport(Result.PASSED));
+      SimulationStepExecutor executor = new SimulationStepExecutor(handler, user, new ReportSerializerImpl());
 
-      doAnswer(inv -> {
-         Consumer<AdditionalInstructions> instr = inv.getArgument(1);
-         Consumer<SimulationReport> reportC = inv.getArgument(2);
-         AdditionalInstructions ai = mock(AdditionalInstructions.class);
-         when(ai.getInstruction()).thenReturn("Do this");
-         when(ai.getParameters()).thenReturn(List.of());
-         instr.accept(ai);
-         SimulationReport report = mock(SimulationReport.class);
-         when(report.getResult()).thenReturn(Result.PASSED);
-         reportC.accept(report);
-         return null;
-      }).when(simHandler).simulate(any(), any(), any());
-      when(simHandler.getSimulationSequences()).thenReturn(getSimulationSequences());
+      StepRunReport report = executor.execute(stepRun());
 
-      SimulationStepExecutor runner = new SimulationStepExecutor(simHandler, ui, serializer);
-      StepRunReport report = runner.execute(stepRun());
-
-      assertNotNull(report.getResult());
+      assertEquals(List.of("Do this\nname : status\nvalue : ready\n"), messages);
+      assertEquals(StepResult.PASSED, report.getResult());
       assertEquals("Simulation", report.getStepName());
       assertEquals(SimulationStepDefinition.TYPE, report.getType());
-      assertFalse(report.getOutputs().isEmpty());
       assertEquals(SimulationStepDefinition.REPORT, report.getOutputs().getFirst().getName());
       StringProperty propertyBinding = report.getOutput(PropertyBindingPayload.PROPERTY_NAME);
       assertNotNull(propertyBinding);
    }
 
    @Test
-   void run_returnsFailed_whenSimulationReportFailed() {
-      ReportSerializer serializer = mock(ReportSerializer.class);
-      when(serializer.toByteArray(any())).thenReturn("{}".getBytes(StandardCharsets.UTF_8));
-      SimulationHandler simHandler = mock(SimulationHandler.class);
-      UserInteractionHandler ui = mock(UserInteractionHandler.class);
-
-      doAnswer(inv -> {
-         Consumer<SimulationReport> reportC = inv.getArgument(2);
-         SimulationReport report = mock(SimulationReport.class);
-         when(report.getResult()).thenReturn(Result.FAILED);
-         reportC.accept(report);
-         return null;
-      }).when(simHandler).simulate(any(), any(), any());
-
-      SimulationStepExecutor runner = new SimulationStepExecutor(simHandler, ui, serializer);
+   void returnsFailedWhenSimulationFails() {
+      client.setReport(simulationReport(Result.FAILED));
 
       StepRunReport report = runner.execute(stepRun());
-      assertNotNull(report.getResult());
+
+      assertEquals(StepResult.FAILED, report.getResult());
+      assertTrue(report.getUnexpectedErrors().isEmpty(), () -> report.getUnexpectedErrors().toString());
    }
 
-   @Test
-   void run_returnsUnexpectedError_onServiceUnavailable() {
-      ReportSerializer serializer = mock(ReportSerializer.class);
-      when(serializer.toByteArray(any())).thenReturn("{}".getBytes(StandardCharsets.UTF_8));
-      SimulationHandler simHandler = mock(SimulationHandler.class);
-      UserInteractionHandler ui = mock(UserInteractionHandler.class);
+   private static List<RuntimeException> simulationErrors() {
+      return List.of(
+            new ServiceUnavailableException("down"),
+            new MissingRequiredParameterException("missing"),
+            new InvalidParameterValueException("invalid"),
+            new UnknownSimulationException("unknown sim"),
+            new AlreadyRunningException("running"),
+            new RuntimeException("oops"));
+   }
 
-      when(simHandler.getSimulationSequences()).thenReturn(getSimulationSequences());
-      doThrow(new ServiceUnavailableException("down")).when(simHandler).simulate(any(), any(), any());
+   @ParameterizedTest
+   @MethodSource("simulationErrors")
+   void reportsSimulationError(RuntimeException failure) {
+      client.setFailure(failure);
 
-      SimulationStepExecutor runner = new SimulationStepExecutor(simHandler, ui, serializer);
       StepRunReport report = runner.execute(stepRun());
+
       assertEquals(StepResult.UNDEFINED, report.getResult());
-      assertFalse(report.getUnexpectedErrors().isEmpty());
-      assertEquals("ServiceUnavailableException", report.getUnexpectedErrors().getFirst().getName());
+      assertEquals(failure.getClass().getSimpleName(), report.getUnexpectedErrors().getFirst().getName());
    }
 
    @Test
-   void run_returnsUnexpectedError_onMissingRequiredParameter() {
-      SimulationHandler simHandler = mock(SimulationHandler.class);
-      when(simHandler.getSimulationSequences()).thenReturn(getSimulationSequences());
-      doThrow(new MissingRequiredParameterException("missing"))
-            .when(simHandler).simulate(any(), any(), any());
-      SimulationStepExecutor runner = new SimulationStepExecutor(simHandler, mock(UserInteractionHandler.class),
-            mock(ReportSerializer.class));
-      StepRunReport report = runner.execute(stepRun());
-      assertEquals(StepResult.UNDEFINED, report.getResult());
-      assertEquals("MissingRequiredParameterException", report.getUnexpectedErrors().getFirst().getName());
-   }
-
-   @Test
-   void run_returnsUnexpectedError_onInvalidParameterValue() {
-      SimulationHandler simHandler = mock(SimulationHandler.class);
-      when(simHandler.getSimulationSequences()).thenReturn(getSimulationSequences());
-      doThrow(new InvalidParameterValueException("invalid"))
-            .when(simHandler).simulate(any(), any(), any());
-      SimulationStepExecutor runner = new SimulationStepExecutor(simHandler, mock(UserInteractionHandler.class),
-            mock(ReportSerializer.class));
-      StepRunReport report = runner.execute(stepRun());
-      assertEquals("InvalidParameterValueException", report.getUnexpectedErrors().getFirst().getName());
-   }
-
-   @Test
-   void run_returnsUnexpectedError_onUnknownSequence() {
-      SimulationHandler simHandler = mock(SimulationHandler.class);
-      doThrow(new UnknownSequenceException("unknown seq"))
-            .when(simHandler).simulate(any(), any(), any());
-      SimulationStepExecutor runner = new SimulationStepExecutor(simHandler, mock(UserInteractionHandler.class),
-            mock(ReportSerializer.class));
+   void rejectsUnknownSequenceBeforeSimulation() {
+      client.setSequences(List.of());
       StepRunReport report = runner.execute(stepRun());
       assertEquals("UnknownSequenceException", report.getUnexpectedErrors().getFirst().getName());
+      assertTrue(client.getRequests().isEmpty());
    }
 
    @Test
-   void run_returnsUnexpectedError_onUnknownSimulation() {
-      SimulationHandler simHandler = mock(SimulationHandler.class);
-      when(simHandler.getSimulationSequences()).thenReturn(getSimulationSequences());
-      doThrow(new UnknownSimulationException("unknown sim"))
-            .when(simHandler).simulate(any(), any(), any());
-      SimulationStepExecutor runner = new SimulationStepExecutor(simHandler, mock(UserInteractionHandler.class),
-            mock(ReportSerializer.class));
-      StepRunReport report = runner.execute(stepRun());
-      assertEquals("UnknownSimulationException", report.getUnexpectedErrors().getFirst().getName());
-   }
-
-   @Test
-   void run_returnsUnexpectedError_onAlreadyRunning() {
-      SimulationHandler simHandler = mock(SimulationHandler.class);
-      when(simHandler.getSimulationSequences()).thenReturn(getSimulationSequences());
-      doThrow(new AlreadyRunningException("running"))
-            .when(simHandler).simulate(any(), any(), any());
-      SimulationStepExecutor runner = new SimulationStepExecutor(simHandler, mock(UserInteractionHandler.class),
-            mock(ReportSerializer.class));
-      StepRunReport report = runner.execute(stepRun());
-      assertEquals("AlreadyRunningException", report.getUnexpectedErrors().getFirst().getName());
-   }
-
-   @Test
-   void run_returnsUnexpectedError_onRuntimeException() {
-      SimulationHandler simHandler = mock(SimulationHandler.class);
-      when(simHandler.getSimulationSequences()).thenReturn(getSimulationSequences());
-      doThrow(new RuntimeException("oops"))
-            .when(simHandler).simulate(any(), any(), any());
-      SimulationStepExecutor runner = new SimulationStepExecutor(simHandler, mock(UserInteractionHandler.class),
-            mock(ReportSerializer.class));
-      StepRunReport report = runner.execute(stepRun());
-      assertEquals("RuntimeException", report.getUnexpectedErrors().getFirst().getName());
-   }
-
-   @Test
-   void run_returnsUnexpectedError_onClassCastErrorFromProperties() {
-      Step s = step();
-      s.setProperties(List.of(
+   void reportsInvalidSequenceIdType() {
+      Step invalidStep = step().setProperties(List.of(
             new StringProperty(SimulationStepDefinition.SIMULATION_SERVICE, "svc"),
             new StringProperty(SimulationStepDefinition.SEQUENCE_ID, 2)
       ));
-      StepRun sr = new StepRun(s, List.of());
-      SimulationHandler simHandler = mock(SimulationHandler.class);
-      when(simHandler.getSimulationSequences()).thenReturn(getSimulationSequences());
-      SimulationStepExecutor runner = new SimulationStepExecutor(simHandler,
-            mock(UserInteractionHandler.class), mock(ReportSerializer.class));
-      StepRunReport report = runner.execute(sr);
+      StepRunReport report = runner.execute(new StepRun(invalidStep, List.of()));
       assertEquals("ClassCastException", report.getUnexpectedErrors().getFirst().getName());
    }
 
    @Test
-   void run_returnsUnexpectedError_onTimeout() {
-      // Use negative timeout to compute zero total timeout, so get() times out immediately
-      Step s = step();
-      StepRun sr = new StepRun(s, List.of());
-      SimulationHandler simHandler = mock(SimulationHandler.class);
-      // Do nothing: don't complete the report consumer -> future.get times out immediately
-      when(simHandler.getSimulationSequences()).thenReturn(getSimulationSequences());
-      doAnswer(inv -> null).when(simHandler).simulate(any(), any(), any());
-      SimulationStepExecutor runner = new SimulationStepExecutor(simHandler, mock(UserInteractionHandler.class),
-            mock(ReportSerializer.class));
-      StepRunReport report = runner.execute(sr);
+   void reportsTimeoutWhenNoReportArrives() {
+      StepRunReport report = runner.execute(stepRun());
       assertEquals("TimeoutRuntimeException", report.getUnexpectedErrors().getFirst().getName());
+   }
+
+   private SimulationReport simulationReport(Result result) {
+      TransactionReport transaction = new TransactionReport().setTransaction("Send").setStandards(List.of("FHIR"))
+            .setInitiator(new Role().setName("Source").setSimulated(true))
+            .setResponder(new Role().setName("Receiver")).setResult(result);
+      return new SimulationReport().setSequenceId("SEQ-1").setDateTime(Instant.now())
+            .setUuid("e1f3b8c5-82d7-4885-9015-0d38b7457203").setServiceName("svc").setServiceVersion("1.0")
+            .setTransactionReports(List.of(transaction)).setResult(result);
    }
 
    private Step step() {

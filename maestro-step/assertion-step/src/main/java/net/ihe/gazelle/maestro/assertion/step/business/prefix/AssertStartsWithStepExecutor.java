@@ -9,7 +9,11 @@ import net.ihe.gazelle.maestro.spi.business.StepRun;
 
 import java.util.List;
 
+/** Checks a case-sensitive prefix without exposing the tested value in failure reports. */
 public final class AssertStartsWithStepExecutor implements StepExecutor {
+    /** Creates a stateless executor that can be reused across step runs. */
+    public AssertStartsWithStepExecutor() { /* No dependencies. */ }
+
     @Override
     public StepRunReport execute(StepRun stepRun) {
         String prefix = stepRun.getPropertyValue(AssertStartsWithStepDefinition.PREFIX);

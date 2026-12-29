@@ -47,7 +47,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
-import java.util.function.Consumer;
 
 /**
  * Executor for simulation steps.
@@ -93,7 +92,9 @@ public class SimulationStepExecutor implements StepExecutor {
          );
 
          CompletableFuture<SimulationReport> futureReport = new CompletableFuture<>();
-         simulationHandler.simulate(simulationRequest, new InstructionConsumer(stepRun.getTimeout()), futureReport::complete);
+         long timeout = stepRun.getTimeout();
+         simulationHandler.simulate(simulationRequest, instructions -> displayInstructions(instructions, timeout),
+               futureReport::complete);
          SimulationReport simulationReport = waitSimulationReport(simulationRequest, futureReport);
 
          return buildStepRunReport(stepRun, simulationReport, propertyBindings);
@@ -274,25 +275,12 @@ public class SimulationStepExecutor implements StepExecutor {
       }
    }
 
-    private class InstructionConsumer implements Consumer<AdditionalInstructions> {
-
-        private final long timeout;
-
-        public InstructionConsumer(long timeout) {
-            this.timeout = timeout;
-        }
-
-        @Override
-        public void accept(AdditionalInstructions additionalInstructions) {
-            StringBuilder instructions = new StringBuilder()
-                    .append(additionalInstructions.getInstruction())
-                    .append("\n");
-            for (Parameter parameter : additionalInstructions.getParameters()) {
-                instructions
-                        .append("name : ").append(parameter.getName()).append("\n")
-                        .append("value : ").append(parameter.getValue()).append("\n");
-            }
-            userInteractionHandler.displayMessage("Execution paused", instructions.toString(), timeout);
-        }
-    }
+   private void displayInstructions(AdditionalInstructions instructions, long timeout) {
+      StringBuilder message = new StringBuilder().append(instructions.getInstruction()).append("\n");
+      for (Parameter parameter : instructions.getParameters()) {
+         message.append("name : ").append(parameter.getName()).append("\n")
+               .append("value : ").append(parameter.getValue()).append("\n");
+      }
+      userInteractionHandler.displayMessage("Execution paused", message.toString(), timeout);
+   }
 }

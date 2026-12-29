@@ -22,10 +22,10 @@ import net.ihe.gazelle.maestro.itb.step.business.ItbHandler;
 import net.ihe.gazelle.maestro.itb.step.business.ItbStepDefinition;
 import net.ihe.gazelle.maestro.itb.step.business.ItbStepExecutor;
 import net.ihe.gazelle.maestro.spi.business.Handler;
+import net.ihe.gazelle.maestro.spi.business.StepDefinition;
 import net.ihe.gazelle.maestro.spi.business.StepExecutor;
 import net.ihe.gazelle.maestro.spi.technical.StepExecutorFactory;
 
-import net.ihe.gazelle.maestro.spi.business.StepDefinition;
 import java.util.Map;
 import java.util.Optional;
 

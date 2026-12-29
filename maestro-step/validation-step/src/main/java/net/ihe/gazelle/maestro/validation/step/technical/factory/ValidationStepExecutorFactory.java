@@ -18,8 +18,8 @@ package net.ihe.gazelle.maestro.validation.step.technical.factory;
 
 import net.ihe.gazelle.maestro.api.business.test.Step;
 import net.ihe.gazelle.maestro.spi.business.Handler;
-import net.ihe.gazelle.maestro.spi.business.StepExecutor;
 import net.ihe.gazelle.maestro.spi.business.StepDefinition;
+import net.ihe.gazelle.maestro.spi.business.StepExecutor;
 import net.ihe.gazelle.maestro.spi.technical.StepExecutorFactory;
 import net.ihe.gazelle.maestro.validation.step.business.ValidationHandler;
 import net.ihe.gazelle.maestro.validation.step.business.ValidationStepDefinition;
@@ -38,7 +38,6 @@ public class ValidationStepExecutorFactory implements StepExecutorFactory {
    public Optional<StepDefinition> getStepDefinition() {
       return Optional.of(new ValidationStepDefinition());
    }
-
 
    /**
     * Default constructor.

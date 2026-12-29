@@ -18,11 +18,11 @@ package net.ihe.gazelle.maestro.spi.technical;
 
 import net.ihe.gazelle.maestro.api.business.test.Step;
 import net.ihe.gazelle.maestro.spi.business.Handler;
-import net.ihe.gazelle.maestro.spi.business.StepExecutor;
 import net.ihe.gazelle.maestro.spi.business.StepDefinition;
-import java.util.Optional;
+import net.ihe.gazelle.maestro.spi.business.StepExecutor;
 
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Factory interface responsible for creating {@link StepExecutor} instances to execute {@link Step} objects.
@@ -36,7 +36,11 @@ public interface StepExecutorFactory {
     */
    String getSupportedStep();
 
-   /** @return editor metadata when this factory supports declarative authoring */
+   /**
+    * Describes the step for discovery without creating an executor.
+    *
+    * @return a definition matching {@link #getSupportedStep()}, or empty if the step is not advertised
+    */
    default Optional<StepDefinition> getStepDefinition() {
       return Optional.empty();
    }

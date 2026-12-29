@@ -24,13 +24,59 @@ import java.util.TreeMap;
 @Produces(MediaType.APPLICATION_JSON)
 @PermitAll
 public class StepDefinitionResource {
-    public record Field(@JsonProperty("name") String name, @JsonProperty("label") String label, @JsonProperty("type") String type, @JsonProperty("required") boolean required,
-                        @JsonProperty("choices") List<String> choices, @JsonProperty("defaultValue") String defaultValue) {}
-    public record Descriptor(@JsonProperty("type") String type, @JsonProperty("inputs") List<Field> inputs, @JsonProperty("outputs") Map<String, String> outputs,
-                             @JsonProperty("additionalInputs") boolean additionalInputs,
-                             @JsonProperty("timeout") boolean timeout) {}
+
+    /**
+     * Describes one input in declaration order.
+     *
+     * @param name property ID used during execution
+     * @param label human-readable input name
+     * @param type property type
+     * @param required whether the caller must supply a value
+     * @param choices allowed values, empty for an unrestricted input
+     * @param defaultValue fallback when the input is omitted, or null if none is defined
+     */
+    public record Field(
+            @JsonProperty("name") String name,
+            @JsonProperty("label") String label,
+            @JsonProperty("type") String type,
+            @JsonProperty("required") boolean required,
+            @JsonProperty("choices") List<String> choices,
+            @JsonProperty("defaultValue") String defaultValue) {}
+
+    /**
+     * Describes the execution contract for one step type.
+     *
+     * @param type step identifier
+     * @param inputs declared inputs
+     * @param outputs output names mapped to property types
+     * @param additionalInputs whether undeclared inputs are accepted
+     * @param timeout whether callers can configure a timeout
+     */
+    public record Descriptor(
+            @JsonProperty("type") String type,
+            @JsonProperty("inputs") List<Field> inputs,
+            @JsonProperty("outputs") Map<String, String> outputs,
+            @JsonProperty("additionalInputs") boolean additionalInputs,
+            @JsonProperty("timeout") boolean timeout) {}
+
+    /**
+     * Groups the step definitions exposed by the installed factories.
+     *
+     * @param version format version of the discovery response
+     * @param steps definitions ordered by step type
+     */
     public record Catalog(@JsonProperty("version") int version, @JsonProperty("steps") List<Descriptor> steps) {}
 
+    /** Creates the resource for the JAX-RS runtime. */
+    public StepDefinitionResource() { /* No dependencies. */ }
+
+    /**
+     * Discovers steps without starting a test run.
+     *
+     * @return the versioned catalog of advertised steps
+     * @throws IllegalStateException if a definition conflicts with another definition or its factory
+     * @throws IllegalArgumentException if the catalog cannot represent an input or output type
+     */
     @GET
     public Catalog definitions() {
         Map<String, Descriptor> steps = new TreeMap<>();
@@ -46,16 +92,17 @@ public class StepDefinitionResource {
     }
 
     private static Descriptor describe(StepDefinition step) {
-        var inputChoices = step.inputChoices();
+        Map<String, List<String>> inputChoices = step.inputChoices();
+        Map<String, String> inputDefaults = step.inputDefaults();
         List<Field> inputs = step.getSupportedInputs().stream().map(input -> {
             String type = switch (input) {
-                case SupportedFileInput file -> "BYTE_ARRAY";
-                case SupportedTextInput text -> "STRING";
+                case SupportedFileInput _ -> "BYTE_ARRAY";
+                case SupportedTextInput _ -> "STRING";
                 default -> throw new IllegalArgumentException("Unsupported input " + input.getId());
             };
             List<String> choices = inputChoices.getOrDefault(input.getId(), List.of());
             return new Field(input.getId(), input.getLabel(), type, input.isRequired(), choices,
-                    step.inputDefaults().get(input.getId()));
+                    inputDefaults.get(input.getId()));
         }).toList();
         Map<String, String> outputs = new TreeMap<>();
         step.getOutputsDefinition().forEach((name, type) -> {

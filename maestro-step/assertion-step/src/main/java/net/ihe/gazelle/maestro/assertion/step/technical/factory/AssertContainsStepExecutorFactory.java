@@ -20,21 +20,18 @@ import net.ihe.gazelle.maestro.api.business.test.Step;
 import net.ihe.gazelle.maestro.assertion.step.business.contains.AssertContainsStepDefinition;
 import net.ihe.gazelle.maestro.assertion.step.business.contains.AssertContainsStepExecutor;
 import net.ihe.gazelle.maestro.spi.business.Handler;
+import net.ihe.gazelle.maestro.spi.business.StepDefinition;
 import net.ihe.gazelle.maestro.spi.business.StepExecutor;
 import net.ihe.gazelle.maestro.spi.technical.StepExecutorFactory;
 
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Factory for creating AssertContainsStepExecutor instances.
  * This factory creates executors for the assert contains step type.
  */
 public class AssertContainsStepExecutorFactory implements StepExecutorFactory {
-   @Override
-   public java.util.Optional<net.ihe.gazelle.maestro.spi.business.StepDefinition> getStepDefinition() {
-      return java.util.Optional.of(new AssertContainsStepDefinition());
-   }
-
 
    /**
     * Default constructor.
@@ -42,15 +39,19 @@ public class AssertContainsStepExecutorFactory implements StepExecutorFactory {
    public AssertContainsStepExecutorFactory() { /* Default constructor */ }
 
    @Override
-    public String getSupportedStep() {
-        return AssertContainsStepDefinition.TYPE;
-    }
+   public Optional<StepDefinition> getStepDefinition() {
+      return Optional.of(new AssertContainsStepDefinition());
+   }
 
-    @Override
-    public Map<String, Class<? extends Handler>> getRequiredServices(Step step) {
-        return Map.of();
-    }
+   @Override
+   public String getSupportedStep() {
+      return AssertContainsStepDefinition.TYPE;
+   }
 
+   @Override
+   public Map<String, Class<? extends Handler>> getRequiredServices(Step step) {
+      return Map.of();
+   }
 
    @Override
    public StepExecutor createStepExecutor(Step step, Map<String, Handler> handlers) {
