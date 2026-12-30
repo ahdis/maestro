@@ -16,6 +16,7 @@
 
 package net.ihe.gazelle.maestro.api.business.testreport;
 
+import net.ihe.gazelle.maestro.api.business.grading.GradingStepDefinition;
 import net.ihe.gazelle.maestro.api.business.test.GradingMethod;
 import org.junit.jupiter.api.Test;
 
@@ -82,7 +83,11 @@ class TestReportResultComputationTest {
         net.ihe.gazelle.maestro.api.business.testreport.Test test = new net.ihe.gazelle.maestro.api.business.testreport.Test("test").setGradingMethod(gradingMethod);
         TestRunReport report = new TestRunReport().setTest(test);
         for (StepResult stepResult : results) {
-            report.addStepRunReport(new StepRunReport("STEP", stepResult));
+            if (GradingMethod.AUTOMATED.equals(gradingMethod)) {
+                report.addStepRunReport(new StepRunReport("STEP", stepResult));
+            } else {
+                report.addStepRunReport(new StepRunReport(GradingStepDefinition.TYPE, stepResult));
+            }
         }
         report.computeResult();
         return report;

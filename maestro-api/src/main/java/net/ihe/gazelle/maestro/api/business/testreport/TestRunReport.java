@@ -17,8 +17,8 @@
 package net.ihe.gazelle.maestro.api.business.testreport;
 
 import net.ihe.gazelle.errorhandling.business.UnexpectedError;
+import net.ihe.gazelle.maestro.api.business.grading.GradingStepDefinition;
 import net.ihe.gazelle.maestro.api.business.property.Property;
-import net.ihe.gazelle.maestro.api.business.test.GradingMethod;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -406,10 +406,10 @@ public class TestRunReport implements Serializable {
      * @return the computed Result, which could be PASSED, FAILED, or INCONCLUSIVE
      */
     public Result computeResult() {
-        if (GradingMethod.AUTOMATED.equals(test.getGradingMethod())) {
-            result = computeAutomatedResult();
-        } else {
+        if (!stepRunReports.isEmpty() && GradingStepDefinition.TYPE.equals(stepRunReports.getLast().getType())) {
             result = StepResult.toResult(stepRunReports.getLast().getResult());
+        } else {
+            result = computeAutomatedResult();
         }
         return result;
     }
