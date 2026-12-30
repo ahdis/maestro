@@ -16,19 +16,20 @@
 
 package net.ihe.gazelle.maestro.itb.step.business;
 
+import net.ihe.gazelle.itb.gateway.business.ItbExecutionMode;
 import net.ihe.gazelle.maestro.api.business.property.ByteArrayProperty;
 import net.ihe.gazelle.maestro.api.business.property.Property;
-import net.ihe.gazelle.maestro.api.business.property.StringProperty;
 import net.ihe.gazelle.maestro.api.business.test.SupportedInput;
 import net.ihe.gazelle.maestro.api.business.test.SupportedTextInput;
 import net.ihe.gazelle.maestro.spi.business.StepDefinition;
 
 import java.io.Serial;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
 /**
- * An ITB Step is an automated step used to execute a test in ITB. This step has 7 properties.
+ * An ITB Step is an automated step used to execute a test in ITB.
  */
 public class ItbStepDefinition implements StepDefinition {
 
@@ -55,6 +56,11 @@ public class ItbStepDefinition implements StepDefinition {
     * ITB payload mapping mode: FLAT (default) or USER_INPUT_MAP.
     */
    public static final String ITB_PAYLOAD_MODE = "itbPayloadMode";
+
+   /** Identifier of the system under test in ITB. */
+   public static final String SYSTEM_ID = "systemID";
+   static final ItbExecutionMode DEFAULT_EXECUTION = ItbExecutionMode.ASYNC;
+   static final ItbPayloadMode DEFAULT_PAYLOAD = ItbPayloadMode.FLAT;
 
    // outputs
    /**
@@ -92,8 +98,13 @@ public class ItbStepDefinition implements StepDefinition {
       return List.of(
             new SupportedTextInput().setId(TEST_CASE).setLabel("Test Case").setRequired(true),
             new SupportedTextInput().setId(ACTOR_ID).setLabel("Actor ID").setRequired(true),
-            new SupportedTextInput().setId(EXECUTION_MODE).setLabel("Execution Mode").setRequired(false),
+            new SupportedTextInput().setId(EXECUTION_MODE).setLabel("Execution Mode").setRequired(false)
+                  .setPossibleValues(Arrays.stream(ItbExecutionMode.values()).map(Enum::name).toList())
+                  .setDefaultValue(DEFAULT_EXECUTION.name()),
             new SupportedTextInput().setId(ITB_PAYLOAD_MODE).setLabel("ITB Payload Mode").setRequired(false)
+                  .setPossibleValues(Arrays.stream(ItbPayloadMode.values()).map(Enum::name).toList())
+                  .setDefaultValue(DEFAULT_PAYLOAD.name()),
+            new SupportedTextInput().setId(SYSTEM_ID).setLabel("System ID").setRequired(true)
       );
    }
 
@@ -102,7 +113,7 @@ public class ItbStepDefinition implements StepDefinition {
       return Map.of(
             XML_REPORT, ByteArrayProperty.class,
             PDF_REPORT, ByteArrayProperty.class,
-            LOGS, StringProperty.class
+            LOGS, ByteArrayProperty.class
       );
    }
 

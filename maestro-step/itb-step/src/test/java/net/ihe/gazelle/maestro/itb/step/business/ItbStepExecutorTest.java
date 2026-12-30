@@ -24,6 +24,7 @@ import net.ihe.gazelle.itb.gateway.technical.client.ItbHttpClient;
 import net.ihe.gazelle.itb.gateway.technical.client.model.ItbInput;
 import net.ihe.gazelle.itb.gateway.technical.dao.ItbSessionStoreImpl;
 import net.ihe.gazelle.maestro.api.business.property.ByteArrayProperty;
+import net.ihe.gazelle.maestro.api.business.property.Property;
 import net.ihe.gazelle.maestro.api.business.property.StringProperty;
 import net.ihe.gazelle.maestro.api.business.test.Step;
 import net.ihe.gazelle.maestro.api.business.testreport.StepResult;
@@ -33,6 +34,7 @@ import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
@@ -59,8 +61,13 @@ class ItbStepExecutorTest {
               .atMost(2, TimeUnit.SECONDS)
               .until(() -> store.get(SESSION_ID) != null);
 
-        service.receiveReporting(getItbReporting());
+        service.receiveReporting(getItbReporting().setPdfReport(new byte[]{1, 2}).setLogs("log"));
         StepRunReport report = reportFuture.join();
+        Map<String, Class<? extends Property>> outputs = new ItbStepDefinition().getOutputsDefinition();
+        assertEquals(outputs.size(), report.getOutputs().size());
+        for (Property output : report.getOutputs()) {
+            assertEquals(outputs.get(output.getName()), output.getClass(), output.getName());
+        }
         assertEquals(StepResult.PASSED, report.getResult());
     }
 
@@ -89,6 +96,7 @@ class ItbStepExecutorTest {
 
         assertEquals(StepResult.PASSED, report.getResult());
         assertNotNull(handler.getLastStartAndWaitRequest());
+        assertEquals("system", handler.getLastStartAndWaitRequest().getSystem());
         assertNotNull(handler.getLastStartAndWaitRequest().getInputMapping());
         List<String> inputNames = handler.getLastStartAndWaitRequest().getInputMapping()
               .stream().map(entry -> entry.getInput().getName()).toList();
@@ -109,6 +117,7 @@ class ItbStepExecutorTest {
 
         assertEquals(StepResult.PASSED, report.getResult());
         assertNotNull(handler.getLastStartAndWaitRequest());
+        assertEquals("system", handler.getLastStartAndWaitRequest().getSystem());
         assertNotNull(handler.getLastStartAndWaitRequest().getInputMapping());
         assertEquals(1, handler.getLastStartAndWaitRequest().getInputMapping().size());
 

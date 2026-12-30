@@ -27,9 +27,12 @@ import net.ihe.gazelle.maestro.assertion.step.business.contains.AssertContainsSt
 import net.ihe.gazelle.maestro.assertion.step.business.equals.AssertEqualsStepDefinition;
 import net.ihe.gazelle.maestro.assertion.step.business.equals.AssertEqualsStepExecutor;
 import net.ihe.gazelle.maestro.spi.business.StepRun;
+import net.ihe.gazelle.maestro.spi.technical.StepExecutorFactory;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
+import java.util.ServiceLoader;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -102,6 +105,22 @@ class AssertionStepExecutorTest {
         assertEquals(AssertContainsStepDefinition.TYPE, report.getType());
         assertEquals(StepResult.FAILED, report.getResult());
         assertDoesNotThrow(() -> new StepRunReportValidator().validate(report));
+    }
+
+    @Test
+    void executesPrefixAssertionsThroughTheRegisteredFactory() {
+        StepExecutorFactory factory = ServiceLoader.load(StepExecutorFactory.class).stream()
+                .map(ServiceLoader.Provider::get).filter(provider -> provider.getSupportedStep().equals("ASSERT_STARTS_WITH"))
+                .findFirst().orElseThrow();
+        for (String prefix : List.of("urn:", "URN:", "  ", "oid:")) {
+            Step step = buildStep(factory.getSupportedStep()).setProperties(List.of(
+                    new StringProperty("prefix", prefix),
+                    new StringProperty("actual", "urn:oid:1.2.3")));
+            StepRunReport report = factory.createStepExecutor(step, Map.of())
+                    .execute(new StepRun(step, List.of()));
+            assertDoesNotThrow(() -> new StepRunReportValidator().validate(report));
+            assertEquals("urn:".equals(prefix) ? StepResult.PASSED : StepResult.FAILED, report.getResult());
+        }
     }
 
     private static Step buildStep(String type) {

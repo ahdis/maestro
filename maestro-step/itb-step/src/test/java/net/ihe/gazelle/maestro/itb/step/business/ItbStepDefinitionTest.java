@@ -16,25 +16,37 @@
 package net.ihe.gazelle.maestro.itb.step.business;
 
 import net.ihe.gazelle.maestro.api.business.property.ByteArrayProperty;
-import net.ihe.gazelle.maestro.api.business.property.StringProperty;
+import net.ihe.gazelle.maestro.api.business.test.SupportedInput;
+import net.ihe.gazelle.maestro.api.business.test.SupportedTextInput;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ItbStepDefinitionTest {
 
     @Test
-    void simulation_step_definition_test() {
+    void describesItbInputsAndOutputs() {
         ItbStepDefinition definition = new ItbStepDefinition();
         assertEquals(ItbStepDefinition.TYPE, definition.getType());
-        assertEquals(4, definition.getSupportedInputs().size());
-        assertEquals(ItbStepDefinition.TEST_CASE, definition.getSupportedInputs().getFirst().getId());
-        assertEquals(ItbStepDefinition.ACTOR_ID, definition.getSupportedInputs().get(1).getId());
-        assertEquals(ItbStepDefinition.EXECUTION_MODE, definition.getSupportedInputs().get(2).getId());
-        assertEquals(ItbStepDefinition.ITB_PAYLOAD_MODE, definition.getSupportedInputs().get(3).getId());
+        List<SupportedInput> inputs = definition.getSupportedInputs();
+        assertEquals(List.of("testCase", "actorID", "executionMode", "itbPayloadMode", "systemID"),
+                inputs.stream().map(SupportedInput::getId).toList());
+        assertTrue(inputs.getLast().isRequired());
+
+        SupportedTextInput execution = assertInstanceOf(SupportedTextInput.class, inputs.get(2));
+        assertEquals(List.of("ASYNC", "SYNC"), execution.getPossibleValues());
+        assertEquals("ASYNC", execution.getDefaultValue());
+        SupportedTextInput payload = assertInstanceOf(SupportedTextInput.class, inputs.get(3));
+        assertEquals(List.of("FLAT", "USER_INPUT_MAP"), payload.getPossibleValues());
+        assertEquals("FLAT", payload.getDefaultValue());
+
         assertEquals(3, definition.getOutputsDefinition().size());
         assertEquals(ByteArrayProperty.class, definition.getOutputsDefinition().get(ItbStepDefinition.XML_REPORT));
         assertEquals(ByteArrayProperty.class, definition.getOutputsDefinition().get(ItbStepDefinition.PDF_REPORT));
-        assertEquals(StringProperty.class, definition.getOutputsDefinition().get(ItbStepDefinition.LOGS));
+        assertEquals(ByteArrayProperty.class, definition.getOutputsDefinition().get(ItbStepDefinition.LOGS));
     }
 }
