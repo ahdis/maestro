@@ -28,11 +28,11 @@ class TestReportResultComputationTest {
     void automatedRunUsesMostSevereStepResult() {
         assertEquals(Result.FAILED, run(GradingMethod.AUTOMATED,
                 StepResult.PASSED, StepResult.FAILED).computeResult());
-        assertEquals(Result.UNDEFINED, run(GradingMethod.AUTOMATED,
-                StepResult.PASSED, StepResult.FAILED, StepResult.UNDEFINED).computeResult());
+        assertEquals(Result.INCONCLUSIVE, run(GradingMethod.AUTOMATED,
+                StepResult.PASSED, StepResult.FAILED, StepResult.INCONCLUSIVE).computeResult());
         assertEquals(Result.PASSED, run(GradingMethod.AUTOMATED,
                 StepResult.DONE, StepResult.SKIPPED, StepResult.PASSED).computeResult());
-        assertEquals(Result.UNDEFINED, run(GradingMethod.AUTOMATED,
+        assertEquals(Result.INCONCLUSIVE, run(GradingMethod.AUTOMATED,
                 StepResult.DONE, StepResult.SKIPPED).computeResult());
     }
 
@@ -44,8 +44,8 @@ class TestReportResultComputationTest {
                 StepResult.PASSED, StepResult.PASSED_WITH_WARNINGS).computeResult());
         assertEquals(Result.FAILED, run(GradingMethod.MONITORED,
                 StepResult.PASSED, StepResult.FAILED).computeResult());
-        assertEquals(Result.UNDEFINED, run(GradingMethod.MONITORED,
-                StepResult.PASSED, StepResult.UNDEFINED).computeResult());
+        assertEquals(Result.INCONCLUSIVE, run(GradingMethod.MONITORED,
+                StepResult.PASSED, StepResult.INCONCLUSIVE).computeResult());
     }
 
     @Test
@@ -56,7 +56,7 @@ class TestReportResultComputationTest {
                 StepResult.PASSED, StepResult.PASSED_WITH_WARNINGS).computeResult());
         assertEquals(Result.PASSED, run(GradingMethod.SELF_ASSESSED,
                 StepResult.FAILED, StepResult.PASSED).computeResult());
-        assertEquals(Result.UNDEFINED, run(GradingMethod.SELF_ASSESSED,
+        assertEquals(Result.INCONCLUSIVE, run(GradingMethod.SELF_ASSESSED,
                 StepResult.FAILED, StepResult.DONE).computeResult());
     }
 
@@ -69,8 +69,8 @@ class TestReportResultComputationTest {
 
         TestReport withUndefinedRun = new TestReport()
                 .addTestRunReport(run(GradingMethod.AUTOMATED,
-                        StepResult.PASSED, StepResult.FAILED, StepResult.UNDEFINED));
-        assertEquals(Result.UNDEFINED, withUndefinedRun.computeResult());
+                        StepResult.PASSED, StepResult.FAILED, StepResult.INCONCLUSIVE));
+        assertEquals(Result.INCONCLUSIVE, withUndefinedRun.computeResult());
 
         TestReport subReport = new TestReport().setResult(Result.FAILED);
         TestReport parent = new TestReport()
