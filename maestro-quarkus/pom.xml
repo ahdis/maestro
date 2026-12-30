@@ -356,6 +356,19 @@
                     </excludePackageNames>
                 </configuration>
             </plugin>
+            <plugin>
+                <groupId>org.pitest</groupId>
+                <artifactId>pitest-maven</artifactId>
+                <configuration>
+                    <!-- These live HTTP and WebSocket tests still run in Surefire.
+                         Per-mutant server startup and 150s socket waits exhaust the PIT job. -->
+                    <excludedTestClasses combine.children="append">
+                        <excludedTestClass>net.ihe.gazelle.maestro.quarkus.TestModelValidationTest</excludedTestClass>
+                        <excludedTestClass>net.ihe.gazelle.maestro.quarkus.websocket.TestStreamSocketControllerTest</excludedTestClass>
+                        <excludedTestClass>net.ihe.gazelle.maestro.quarkus.websocket.WebSocketSessionTest</excludedTestClass>
+                    </excludedTestClasses>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 
