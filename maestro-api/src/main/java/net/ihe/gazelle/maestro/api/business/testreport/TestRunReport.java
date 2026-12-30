@@ -19,7 +19,6 @@ package net.ihe.gazelle.maestro.api.business.testreport;
 import net.ihe.gazelle.errorhandling.business.UnexpectedError;
 import net.ihe.gazelle.maestro.api.business.grading.GradingStepDefinition;
 import net.ihe.gazelle.maestro.api.business.property.Property;
-import net.ihe.gazelle.maestro.api.business.test.GradingMethod;
 
 import java.io.Serial;
 import java.io.Serializable;
