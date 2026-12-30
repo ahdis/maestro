@@ -108,7 +108,10 @@ public class TestRunner {
                             new StepRun(session.currentStep(), session.getContext())
                     ).setExpirationTimestamp(session.getExpirationTimestamp())
             );
-            if (!Objects.equals(session.currentStep().getName(), restoreTestRun.getLastFinishedStepName())) {
+            if (!Objects.equals(
+                    session.currentStep().getName(),
+                    restoreTestRun.getLastFinishedStepName()
+            )) {
                 RestoredStepRunFinished restoredStepRunFinished = buildRestoredStepRunFinished(
                         restoreTestRun,
                         session
@@ -170,11 +173,15 @@ public class TestRunner {
         TestRunSession testRunSession = sessionStore.getSession(sessionId);
         if (testRunSession != null) {
             try {
-                updateSessionState(stepRunFinished, testRunSession);
-                if (isPreviousStepSuccessful(stepRunFinished) && testRunSession.hasNextStep()) {
-                    runNextStep(testRunSession, sessionId, stepRunFinished.getTestId());
+                if (testRunSession.currentStep().getName().equals(stepRunFinished.getStepName())) {
+                    updateSessionState(stepRunFinished, testRunSession);
+                    if (isPreviousStepSuccessful(stepRunFinished) && testRunSession.hasNextStep()) {
+                        runNextStep(testRunSession, sessionId, stepRunFinished.getTestId());
+                    } else {
+                        finishTest(sessionId, testRunSession);
+                    }
                 } else {
-                    finishTest(sessionId, testRunSession);
+                    LOG.atDebug().log("Received step run finished for step {} but current step is {}", stepRunFinished.getStepName(), testRunSession.currentStep().getName());
                 }
             } catch (Exception e) {
                 TestRun testRun = testRunSession.getTestRun();
